@@ -47,6 +47,7 @@ const SEED_GROUPS = [
 ];
 
 let sb = null;               // عميل Supabase
+let enteredSupabase = false;  // دخلنا بجلسة حقيقية ولا لسه
 let mode = null;             // 'supabase' | 'preview'
 let me = null;               // {id, name, photo}
 let view = { name: "home", params: {} };
@@ -97,8 +98,14 @@ function friendlyError(error) {
     return "الحاجة دي موجودة أصلاً، فمش محتاجة تتضاف تاني.";
   if (/permission|row-level security|not authorized|42501/i.test(msg))
     return "معندكش صلاحية تعمل الخطوة دي. اتأكد إنك داخل بحسابك وجرّب تاني.";
+  if (/bucket not found|nosuchbucket/i.test(msg))
+    return "مخزن الصور لسه مش متفعل في البرنامج، فالصورة ما اترفعتش. دي خطوة إعداد من عندنا، مش غلطتك.";
+  if (/jwt expired|invalid jwt|refresh token/i.test(msg))
+    return "جلستك انتهت. سجّل دخولك تاني عشان تكمل.";
+  if (/mime|invalid.*type|not supported/i.test(msg))
+    return "نوع الصورة ده مش مدعوم. اختار صورة JPG أو PNG.";
   if (/bucket|storage/i.test(msg))
-    return "معرفناش نرفع الصورة دلوقتي. جرّب صورة أصغر أو استنى شوية.";
+    return "معرفناش نرفع الصورة دلوقتي. اتأكد من النت وجرّب تاني.";
   if (/too large|payload/i.test(msg))
     return "الملف كبير قوي. اختار صورة أصغر من ٥ ميجا.";
   if (/access_denied|user denied|consent/i.test(msg))
@@ -117,6 +124,18 @@ function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.hidden = false;
   clearTimeout(t._timer); t._timer = setTimeout(() => { t.hidden = true; }, 3200);
 }
+// النشر والكتابة للمسجلين بس: الزائر والمعاينة يتصفحوا بس،
+// وأي محاولة نشر ترجعهم لشاشة الدخول برسالة واضحة.
+function requireAccount(what = "تنشر") {
+  if (mode === "supabase" && me && me.id) return true;
+  toast(`لازم تسجل دخولك بحسابك الأول عشان ${what}.`);
+  exitToLogin();
+  return false;
+}
+window.addEventListener("unhandledrejection", (e) => {
+  console.warn("unhandled", e.reason && e.reason.message);
+  toast(friendlyError(e.reason));
+});
 function openModal(title, html) {
   $("#modalTitle").textContent = title;
   $("#modalBody").innerHTML = html;
@@ -136,18 +155,60 @@ const myProfile = () => profileById(me.id) || { id: me.id, display_name: me.name
 const displayName = (id) => { const p = profileById(id); return (p && p.display_name) || "عضو"; };
 const cities = () => [...new Set(data.profiles.map((p) => p.city).filter(Boolean))].sort();
 
+async function compressImage(file) {
+  // GIF بيترفع زي ما هو عشان الحركة ما تضيعش، بس بحد حجم
+  if (file.type === "image/gif") {
+    if (file.size > 2 * 1024 * 1024) throw new Error("payload too large gif");
+    return file;
+  }
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || "")) {
+    // بعض الموبايلات ما بتبعتش نوع واضح؛ نحاول فك الصورة، ولو فشلت نرفض
+    if (file.type && !file.type.startsWith("image/")) throw new Error("mime not supported");
+  }
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxSide = 1280;
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+    if (bitmap.close) bitmap.close();
+    const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.82));
+    if (!blob) return file;
+    return new File([blob], "photo.jpg", { type: "image/jpeg" });
+  } catch (e) {
+    if (e && /mime|payload/.test(e.message)) throw e;
+    // لو المتصفح ما عرفش يفك الصورة، نرفع الأصل لو حجمه معقول
+    if (file.size > 5 * 1024 * 1024) throw new Error("payload too large");
+    return file;
+  }
+}
 function readImageFile(file, cb) {
   if (!file) return;
-  if (file.size > 5 * 1024 * 1024) { toast("الصورة أكبر من ٥ ميجا، اختار صورة أصغر"); return; }
-  if (mode === "supabase") { uploadPhoto(file).then(cb).catch(() => toast("معرفناش نرفع الصورة، جرب تاني")); return; }
-  const reader = new FileReader();
-  reader.onload = () => cb(reader.result);
-  reader.readAsDataURL(file);
+  if (file.size > 12 * 1024 * 1024) { toast("الصورة كبيرة قوي، اختار صورة أصغر"); return; }
+  if (mode !== "supabase") {
+    // المعاينة: الصورة بتفضل على الجهاز بس ومش بتتنشر لأي حد
+    compressImage(file).then((prepared) => {
+      const reader = new FileReader();
+      reader.onload = () => cb(reader.result);
+      reader.readAsDataURL(prepared);
+    }).catch((e) => toast(friendlyError(e)));
+    return;
+  }
+  toast("بنجهز الصورة ونرفعها…");
+  compressImage(file)
+    .then((prepared) => uploadPhoto(prepared))
+    .then(cb)
+    .catch((e) => { console.warn("upload", e && e.message); toast(friendlyError(e)); });
 }
 async function uploadPhoto(file) {
-  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+  const ext = file.type === "image/gif" ? "gif" : (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = `${me.id}/${uid()}.${ext}`;
-  const { error } = await sb.storage.from("photos").upload(path, file);
+  const { error } = await sb.storage.from("photos").upload(path, file, {
+    contentType: file.type || "image/jpeg", cacheControl: "3600", upsert: false
+  });
   if (error) throw error;
   return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
 }
@@ -161,14 +222,15 @@ async function loadSupabaseData() {
       let query = sb.from(table).select("*");
       if (order) query = query.order(order, { ascending: false });
       const { data: rows, error } = await query;
-      if (error) { console.warn(table, error.message); return []; }
+      if (error) { console.warn(table, error.message); return null; }
       return rows || [];
-    } catch (e) { console.warn(table, e && e.message); return []; }
+    } catch (e) { console.warn(table, e && e.message); return null; }
   };
   const [profiles, photos, families, familyMembers, groups, groupMembers, posts,
     comments, reactions, rsvps, chat, dms, services, notifications,
     matchAds, matchPhotos, matchConvs, matchMsgs, myPrivate] = await Promise.all([
-    q("public_profiles"), q("member_photos", "created_at"), q("families", "created_at"),
+    q("public_profiles").then(async (rows) => rows ?? (await q("profiles")) ?? []),
+    q("member_photos", "created_at"), q("families", "created_at"),
     q("family_members"), q("groups", "created_at"), q("group_members"),
     q("posts", "created_at"), q("comments", "created_at"), q("reactions"), q("rsvps"),
     q("chat_messages", "created_at"), q("direct_messages", "created_at"),
@@ -177,9 +239,19 @@ async function loadSupabaseData() {
     q("match_conversations", "created_at"), q("match_messages", "created_at"),
     sb.from("profile_private").select("*").eq("id", me.id).maybeSingle().then((r) => r.data).catch(() => null)
   ]);
-  data = { profiles, photos, families, familyMembers, groups, groupMembers, posts,
-    comments, reactions, rsvps, chat, dms, services, notifications,
-    matchAds, matchPhotos, matchConvs, matchMsgs };
+  const arr = (x) => Array.isArray(x) ? x : [];
+  data = { profiles: arr(profiles).map((p) => ({ photo_url: p.photo_url || p.avatar_url || null, ...p })),
+    photos: arr(photos), families: arr(families), familyMembers: arr(familyMembers),
+    groups: arr(groups), groupMembers: arr(groupMembers), posts: arr(posts),
+    comments: arr(comments), reactions: arr(reactions), rsvps: arr(rsvps),
+    chat: arr(chat), dms: arr(dms), services: arr(services), notifications: arr(notifications),
+    matchAds: arr(matchAds), matchPhotos: arr(matchPhotos),
+    matchConvs: arr(matchConvs), matchMsgs: arr(matchMsgs) };
+  if (!profileById(me.id)) {
+    data.profiles.push({ id: me.id, display_name: me.name || "", photo_url: me.photo || null,
+      age: null, height_cm: null, city: "", origin_city: "", job: "", bio: "",
+      address: "", whatsapp: "", show_address: false, show_whatsapp: false });
+  }
   // بياناتي الخاصة (العنوان/الرقم) بتتقرا من الجدول الخاص لصاحبها بس
   const mine = profileById(me.id);
   if (mine && myPrivate) { mine.address = myPrivate.address || ""; mine.whatsapp = myPrivate.whatsapp || ""; }
@@ -253,7 +325,7 @@ function viewHome() {
     <button class="quick" data-go="calendar"><span>📅</span>تقويم المناسبات<small>${upcomingEvents().length} مناسبة جاية</small></button>
     <button class="quick" data-go="messages"><span>💬</span>رسايلي<small>محادثاتك الخاصة</small></button>
   </div>
-  ${sectionHead("📅 مناسبات جاية", `<button class="btn btn-primary btn-small" id="newPostBtn">+ انشر خبر أو مناسبة</button>`)}
+  ${sectionHead("📅 مناسبات جاية", `<button class="btn btn-primary btn-small" id="newPostBtn">${mode === "supabase" ? "+ انشر خبر أو مناسبة" : "سجّل دخولك عشان تنشر خبر"}</button>`)}
   ${events.length ? events.map(postCard).join("") : emptyBox("لسه مفيش مناسبات جاية. أول فرح أو تجمع هيظهر هنا.")}
   ${sectionHead("📰 آخر أخبار الجالية")}
   <div class="chips">
@@ -303,6 +375,7 @@ function postCard(p) {
 }
 function bindPostCards() {
   $$("[data-react]").forEach((b) => b.addEventListener("click", async () => {
+    if (!requireAccount("تتفاعل مع الأخبار")) return;
     const postId = b.dataset.react;
     const existing = data.reactions.find((r) => r.post_id === postId && r.member_id === me.id);
     if (mode === "supabase") {
@@ -315,6 +388,7 @@ function bindPostCards() {
     refresh();
   }));
   $$("[data-rsvp]").forEach((b) => b.addEventListener("click", async () => {
+    if (!requireAccount("تأكد حضورك")) return;
     const postId = b.dataset.rsvp;
     const existing = data.rsvps.find((r) => r.post_id === postId && r.member_id === me.id);
     if (mode === "supabase") {
@@ -330,12 +404,11 @@ function bindPostCards() {
     const box = $(`[data-comments-box="${b.dataset.comments}"]`); box.hidden = !box.hidden;
   }));
   $$("[data-send-comment]").forEach((b) => b.addEventListener("click", async () => {
+    if (!requireAccount("تعلق")) return;
     const postId = b.dataset.sendComment;
     const input = $(`[data-comment-input="${postId}"]`);
     if (!input.value.trim()) return;
-    const row = { id: uid(), post_id: postId, author_id: me.id, body: input.value.trim(), created_at: nowISO() };
-    if (mode === "supabase") await sbInsert("comments", { post_id: postId, author_id: me.id, body: row.body });
-    else data.comments.push(row);
+    await sbInsert("comments", { post_id: postId, author_id: me.id, body: input.value.trim() });
     refresh();
   }));
   $$("[data-del-post]").forEach((b) => b.addEventListener("click", async () => {
@@ -346,6 +419,7 @@ function bindPostCards() {
   }));
 }
 function postForm(groupId) {
+  if (!requireAccount("تنشر خبر")) return;
   openModal(groupId ? "منشور جديد في المجموعة" : "انشر خبر أو مناسبة", `
     <label>نوع الخبر</label>
     <select id="pf-kind">${Object.entries(NEWS_KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
@@ -361,13 +435,10 @@ function postForm(groupId) {
       title, body: $("#pf-body").value.trim(),
       event_at: $("#pf-event").value ? new Date($("#pf-event").value).toISOString() : null,
       place: $("#pf-place").value.trim(), created_at: nowISO() };
-    if (mode === "supabase") {
+    try {
       const { id, created_at, ...insertRow } = row;
       await sbInsert("posts", insertRow);
-    } else {
-      data.posts.unshift(row);
-      notifyGroupMembers(groupId, title, row.body);
-    }
+    } catch (e) { return; } // رسالة الخطأ ظهرت، والنافذة تفضل مفتوحة
     closeModal(); toast("اتنشر، والكل هيعرف"); refresh();
   });
 }
@@ -469,6 +540,7 @@ function afterGroups() {
   $$("[data-open-group]").forEach((b) => b.addEventListener("click", () => go("group", { id: b.dataset.openGroup, tab: "posts" })));
   $$("[data-join-group]").forEach((b) => b.addEventListener("click", () => toggleGroup(b.dataset.joinGroup)));
   $("#newGroupBtn").addEventListener("click", () => {
+    if (!requireAccount("تعمل مجموعة")) return;
     openModal("مجموعة جديدة", `
       <label>اسم المجموعة</label><input id="ng-name" placeholder="مثال: مصريين مالمو">
       <label>وصف بسيط</label><input id="ng-desc">
@@ -489,6 +561,7 @@ function afterGroups() {
   });
 }
 async function toggleGroup(gid) {
+  if (!requireAccount("تنضم للمجموعات")) return;
   if (mode === "supabase") {
     if (isGroupMember(gid)) await sb.from("group_members").delete().eq("group_id", gid).eq("member_id", me.id);
     else await sbInsert("group_members", { group_id: gid, member_id: me.id });
@@ -537,6 +610,7 @@ function afterGroup() {
   $$("[data-dm]").forEach((b) => b.addEventListener("click", () => go("dm", { id: b.dataset.dm })));
   if ((view.params.tab || "posts") === "chat" && isGroupMember(gid)) {
     bindChat(async (kind, body, mediaUrl) => {
+      if (!requireAccount("تكتب في الشات")) return;
       const row = { id: uid(), group_id: gid, sender_id: me.id, kind, body, media_url: mediaUrl, created_at: nowISO() };
       if (mode === "supabase") await sbInsert("chat_messages", { group_id: gid, sender_id: me.id, kind, body, media_url: mediaUrl });
       else data.chat.push(row);
@@ -591,6 +665,7 @@ function afterPeople() {
   $$("[data-person]").forEach((b) => b.addEventListener("click", () => go("person", { id: b.dataset.person })));
   const nf = $("#newFamilyBtn");
   if (nf) nf.addEventListener("click", () => {
+    if (!requireAccount("تعمل عيلة")) return;
     openModal("عيلة جديدة", `
       <label>اسم العيلة</label><input id="fam-name" placeholder="مثال: عيلة حسن">
       <label>المدينة</label><input id="fam-city">
@@ -610,6 +685,7 @@ function afterPeople() {
     });
   });
   $$("[data-join-family]").forEach((b) => b.addEventListener("click", async () => {
+    if (!requireAccount("تنضم لعيلة")) return;
     const fid = b.dataset.joinFamily;
     const joined = data.familyMembers.some((m) => m.family_id === fid && m.member_id === me.id);
     if (mode === "supabase") {
@@ -650,6 +726,7 @@ function afterPerson() {
   const dm = $("#dmBtn"); if (dm) dm.addEventListener("click", () => go("dm", { id: view.params.id }));
   const rep = $("#reportBtn");
   if (rep) rep.addEventListener("click", async () => {
+    if (!requireAccount("تبلغ")) return;
     const reason = prompt("سبب الإبلاغ؟");
     if (reason === null) return;
     if (mode === "supabase") await sbInsert("reports", { reporter_id: me.id, target_type: "member", target_id: view.params.id, reason });
@@ -701,12 +778,15 @@ async function afterDM() {
   // تعليم رسايل الطرف التاني كمقروءة
   const unread = data.dms.filter((m) => m.sender_id === other && m.receiver_id === me.id && !m.read_at);
   if (unread.length) {
-    if (mode === "supabase") await sb.from("direct_messages").update({ read_at: nowISO() })
-      .eq("sender_id", other).eq("receiver_id", me.id).is("read_at", null);
+    try {
+      if (mode === "supabase") await sb.from("direct_messages").update({ read_at: nowISO() })
+        .eq("sender_id", other).eq("receiver_id", me.id).is("read_at", null);
+    } catch (e) { console.warn("mark read", e && e.message); }
     unread.forEach((m) => { m.read_at = nowISO(); });
     saveLocal();
   }
   bindChat(async (kind, body, mediaUrl) => {
+    if (!requireAccount("تبعت رسايل")) return;
     const row = { id: uid(), sender_id: me.id, receiver_id: other, kind, body, media_url: mediaUrl, read_at: null, created_at: nowISO() };
     if (mode === "supabase") await sbInsert("direct_messages", { sender_id: me.id, receiver_id: other, kind, body, media_url: mediaUrl });
     else data.dms.push(row);
@@ -761,6 +841,7 @@ function afterServices() {
     refresh();
   }));
   $("#newServiceBtn").addEventListener("click", () => {
+    if (!requireAccount("تنشر إعلان خدمة")) return;
     openModal("إعلان مساعدة أو خدمة", `
       <label>النوع</label>
       <select id="svc-type"><option value="need">محتاج مساعدة</option><option value="offer">بعرض خدمة</option></select>
@@ -894,8 +975,20 @@ function afterProfile() {
     if (pendingPhoto) patch.photo_url = pendingPhoto;
     const address = $("#pr-address").value.trim(), whatsapp = $("#pr-whatsapp").value.trim();
     if (mode === "supabase") {
-      await sbUpdate("profiles", me.id, patch);
-      await sb.from("profile_private").upsert({ id: me.id, address, whatsapp });
+      try {
+        await sbUpdate("profiles", me.id, patch);
+      } catch (e) {
+        // لو قاعدة البيانات لسه ناقصها أعمدة، نحفظ الأساسي بدل ما يضيع الكل
+        if (/column|schema cache/i.test(String(e && e.message))) {
+          await sbUpdate("profiles", me.id, {
+            display_name: patch.display_name, city: patch.city, bio: patch.bio,
+            ...(pendingPhoto ? { photo_url: pendingPhoto } : {})
+          });
+          toast("اتحفظ الأساسي، وباقي البيانات هتتفعل بعد تحديث قاعدة البيانات");
+        } else return;
+      }
+      const { error: privErr } = await sb.from("profile_private").upsert({ id: me.id, address, whatsapp });
+      if (privErr) console.warn("profile_private", privErr.message);
     } else {
       Object.assign(myProfile(), patch, { address, whatsapp });
       me.name = patch.display_name; if (pendingPhoto) me.photo = pendingPhoto;
@@ -917,8 +1010,9 @@ function afterProfile() {
   $$("[data-zoom]").forEach((img) => img.addEventListener("click", () =>
     openModal("صورة", `<img src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
   $("#logoutBtn").addEventListener("click", async () => {
-    if (mode === "supabase" && sb) await sb.auth.signOut();
-    location.reload();
+    if (mode === "supabase" && sb) { try { await sb.auth.signOut(); } catch (e) { /* تجاهل */ } }
+    exitToLogin();
+    toast("سجلت خروجك، نشوفك قريب");
   });
 }
 
@@ -985,8 +1079,10 @@ function viewMatch() {
 }
 async function loadMyMatchAd() {
   if (mode === "supabase") {
-    const { data: row } = await sb.from("match_profiles").select("*").eq("owner_id", me.id).maybeSingle();
-    data._myMatchAd = row || null;
+    try {
+      const { data: row } = await sb.from("match_profiles").select("*").eq("owner_id", me.id).maybeSingle();
+      data._myMatchAd = row || null;
+    } catch (e) { data._myMatchAd = null; }
   } else {
     data._myMatchAd = data.matchAds.find((a) => a._owner === me.id) || null;
   }
@@ -1037,6 +1133,7 @@ function syncPreviewMatchAd(mine) {
   data._myMatchAd = mine;
 }
 function matchForm() {
+  if (!requireAccount("تنزل إعلان ارتباط")) return;
   const mine = myMatchAd() || { anonymous: true, seeking: "wife", age: "", city: myProfile().city || "", job: "", about: "", partner_criteria: "", phone: "" };
   let anonymous = mine.anonymous !== false;
   openModal(mine.id ? "تعديل إعلان الارتباط" : "إعلان ارتباط جديد", `
@@ -1085,6 +1182,7 @@ function matchForm() {
   });
 }
 async function expressInterest(adId) {
+  if (!requireAccount("تبدي اهتمامك")) return;
   const ad = data.matchAds.find((a) => a.id === adId);
   if (!ad) return;
   if (mode === "supabase") {
@@ -1133,8 +1231,23 @@ function enterApp() {
   $("#loginScreen").hidden = true;
   const errBox = $("#loginError"); if (errBox) errBox.hidden = true;
   $("#app").hidden = false;
-  $("#modeLabel").textContent = mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة على جهازك";
+  $("#modeLabel").textContent = mode === "supabase"
+    ? "حسابك مربوط وبياناتك محفوظة"
+    : "وضع المعاينة: تصفح بس، والنشر للمسجلين";
+  view = { name: "home", params: {} };
   render();
+  window.scrollTo(0, 0);
+}
+function exitToLogin() {
+  closeModal();
+  $("#app").hidden = true;
+  $("#loginScreen").hidden = false;
+  enteredSupabase = false;
+  mode = null;
+  me = null;
+  data = emptyData();
+  view = { name: "home", params: {} };
+  window.scrollTo(0, 0);
 }
 const NATIVE_REDIRECT = "org.egycloud.msryyn://login-callback";
 function isNativeApp() {
@@ -1239,7 +1352,8 @@ function showOAuthReturnError() {
   return true;
 }
 $("#googleLoginBtn").addEventListener("click", () => oauthLogin("google"));
-$("#facebookLoginBtn").addEventListener("click", () => oauthLogin("facebook"));
+$("#facebookLoginBtn").addEventListener("click", () =>
+  toast("الدخول بفيسبوك لسه مش متفعل. ادخل بجوجل دلوقتي، وفيسبوك جاي قريب."));
 $("#previewBtn").addEventListener("click", async () => {
   mode = "preview";
   if (!loadLocal()) seedPreview();
@@ -1248,7 +1362,6 @@ $("#previewBtn").addEventListener("click", async () => {
   if (!myProfile().display_name) toast("ابدأ بعمل بروفايلك من قسم بروفايلي");
 });
 
-let enteredSupabase = false;
 // الدخول للبرنامج ما يستناش جلب البيانات: نفتح الواجهة فوراً أول ما
 // الجلسة تتأكد، والبيانات تيجي بعدها. ولو الجلب فشل أو علّق،
 // البرنامج يفضل مفتوح ورسالة بالمصري تظهر بدل شاشة ثابتة.
@@ -1267,7 +1380,7 @@ async function startSupabaseSession(user) {
     // إنشاء البروفايل لو التريجر ما عملهوش، من غير ما يعلّق الدخول
     await Promise.race([
       sb.from("profiles").upsert(
-        { id: user.id, display_name: me.name, photo_url: me.photo },
+        { id: user.id, display_name: me.name || (user.email || "").split("@")[0] || "عضو جديد" },
         { onConflict: "id", ignoreDuplicates: true }),
       new Promise((resolve) => setTimeout(resolve, 5000))
     ]);
@@ -1325,11 +1438,16 @@ async function boot() {
   // PKCE صريح: الكود الراجع بيتبدل بجلسة جوه المكتبة نفسها مرة واحدة بس،
   // ومفيش تبادل يدوي تاني ينافسه على نفس الكود.
   sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
-    auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+    auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true,
+      autoRefreshToken: true, storageKey: "msryyn-auth" }
   });
   registerDeepLink();
   let sessionSeen = false;
   sb.auth.onAuthStateChange((event, newSession) => {
+    if (event === "SIGNED_OUT") {
+      if (mode === "supabase") exitToLogin();
+      return;
+    }
     if (newSession && newSession.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) {
       sessionSeen = true;
       setTimeout(() => startSupabaseSession(newSession.user), 0);
