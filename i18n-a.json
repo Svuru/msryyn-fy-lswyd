@@ -1,637 +1,632 @@
 {
-  "${sectionHead(\"💍 ارتباط وزواج\",": {
-    "en": "${sectionHead(\"💍 Marriage & matchmaking\",",
-    "sv": "${sectionHead(\"💍 Äktenskap & matchning\",",
-    "da": "${sectionHead(\"💍 Ægteskab & matchmaking\","
-  },
-  "${sectionHead(\"📅 مناسبات جاية\",": {
-    "en": "${sectionHead(\"📅 Upcoming occasions\",",
-    "sv": "${sectionHead(\"📅 Kommande evenemang\",",
-    "da": "${sectionHead(\"📅 Kommende begivenheder\","
-  },
-  "(مجهول)": {
-    "en": "(anonymous)",
-    "sv": "(anonym)",
-    "da": "(anonym)"
-  },
-  ").join(\"\")\n    : emptyBox(\"لسه مفيش أعضاء. كن أول واحد ينضم.\");\n  return": {
-    "en": ").join(\"\")\n    : emptyBox(\"No members yet. Be the first to join.\");\n  return",
-    "sv": ").join(\"\")\n    : emptyBox(\"Inga medlemmar än. Bli den första att gå med.\");\n  return",
-    "da": ").join(\"\")\n    : emptyBox(\"Ingen medlemmer endnu. Bliv den første til at være med.\");\n  return"
-  },
-  "+ إعلان جديد": {
-    "en": "+ New ad",
-    "sv": "+ Ny annons",
-    "da": "+ Ny annonce"
-  },
-  "+ اعمل إعلان": {
-    "en": "+ Create an ad",
-    "sv": "+ Skapa en annons",
-    "da": "+ Opret en annonce"
-  },
-  "+ انشر خبر أو مناسبة": {
-    "en": "+ Post news or an occasion",
-    "sv": "+ Publicera en nyhet eller ett evenemang",
-    "da": "+ Slå en nyhed eller en begivenhed op"
-  },
-  "+ مجموعة جديدة": {
-    "en": "+ New group",
-    "sv": "+ Ny grupp",
-    "da": "+ Ny gruppe"
-  },
-  ": \"\")).join(\"، \") : \"لسه مفيش أعضاء\"}": {
-    "en": ": \"\")).join(\", \") : \"No members yet\"}",
-    "sv": ": \"\")).join(\", \") : \"Inga medlemmar än\"}",
-    "da": ": \"\")).join(\", \") : \"Ingen medlemmer endnu\"}"
-  },
-  ";\n  }).join(\"\") : emptyBox(\"لسه مفيش إعلانات. القسم بيبدأ فاضي، وأول إعلان هيظهر هنا.\")}": {
-    "en": ";\n  }).join(\"\") : emptyBox(\"No ads yet. This section starts empty, and the first ad will appear here.\")}",
-    "sv": ";\n  }).join(\"\") : emptyBox(\"Inga annonser än. Avdelningen börjar tom, och den första annonsen visas här.\")}",
-    "da": ";\n  }).join(\"\") : emptyBox(\"Ingen annoncer endnu. Afsnittet starter tomt, og den første annonce vises her.\")}"
-  },
-  "،": {
-    "en": ",",
-    "sv": ",",
-    "da": ","
-  },
-  "أخبار الخطوبة والزواج والتهاني": {
-    "en": "Engagement and wedding news and congratulations",
-    "sv": "Nyheter om förlovning och bröllop och gratulationer",
-    "da": "Nyheder om forlovelse og bryllup og lykønskninger"
-  },
-  "أخبار المصريين في السويد والجالية": {
-    "en": "News of Egyptians in Sweden and the community",
-    "sv": "Nyheter om egyptier i Sverige och gemenskapen",
-    "da": "Nyheder om egyptere i Sverige og fællesskabet"
-  },
-  "أسئلة ومساعدة": {
-    "en": "Questions and help",
-    "sv": "Frågor och hjälp",
-    "da": "Spørgsmål og hjælp"
-  },
-  "أفراح ومناسبات الجالية والدعوات": {
-    "en": "Community celebrations, occasions and invitations",
-    "sv": "Gemenskapens fester, evenemang och inbjudningar",
-    "da": "Fællesskabets fester, begivenheder og invitationer"
-  },
-  "أقسام البرنامج": {
-    "en": "App sections",
-    "sv": "Appens avdelningar",
-    "da": "Appens afsnit"
-  },
-  "أكل": {
-    "en": "Food",
-    "sv": "Mat",
-    "da": "Mad"
-  },
-  "ألف مبروك 🎉": {
-    "en": "Congratulations 🎉",
-    "sv": "Grattis 🎉",
-    "da": "Tillykke 🎉"
-  },
-  "أنا مهتم": {
-    "en": "I'm interested",
-    "sv": "Jag är intresserad",
-    "da": "Jeg er interesseret"
-  },
-  "أهلاً بيك وسط أهلك وناسك": {
-    "en": "Welcome among your family and your people",
-    "sv": "Välkommen bland din familj och dina vänner",
-    "da": "Velkommen blandt din familie og dine venner"
-  },
-  "أوافق أكشف هويتي": {
-    "en": "I agree to reveal my identity",
-    "sv": "Jag godkänner att avslöja min identitet",
-    "da": "Jeg accepterer at afsløre min identitet"
-  },
-  "إخفاء الإعلان": {
-    "en": "Hide the ad",
-    "sv": "Dölj annonsen",
-    "da": "Skjul annoncen"
-  },
-  "إظهار الإعلان": {
-    "en": "Show the ad",
-    "sv": "Visa annonsen",
-    "da": "Vis annoncen"
-  },
-  "إعلان": {
-    "en": "Ad",
-    "sv": "Annons",
-    "da": "Annonce"
-  },
-  "إعلان ارتباط جديد": {
-    "en": "New matchmaking ad",
-    "sv": "Ny matchningsannons",
-    "da": "Ny matchmaking-annonce"
-  },
-  "إعلان رقم": {
-    "en": "Ad no.",
-    "sv": "Annons nr",
-    "da": "Annonce nr."
-  },
-  "إعلان مجهول": {
-    "en": "Anonymous ad",
-    "sv": "Anonym annons",
-    "da": "Anonym annonce"
-  },
-  "إعلانات الوفاة والعزاء ومواعيد الجنازة والدفن": {
-    "en": "Death and condolence announcements and funeral and burial times",
-    "sv": "Döds- och kondoleansmeddelanden samt tider för begravning och jordfästning",
-    "da": "Døds- og kondolencemeddelelser samt tider for begravelse og bisættelse"
-  },
-  "إعلانك نزل ببروفايلك": {
-    "en": "Your ad is posted with your profile",
-    "sv": "Din annons har publicerats med din profil",
-    "da": "Din annonce er slået op med din profil"
-  },
-  "إعلانك نزل مجهول، من غير أي هوية": {
-    "en": "Your ad is posted anonymously, with no identity at all",
-    "sv": "Din annons har publicerats anonymt, helt utan identitet",
-    "da": "Din annonce er slået op anonymt, helt uden identitet"
-  },
-  "إغلاق": {
-    "en": "Close",
-    "sv": "Stäng",
-    "da": "Luk"
-  },
-  "إنت وافقت تكشف هويتك، مستني موافقة الطرف التاني": {
-    "en": "You've agreed to reveal your identity; waiting for the other person's approval",
-    "sv": "Du har godkänt att avslöja din identitet; väntar på den andra personens godkännande",
-    "da": "Du har accepteret at afsløre din identitet; venter på den anden persons accept"
-  },
-  "ابدأ بعمل بروفايلك من قسم بروفايلي": {
-    "en": "Start by creating your profile in the My profile section",
-    "sv": "Börja med att skapa din profil i avdelningen Min profil",
-    "da": "Start med at oprette din profil i afsnittet Min profil"
-  },
-  "ابعت": {
-    "en": "Send",
-    "sv": "Skicka",
-    "da": "Send"
-  },
-  "اتنشر، والكل هيعرف": {
-    "en": "It's posted, and everyone will know",
-    "sv": "Det är publicerat, och alla får veta det",
-    "da": "Det er slået op, og alle får det at vide"
-  },
-  "احتفال": {
-    "en": "Celebration",
-    "sv": "Firande",
-    "da": "Fejring"
-  },
-  "احفظ الإعلان": {
-    "en": "Save the ad",
-    "sv": "Spara annonsen",
-    "da": "Gem annoncen"
-  },
-  "اختار صورة من موبايلك": {
-    "en": "Choose a photo from your phone",
-    "sv": "Välj ett foto från din mobil",
-    "da": "Vælg et foto fra din mobil"
-  },
-  "اخرج من المجموعة": {
-    "en": "Leave the group",
-    "sv": "Lämna gruppen",
-    "da": "Forlad gruppen"
-  },
-  "ارتباط": {
-    "en": "Matchmaking",
-    "sv": "Matchning",
-    "da": "Matchmaking"
-  },
-  "ارتباط جاد وباحترام. صاحب الإعلان هو اللي بيختار: ينزله مجهول من غير اسم ولا صورة ولا رقم، أو ببروفايله. والتواصل في محادثة سرية، والهوية ما تتكشفش إلا بموافقة الطرفين.": {
-    "en": "Serious, respectful matchmaking. The person who posts the ad chooses: post it anonymously, with no name, photo or number, or with their profile. Contact happens in a private chat, and identities are only revealed with both sides’ consent.",
-    "sv": "Seriös och respektfull matchning. Personen som lägger upp annonsen väljer själv: anonymt, utan namn, foto eller nummer, eller med sin profil. Kontakten sker i en privat chatt, och identiteter avslöjas bara med båda sidors godkännande.",
-    "da": "Seriøs og respektfuld matchmaking. Personen, der slår annoncen op, vælger selv: anonymt, uden navn, foto eller nummer, eller med sin profil. Kontakten sker i en privat chat, og identiteter afsløres kun med begge parters accept."
-  },
-  "ارتباط وزواج": {
-    "en": "Marriage & matchmaking",
-    "sv": "Äktenskap & matchning",
-    "da": "Ægteskab & matchmaking"
-  },
-  "ارفع GIF من موبايلك": {
-    "en": "Upload a GIF from your phone",
-    "sv": "Ladda upp en GIF från din mobil",
-    "da": "Upload en GIF fra din mobil"
-  },
-  "اسأل وساعد غيرك في أي حاجة": {
-    "en": "Ask and help others with anything",
-    "sv": "Fråga och hjälp andra med vad som helst",
-    "da": "Spørg og hjælp andre med hvad som helst"
-  },
-  "اسمي وصورتي ومعرضي ظاهرين": {
-    "en": "My name, photo and gallery are visible",
-    "sv": "Mitt namn, foto och galleri är synliga",
-    "da": "Mit navn, foto og galleri er synlige"
-  },
-  "افتح": {
-    "en": "Open",
-    "sv": "Öppna",
-    "da": "Åbn"
-  },
-  "اكتب التفاصيل اللي الناس محتاجة تعرفها": {
-    "en": "Write the details people need to know",
-    "sv": "Skriv detaljerna som folk behöver veta",
-    "da": "Skriv de detaljer, folk har brug for at vide"
-  },
-  "اكتب تعليق...": {
-    "en": "Write a comment...",
-    "sv": "Skriv en kommentar...",
-    "da": "Skriv en kommentar..."
-  },
-  "اكتب عنوان الأول": {
-    "en": "Write a title first",
-    "sv": "Skriv en titel först",
-    "da": "Skriv en titel først"
-  },
-  "اكتم الموسيقى": {
-    "en": "Mute the music",
-    "sv": "Stäng av musiken",
-    "da": "Slå musikken fra"
-  },
-  "الأخبار": {
-    "en": "News",
-    "sv": "Nyheter",
-    "da": "Nyheder"
-  },
-  "الأفراح والمناسبات": {
-    "en": "Celebrations and occasions",
-    "sv": "Fester och evenemang",
-    "da": "Fester og begivenheder"
-  },
-  "الإعداد لسه بيجهز.": {
-    "en": "The setup is still being prepared.",
-    "sv": "Inställningen förbereds fortfarande.",
-    "da": "Opsætningen er stadig ved at blive gjort klar."
-  },
-  "الاتصال بالإنترنت وقع. اتأكد من النت وجرّب تاني.": {
-    "en": "The internet connection dropped. Check your connection and try again.",
-    "sv": "Internetanslutningen bröts. Kontrollera din anslutning och försök igen.",
-    "da": "Internetforbindelsen røg. Tjek din forbindelse, og prøv igen."
-  },
-  "البروفايل": {
-    "en": "Profile",
-    "sv": "Profil",
-    "da": "Profil"
-  },
-  "البقاء لله 🕊️": {
-    "en": "My condolences 🕊️",
-    "sv": "Mina kondoleanser 🕊️",
-    "da": "Mine kondolencer 🕊️"
-  },
-  "التفاصيل": {
-    "en": "Details",
-    "sv": "Detaljer",
-    "da": "Detaljer"
-  },
-  "التنبيهات": {
-    "en": "Notifications",
-    "sv": "Notiser",
-    "da": "Notifikationer"
-  },
-  "الحاجة دي موجودة أصلاً، فمش محتاجة تتضاف تاني.": {
-    "en": "This is already here, so it doesn't need to be added again.",
-    "sv": "Det här finns redan, så det behöver inte läggas till igen.",
-    "da": "Dette findes allerede, så det behøver ikke at blive tilføjet igen."
-  },
-  "الدخول بجوجل وفيسبوك هيشتغل أول ما يتربط البرنامج بمشروع Supabase. لحد ما ده يحصل، تقدر تعاين الواجهة وتجرب كل حاجة على جهازك، وبيانات المعاينة بتفضل على جهازك بس.": {
-    "en": "Sign-in with Google and Facebook will work as soon as the app is connected to a Supabase project. Until then, you can preview the interface and try everything on your device, and preview data stays on your device only.",
-    "sv": "Inloggning med Google och Facebook fungerar så snart appen kopplas till ett Supabase-projekt. Fram till dess kan du förhandsvisa gränssnittet och prova allt på din enhet, och förhandsvisningsdata stannar bara på din enhet.",
-    "da": "Login med Google og Facebook virker, så snart appen er forbundet med et Supabase-projekt. Indtil da kan du se en forhåndsvisning af grænsefladen og prøve alt på din enhed, og forhåndsvisningsdata bliver kun på din enhed."
-  },
-  "الدخول بحساب جوجل": {
-    "en": "Sign in with a Google account",
-    "sv": "Logga in med ett Google-konto",
-    "da": "Log ind med en Google-konto"
-  },
-  "الدخول بحساب فيسبوك — قريباً": {
-    "en": "Sign in with a Facebook account — coming soon",
-    "sv": "Logga in med ett Facebook-konto — kommer snart",
-    "da": "Log ind med en Facebook-konto — kommer snart"
-  },
-  "الدخول بفيسبوك لسه مش متفعل. ادخل بجوجل دلوقتي، وفيسبوك جاي قريب.": {
-    "en": "Facebook sign-in isn't enabled yet. Sign in with Google for now, and Facebook is coming soon.",
-    "sv": "Facebook-inloggning är inte aktiverad än. Logga in med Google så länge; Facebook kommer snart.",
-    "da": "Facebook-login er ikke aktiveret endnu. Log ind med Google indtil videre; Facebook kommer snart."
-  },
-  "الدخول لسه بيجهز. تقدر تجرب البرنامج من غير حساب لحد ما يتفعل.": {
-    "en": "Sign-in is still being prepared. You can try the app without an account until it's enabled.",
-    "sv": "Inloggningen förbereds fortfarande. Du kan prova appen utan konto tills den aktiveras.",
-    "da": "Login er stadig ved at blive gjort klar. Du kan prøve appen uden konto, indtil det aktiveres."
-  },
-  "الدخول ما كملش عشان الموافقة اتلغت في صفحة جوجل. دوّس دخول بجوجل ووافق عشان تدخل.": {
-    "en": "Sign-in didn't finish because consent was cancelled on the Google page. Tap Sign in with Google and approve to sign in.",
-    "sv": "Inloggningen slutfördes inte eftersom godkännandet avbröts på Google-sidan. Tryck på Logga in med Google och godkänn för att logga in.",
-    "da": "Login blev ikke gennemført, fordi samtykket blev annulleret på Google-siden. Tryk på Log ind med Google, og accepter for at logge ind."
-  },
-  "الدخول مجاني. عنوانك ورقمك اختياريين، وتقدر تخفيهم في أي وقت. وإعلان الارتباط تقدر تنزّله مجهول أو ببروفايلك، إنت اللي تختار.": {
-    "en": "Signing in is free. Your address and number are optional, and you can hide them at any time. And you can post a matchmaking ad anonymously or with your profile — it's your choice.",
-    "sv": "Det är gratis att logga in. Din adress och ditt nummer är valfria, och du kan dölja dem när som helst. Och du kan lägga upp en matchningsannons anonymt eller med din profil — du väljer själv.",
-    "da": "Det er gratis at logge ind. Din adresse og dit nummer er valgfrie, og du kan skjule dem når som helst. Og du kan slå en matchmaking-annonce op anonymt eller med din profil — det er dit valg."
-  },
-  "الدخول وقف عشان إعداد رابط الرجوع لسه بيجهز. استنى دقايق وجرّب تاني.": {
-    "en": "Sign-in stopped because the return-link setup is still being prepared. Wait a few minutes and try again.",
-    "sv": "Inloggningen stoppades eftersom inställningen för återlänken fortfarande förbereds. Vänta några minuter och försök igen.",
-    "da": "Login stoppede, fordi opsætningen af returlinket stadig er ved at blive gjort klar. Vent et par minutter, og prøv igen."
-  },
-  "الرئيسية": {
-    "en": "Home",
-    "sv": "Hem",
-    "da": "Hjem"
-  },
-  "الرياضة والتجمعات": {
-    "en": "Sports and get-togethers",
-    "sv": "Sport och träffar",
-    "da": "Sport og sammenkomster"
-  },
-  "الزواج والخطوبة": {
-    "en": "Marriage and engagement",
-    "sv": "Äktenskap och förlovning",
-    "da": "Ægteskab og forlovelse"
-  },
-  "السكن": {
-    "en": "Housing",
-    "sv": "Bostad",
-    "da": "Bolig"
-  },
-  "السلام عليكم 👋": {
-    "en": "Peace be upon you 👋",
-    "sv": "Fred vare med dig 👋",
-    "da": "Fred være med dig 👋"
-  },
-  "السن": {
-    "en": "Age",
-    "sv": "Ålder",
-    "da": "Alder"
-  },
-  "السن:": {
-    "en": "Age:",
-    "sv": "Ålder:",
-    "da": "Alder:"
-  },
-  "الشغل": {
-    "en": "Work",
-    "sv": "Jobb",
-    "da": "Arbejde"
-  },
-  "الشغل والفرص": {
-    "en": "Work and opportunities",
-    "sv": "Jobb och möjligheter",
-    "da": "Arbejde og muligheder"
-  },
-  "الصورة كبيرة قوي، اختار صورة أصغر": {
-    "en": "The photo is too large; choose a smaller photo",
-    "sv": "Fotot är för stort; välj ett mindre foto",
-    "da": "Fotoet er for stort; vælg et mindre foto"
-  },
-  "الطول:": {
-    "en": "Height:",
-    "sv": "Längd:",
-    "da": "Højde:"
-  },
-  "العنوان": {
-    "en": "Address",
-    "sv": "Adress",
-    "da": "Adresse"
-  },
-  "العنوان مخفي باختيار صاحبه": {
-    "en": "Address hidden by its owner’s choice",
-    "sv": "Adressen är dold enligt ägarens val",
-    "da": "Adressen er skjult efter ejerens valg"
-  },
-  "الكل": {
-    "en": "All",
-    "sv": "Alla",
-    "da": "Alle"
-  },
-  "المجموعات": {
-    "en": "Groups",
-    "sv": "Grupper",
-    "da": "Grupper"
-  },
-  "المحادثة مش موجودة": {
-    "en": "This chat doesn't exist",
-    "sv": "Den här chatten finns inte",
-    "da": "Denne chat findes ikke"
-  },
-  "المدينة": {
-    "en": "City",
-    "sv": "Stad",
-    "da": "By"
-  },
-  "المكان (اختياري)": {
-    "en": "Place (optional)",
-    "sv": "Plats (valfritt)",
-    "da": "Sted (valgfrit)"
-  },
-  "الملف كبير قوي. اختار صورة أصغر من ٥ ميجا.": {
-    "en": "The file is too large. Choose a photo smaller than ٥ MB.",
-    "sv": "Filen är för stor. Välj ett foto som är mindre än ٥ MB.",
-    "da": "Filen er for stor. Vælg et foto, der er mindre end ٥ MB."
-  },
-  "المواليد": {
-    "en": "Newborns",
-    "sv": "Nyfödda",
-    "da": "Nyfødte"
-  },
-  "الناس": {
-    "en": "People",
-    "sv": "Personer",
-    "da": "Folk"
-  },
-  "الناس والعائلات": {
-    "en": "People and families",
-    "sv": "Personer och familjer",
-    "da": "Folk og familier"
-  },
-  "النجاح والتخرج": {
-    "en": "Success and graduation",
-    "sv": "Framgång och examen",
-    "da": "Succes og dimission"
-  },
-  "الهوية اتكشفت بموافقة الطرفين": {
-    "en": "Identities revealed with both sides' consent",
-    "sv": "Identiteterna har avslöjats med båda sidors godkännande",
-    "da": "Identiteterne er afsløret med begge parters accept"
-  },
-  "الوفاة والعزاء": {
-    "en": "Death and condolences",
-    "sv": "Död och kondoleanser",
-    "da": "Dødsfald og kondolencer"
-  },
-  "انشر": {
-    "en": "Post",
-    "sv": "Publicera",
-    "da": "Slå op"
-  },
-  "انشر خبر أو مناسبة": {
-    "en": "Post news or an occasion",
-    "sv": "Publicera en nyhet eller ett evenemang",
-    "da": "Slå en nyhed eller en begivenhed op"
-  },
-  "انضم": {
-    "en": "Join",
-    "sv": "Gå med",
-    "da": "Bliv medlem"
-  },
-  "بالهنا والشفا 🍽️": {
-    "en": "Enjoy your meal 🍽️",
-    "sv": "Smaklig måltid 🍽️",
-    "da": "Velbekomme 🍽️"
-  },
-  "بتدور على زوج": {
-    "en": "Looking for a husband",
-    "sv": "Söker en man",
-    "da": "Søger en mand"
-  },
-  "بدور على": {
-    "en": "Looking for",
-    "sv": "Söker",
-    "da": "Søger"
-  },
-  "برنامج بيجمع المصريين اللي عايشين في السويد: أخبار الجالية، مجموعات، عائلات، مساعدة وخدمات، وارتباط وزواج بخصوصية محفوظة.": {
-    "en": "An app that brings together Egyptians living in Sweden: community news, groups, families, help and services, and marriage & matchmaking with privacy protected.",
-    "sv": "En app som samlar egyptier som bor i Sverige: nyheter från gemenskapen, grupper, familjer, hjälp och tjänster, samt äktenskap & matchning med skyddad integritet.",
-    "da": "En app, der samler egyptere, der bor i Sverige: nyheder fra fællesskabet, grupper, familier, hjælp og tjenester samt ægteskab & matchmaking med beskyttet privatliv."
-  },
-  "بروفايلي": {
-    "en": "My profile",
-    "sv": "Min profil",
-    "da": "Min profil"
-  },
-  "بنجهز الصورة ونرفعها…": {
-    "en": "Preparing and uploading the photo…",
-    "sv": "Förbereder och laddar upp fotot…",
-    "da": "Forbereder og uploader fotoet…"
-  },
-  "بيدور على زوجة": {
-    "en": "Looking for a wife",
-    "sv": "Söker en fru",
-    "da": "Søger en kone"
-  },
-  "بيدور على زوجة · بتدور على زوج": {
-    "en": "Looking for a wife · Looking for a husband",
-    "sv": "Söker en fru · Söker en man",
-    "da": "Søger en kone · Søger en mand"
-  },
-  "تأكد حضورك": {
-    "en": "confirm your attendance",
-    "sv": "bekräfta din närvaro",
-    "da": "bekræfte din deltagelse"
-  },
-  "تبدي اهتمامك": {
-    "en": "show your interest",
-    "sv": "visa ditt intresse",
-    "da": "vise din interesse"
-  },
-  "تتفاعل مع الأخبار": {
-    "en": "interact with the news",
-    "sv": "reagera på nyheterna",
-    "da": "reagere på nyhederne"
-  },
-  "ترجمة": {
-    "en": "Translation",
-    "sv": "Översättning",
-    "da": "Oversættelse"
-  },
-  "تصفيق": {
-    "en": "Applause",
-    "sv": "Applåder",
-    "da": "Klapsalver"
-  },
-  "تصليح": {
-    "en": "Repairs",
-    "sv": "Reparationer",
-    "da": "Reparationer"
-  },
-  "تعديل إعلان الارتباط": {
-    "en": "Edit the matchmaking ad",
-    "sv": "Redigera matchningsannonsen",
-    "da": "Rediger matchmaking-annoncen"
-  },
-  "تعلق": {
-    "en": "comment",
-    "sv": "kommentera",
-    "da": "kommentere"
-  },
-  "تقويم المناسبات": {
-    "en": "Occasions calendar",
-    "sv": "Evenemangskalender",
-    "da": "Begivenhedskalender"
-  },
-  "تمام كده 👍": {
-    "en": "All good 👍",
-    "sv": "Allt bra 👍",
-    "da": "Alt er godt 👍"
-  },
-  "تمسح إعلانك نهائياً؟": {
-    "en": "Delete your ad permanently?",
-    "sv": "Ta bort din annons permanent?",
-    "da": "Slet din annonce permanent?"
-  },
-  "تمسح المنشور ده؟": {
-    "en": "Delete this post?",
-    "sv": "Ta bort det här inlägget?",
-    "da": "Slet dette opslag?"
-  },
-  "تنزل إعلان ارتباط": {
-    "en": "post a matchmaking ad",
-    "sv": "lägga upp en matchningsannons",
-    "da": "slå en matchmaking-annonce op"
-  },
-  "تنزّل الإعلان إزاي؟ إنت اللي تختار": {
-    "en": "How do you want to post the ad? It's your choice",
-    "sv": "Hur vill du lägga upp annonsen? Du väljer själv",
-    "da": "Hvordan vil du slå annoncen op? Det er dit valg"
-  },
-  "تنشر": {
-    "en": "post",
-    "sv": "publicera",
-    "da": "slå op"
-  },
-  "تنشر خبر": {
-    "en": "post news",
-    "sv": "publicera en nyhet",
-    "da": "slå en nyhed op"
-  },
-  "توصيلة": {
-    "en": "Ride",
-    "sv": "Skjuts",
-    "da": "Kørsel"
-  },
-  "جرّب البرنامج من غير حساب": {
-    "en": "Try the app without an account",
-    "sv": "Prova appen utan konto",
-    "da": "Prøv appen uden konto"
-  },
-  "جلستك انتهت. سجّل دخولك تاني عشان تكمل.": {
-    "en": "Your session has ended. Sign in again to continue.",
-    "sv": "Din session har avslutats. Logga in igen för att fortsätta.",
-    "da": "Din session er udløbet. Log ind igen for at fortsætte."
-  },
-  "جوجل ما بعتش إيميل حسابك للبرنامج، فالدخول وقف. جرّب حساب جوجل تاني إيميله مفعّل، أو قولي وأنا أراجع الإعدادات.": {
-    "en": "Google didn't send your account email to the app, so sign-in stopped. Try another Google account with an active email, or tell me and I'll check the settings.",
-    "sv": "Google skickade inte din konto-e-post till appen, så inloggningen stoppades. Prova ett annat Google-konto med aktiv e-post, eller säg till så kontrollerar jag inställningarna.",
-    "da": "Google sendte ikke din konto-e-mail til appen, så login stoppede. Prøv en anden Google-konto med aktiv e-mail, eller sig til, så tjekker jeg indstillingerne."
-  },
-  "جوجل وافق على دخولك، بس إنشاء حسابك في البرنامج وقف من عندنا. دي مش غلطتك؛ جرّب مرة كمان، ولو فضلت كده قولي وأنا أصلحها من جوه.": {
-    "en": "Google approved your sign-in, but creating your account in the app stopped on our side. This isn't your fault; try once more, and if it stays like this, tell me and I'll fix it from inside.",
-    "sv": "Google godkände din inloggning, men skapandet av ditt konto i appen stoppades på vår sida. Det är inte ditt fel; försök en gång till, och om det fortsätter så, säg till så fixar jag det inifrån.",
-    "da": "Google godkendte dit login, men oprettelsen af din konto i appen stoppede på vores side. Det er ikke din fejl; prøv en gang til, og hvis det bliver ved, så sig til, så retter jeg det indefra."
-  },
-  "جوجل وافق على دخولك، بس الربط بين البرنامج وجوجل وقف في آخر خطوة. دي مش غلطتك؛ جرّب مرة كمان، ولو فضلت كده قولي وأنا أراجع مفاتيح الربط.": {
-    "en": "Google approved your sign-in, but the connection between the app and Google stopped at the last step. This isn't your fault; try once more, and if it stays like this, tell me and I'll check the connection keys.",
-    "sv": "Google godkände din inloggning, men kopplingen mellan appen och Google stoppades i sista steget. Det är inte ditt fel; försök en gång till, och om det fortsätter så, säg till så kontrollerar jag kopplingsnycklarna.",
-    "da": "Google godkendte dit login, men forbindelsen mellem appen og Google stoppede i sidste trin. Det er ikke din fejl; prøv en gang til, og hvis det bliver ved, så sig til, så tjekker jeg forbindelsesnøglerne."
-  },
-  "حاجة تانية": {
-    "en": "Something else",
-    "sv": "Något annat",
-    "da": "Noget andet"
-  },
-  "حب": {
-    "en": "Love",
-    "sv": "Kärlek",
-    "da": "Kærlighed"
-  }
+ "${sectionHead(\"💍 ارتباط وزواج\",": {
+  "en": "${sectionHead(\"💍 Marriage & matchmaking\",",
+  "sv": "${sectionHead(\"💍 Äktenskap & matchning\",",
+  "da": "${sectionHead(\"💍 Ægteskab & matchmaking\","
+ },
+ "${sectionHead(\"📅 مناسبات جاية\",": {
+  "en": "${sectionHead(\"📅 Upcoming occasions\",",
+  "sv": "${sectionHead(\"📅 Kommande evenemang\",",
+  "da": "${sectionHead(\"📅 Kommende begivenheder\","
+ },
+ "(مجهول)": {
+  "en": "(anonymous)",
+  "sv": "(anonym)",
+  "da": "(anonym)"
+ },
+ ").join(\"\")\n    : emptyBox(\"لسه مفيش أعضاء. كن أول واحد ينضم.\");\n  return": {
+  "en": ").join(\"\")\n    : emptyBox(\"No members yet. Be the first to join.\");\n  return",
+  "sv": ").join(\"\")\n    : emptyBox(\"Inga medlemmar än. Bli den första att gå med.\");\n  return",
+  "da": ").join(\"\")\n    : emptyBox(\"Ingen medlemmer endnu. Bliv den første til at være med.\");\n  return"
+ },
+ "+ إعلان جديد": {
+  "en": "+ New ad",
+  "sv": "+ Ny annons",
+  "da": "+ Ny annonce"
+ },
+ "+ اعمل إعلان": {
+  "en": "+ Create an ad",
+  "sv": "+ Skapa en annons",
+  "da": "+ Opret en annonce"
+ },
+ "+ انشر خبر أو مناسبة": {
+  "en": "+ Post news or an occasion",
+  "sv": "+ Publicera en nyhet eller ett evenemang",
+  "da": "+ Slå en nyhed eller en begivenhed op"
+ },
+ "+ مجموعة جديدة": {
+  "en": "+ New group",
+  "sv": "+ Ny grupp",
+  "da": "+ Ny gruppe"
+ },
+ ": \"\")).join(\"، \") : \"لسه مفيش أعضاء\"}": {
+  "en": ": \"\")).join(\", \") : \"No members yet\"}",
+  "sv": ": \"\")).join(\", \") : \"Inga medlemmar än\"}",
+  "da": ": \"\")).join(\", \") : \"Ingen medlemmer endnu\"}"
+ },
+ ";\n  }).join(\"\") : emptyBox(\"لسه مفيش إعلانات. القسم بيبدأ فاضي، وأول إعلان هيظهر هنا.\")}": {
+  "en": ";\n  }).join(\"\") : emptyBox(\"No ads yet. This section starts empty, and the first ad will appear here.\")}",
+  "sv": ";\n  }).join(\"\") : emptyBox(\"Inga annonser än. Avdelningen börjar tom, och den första annonsen visas här.\")}",
+  "da": ";\n  }).join(\"\") : emptyBox(\"Ingen annoncer endnu. Afsnittet starter tomt, og den første annonce vises her.\")}"
+ },
+ "،": {
+  "en": ",",
+  "sv": ",",
+  "da": ","
+ },
+ "أخبار الخطوبة والزواج والتهاني": {
+  "en": "Engagement and wedding news and congratulations",
+  "sv": "Nyheter om förlovning och bröllop och gratulationer",
+  "da": "Nyheder om forlovelse og bryllup og lykønskninger"
+ },
+ "أخبار المصريين في السويد والجالية": {
+  "en": "News of Egyptians in Sweden and the community",
+  "sv": "Nyheter om egyptier i Sverige och gemenskapen",
+  "da": "Nyheder om egyptere i Sverige og fællesskabet"
+ },
+ "أسئلة ومساعدة": {
+  "en": "Questions and help",
+  "sv": "Frågor och hjälp",
+  "da": "Spørgsmål og hjælp"
+ },
+ "أفراح ومناسبات الجالية والدعوات": {
+  "en": "Community celebrations, occasions and invitations",
+  "sv": "Gemenskapens fester, evenemang och inbjudningar",
+  "da": "Fællesskabets fester, begivenheder og invitationer"
+ },
+ "أقسام البرنامج": {
+  "en": "App sections",
+  "sv": "Appens avdelningar",
+  "da": "Appens afsnit"
+ },
+ "أكل": {
+  "en": "Food",
+  "sv": "Mat",
+  "da": "Mad"
+ },
+ "ألف مبروك 🎉": {
+  "en": "Congratulations 🎉",
+  "sv": "Grattis 🎉",
+  "da": "Tillykke 🎉"
+ },
+ "أنا مهتم": {
+  "en": "I'm interested",
+  "sv": "Jag är intresserad",
+  "da": "Jeg er interesseret"
+ },
+ "أهلاً بيك وسط أهلك وناسك": {
+  "en": "Welcome among your family and your people",
+  "sv": "Välkommen bland din familj och dina vänner",
+  "da": "Velkommen blandt din familie og dine venner"
+ },
+ "أوافق أكشف هويتي": {
+  "en": "I agree to reveal my identity",
+  "sv": "Jag godkänner att avslöja min identitet",
+  "da": "Jeg accepterer at afsløre min identitet"
+ },
+ "إخفاء الإعلان": {
+  "en": "Hide the ad",
+  "sv": "Dölj annonsen",
+  "da": "Skjul annoncen"
+ },
+ "إظهار الإعلان": {
+  "en": "Show the ad",
+  "sv": "Visa annonsen",
+  "da": "Vis annoncen"
+ },
+ "إعلان": {
+  "en": "Ad",
+  "sv": "Annons",
+  "da": "Annonce"
+ },
+ "إعلان ارتباط جديد": {
+  "en": "New matchmaking ad",
+  "sv": "Ny matchningsannons",
+  "da": "Ny matchmaking-annonce"
+ },
+ "إعلان رقم": {
+  "en": "Ad no.",
+  "sv": "Annons nr",
+  "da": "Annonce nr."
+ },
+ "إعلان مجهول": {
+  "en": "Anonymous ad",
+  "sv": "Anonym annons",
+  "da": "Anonym annonce"
+ },
+ "إعلانات الوفاة والعزاء ومواعيد الجنازة والدفن": {
+  "en": "Death and condolence announcements and funeral and burial times",
+  "sv": "Döds- och kondoleansmeddelanden samt tider för begravning och jordfästning",
+  "da": "Døds- og kondolencemeddelelser samt tider for begravelse og bisættelse"
+ },
+ "إعلانك نزل ببروفايلك": {
+  "en": "Your ad is posted with your profile",
+  "sv": "Din annons har publicerats med din profil",
+  "da": "Din annonce er slået op med din profil"
+ },
+ "إعلانك نزل مجهول، من غير أي هوية": {
+  "en": "Your ad is posted anonymously, with no identity at all",
+  "sv": "Din annons har publicerats anonymt, helt utan identitet",
+  "da": "Din annonce er slået op anonymt, helt uden identitet"
+ },
+ "إغلاق": {
+  "en": "Close",
+  "sv": "Stäng",
+  "da": "Luk"
+ },
+ "إنت وافقت تكشف هويتك، مستني موافقة الطرف التاني": {
+  "en": "You've agreed to reveal your identity; waiting for the other person's approval",
+  "sv": "Du har godkänt att avslöja din identitet; väntar på den andra personens godkännande",
+  "da": "Du har accepteret at afsløre din identitet; venter på den anden persons accept"
+ },
+ "ابدأ بعمل بروفايلك من قسم بروفايلي": {
+  "en": "Start by creating your profile in the My profile section",
+  "sv": "Börja med att skapa din profil i avdelningen Min profil",
+  "da": "Start med at oprette din profil i afsnittet Min profil"
+ },
+ "ابعت": {
+  "en": "Send",
+  "sv": "Skicka",
+  "da": "Send"
+ },
+ "اتنشر، والكل هيعرف": {
+  "en": "It's posted, and everyone will know",
+  "sv": "Det är publicerat, och alla får veta det",
+  "da": "Det er slået op, og alle får det at vide"
+ },
+ "احتفال": {
+  "en": "Celebration",
+  "sv": "Firande",
+  "da": "Fejring"
+ },
+ "احفظ الإعلان": {
+  "en": "Save the ad",
+  "sv": "Spara annonsen",
+  "da": "Gem annoncen"
+ },
+ "اختار صورة من موبايلك": {
+  "en": "Choose a photo from your phone",
+  "sv": "Välj ett foto från din mobil",
+  "da": "Vælg et foto fra din mobil"
+ },
+ "اخرج من المجموعة": {
+  "en": "Leave the group",
+  "sv": "Lämna gruppen",
+  "da": "Forlad gruppen"
+ },
+ "ارتباط": {
+  "en": "Matchmaking",
+  "sv": "Matchning",
+  "da": "Matchmaking"
+ },
+ "ارتباط جاد وباحترام. صاحب الإعلان هو اللي بيختار: ينزله مجهول من غير اسم ولا صورة ولا رقم، أو ببروفايله. والتواصل في محادثة سرية، والهوية ما تتكشفش إلا بموافقة الطرفين.": {
+  "en": "Serious, respectful matchmaking. The person who posts the ad chooses: post it anonymously, with no name, photo or number, or with their profile. Contact happens in a private chat, and identities are only revealed with both sides’ consent.",
+  "sv": "Seriös och respektfull matchning. Personen som lägger upp annonsen väljer själv: anonymt, utan namn, foto eller nummer, eller med sin profil. Kontakten sker i en privat chatt, och identiteter avslöjas bara med båda sidors godkännande.",
+  "da": "Seriøs og respektfuld matchmaking. Personen, der slår annoncen op, vælger selv: anonymt, uden navn, foto eller nummer, eller med sin profil. Kontakten sker i en privat chat, og identiteter afsløres kun med begge parters accept."
+ },
+ "ارتباط وزواج": {
+  "en": "Marriage & matchmaking",
+  "sv": "Äktenskap & matchning",
+  "da": "Ægteskab & matchmaking"
+ },
+ "ارفع GIF من موبايلك": {
+  "en": "Upload a GIF from your phone",
+  "sv": "Ladda upp en GIF från din mobil",
+  "da": "Upload en GIF fra din mobil"
+ },
+ "اسأل وساعد غيرك في أي حاجة": {
+  "en": "Ask and help others with anything",
+  "sv": "Fråga och hjälp andra med vad som helst",
+  "da": "Spørg og hjælp andre med hvad som helst"
+ },
+ "اسمي وصورتي ومعرضي ظاهرين": {
+  "en": "My name, photo and gallery are visible",
+  "sv": "Mitt namn, foto och galleri är synliga",
+  "da": "Mit navn, foto og galleri er synlige"
+ },
+ "افتح": {
+  "en": "Open",
+  "sv": "Öppna",
+  "da": "Åbn"
+ },
+ "اكتب التفاصيل اللي الناس محتاجة تعرفها": {
+  "en": "Write the details people need to know",
+  "sv": "Skriv detaljerna som folk behöver veta",
+  "da": "Skriv de detaljer, folk har brug for at vide"
+ },
+ "اكتب تعليق...": {
+  "en": "Write a comment...",
+  "sv": "Skriv en kommentar...",
+  "da": "Skriv en kommentar..."
+ },
+ "اكتب عنوان الأول": {
+  "en": "Write a title first",
+  "sv": "Skriv en titel först",
+  "da": "Skriv en titel først"
+ },
+ "الأخبار": {
+  "en": "News",
+  "sv": "Nyheter",
+  "da": "Nyheder"
+ },
+ "الأفراح والمناسبات": {
+  "en": "Celebrations and occasions",
+  "sv": "Fester och evenemang",
+  "da": "Fester og begivenheder"
+ },
+ "الإعداد لسه بيجهز.": {
+  "en": "The setup is still being prepared.",
+  "sv": "Inställningen förbereds fortfarande.",
+  "da": "Opsætningen er stadig ved at blive gjort klar."
+ },
+ "الاتصال بالإنترنت وقع. اتأكد من النت وجرّب تاني.": {
+  "en": "The internet connection dropped. Check your connection and try again.",
+  "sv": "Internetanslutningen bröts. Kontrollera din anslutning och försök igen.",
+  "da": "Internetforbindelsen røg. Tjek din forbindelse, og prøv igen."
+ },
+ "البروفايل": {
+  "en": "Profile",
+  "sv": "Profil",
+  "da": "Profil"
+ },
+ "البقاء لله 🕊️": {
+  "en": "My condolences 🕊️",
+  "sv": "Mina kondoleanser 🕊️",
+  "da": "Mine kondolencer 🕊️"
+ },
+ "التفاصيل": {
+  "en": "Details",
+  "sv": "Detaljer",
+  "da": "Detaljer"
+ },
+ "التنبيهات": {
+  "en": "Notifications",
+  "sv": "Notiser",
+  "da": "Notifikationer"
+ },
+ "الحاجة دي موجودة أصلاً، فمش محتاجة تتضاف تاني.": {
+  "en": "This is already here, so it doesn't need to be added again.",
+  "sv": "Det här finns redan, så det behöver inte läggas till igen.",
+  "da": "Dette findes allerede, så det behøver ikke at blive tilføjet igen."
+ },
+ "الدخول بجوجل وفيسبوك هيشتغل أول ما يتربط البرنامج بمشروع Supabase. لحد ما ده يحصل، تقدر تعاين الواجهة وتجرب كل حاجة على جهازك، وبيانات المعاينة بتفضل على جهازك بس.": {
+  "en": "Sign-in with Google and Facebook will work as soon as the app is connected to a Supabase project. Until then, you can preview the interface and try everything on your device, and preview data stays on your device only.",
+  "sv": "Inloggning med Google och Facebook fungerar så snart appen kopplas till ett Supabase-projekt. Fram till dess kan du förhandsvisa gränssnittet och prova allt på din enhet, och förhandsvisningsdata stannar bara på din enhet.",
+  "da": "Login med Google og Facebook virker, så snart appen er forbundet med et Supabase-projekt. Indtil da kan du se en forhåndsvisning af grænsefladen og prøve alt på din enhed, og forhåndsvisningsdata bliver kun på din enhed."
+ },
+ "الدخول بحساب جوجل": {
+  "en": "Sign in with a Google account",
+  "sv": "Logga in med ett Google-konto",
+  "da": "Log ind med en Google-konto"
+ },
+ "الدخول بحساب فيسبوك — قريباً": {
+  "en": "Sign in with a Facebook account — coming soon",
+  "sv": "Logga in med ett Facebook-konto — kommer snart",
+  "da": "Log ind med en Facebook-konto — kommer snart"
+ },
+ "الدخول بفيسبوك لسه مش متفعل. ادخل بجوجل دلوقتي، وفيسبوك جاي قريب.": {
+  "en": "Facebook sign-in isn't enabled yet. Sign in with Google for now, and Facebook is coming soon.",
+  "sv": "Facebook-inloggning är inte aktiverad än. Logga in med Google så länge; Facebook kommer snart.",
+  "da": "Facebook-login er ikke aktiveret endnu. Log ind med Google indtil videre; Facebook kommer snart."
+ },
+ "الدخول لسه بيجهز. تقدر تجرب البرنامج من غير حساب لحد ما يتفعل.": {
+  "en": "Sign-in is still being prepared. You can try the app without an account until it's enabled.",
+  "sv": "Inloggningen förbereds fortfarande. Du kan prova appen utan konto tills den aktiveras.",
+  "da": "Login er stadig ved at blive gjort klar. Du kan prøve appen uden konto, indtil det aktiveres."
+ },
+ "الدخول ما كملش عشان الموافقة اتلغت في صفحة جوجل. دوّس دخول بجوجل ووافق عشان تدخل.": {
+  "en": "Sign-in didn't finish because consent was cancelled on the Google page. Tap Sign in with Google and approve to sign in.",
+  "sv": "Inloggningen slutfördes inte eftersom godkännandet avbröts på Google-sidan. Tryck på Logga in med Google och godkänn för att logga in.",
+  "da": "Login blev ikke gennemført, fordi samtykket blev annulleret på Google-siden. Tryk på Log ind med Google, og accepter for at logge ind."
+ },
+ "الدخول مجاني. عنوانك ورقمك اختياريين، وتقدر تخفيهم في أي وقت. وإعلان الارتباط تقدر تنزّله مجهول أو ببروفايلك، إنت اللي تختار.": {
+  "en": "Signing in is free. Your address and number are optional, and you can hide them at any time. And you can post a matchmaking ad anonymously or with your profile — it's your choice.",
+  "sv": "Det är gratis att logga in. Din adress och ditt nummer är valfria, och du kan dölja dem när som helst. Och du kan lägga upp en matchningsannons anonymt eller med din profil — du väljer själv.",
+  "da": "Det er gratis at logge ind. Din adresse og dit nummer er valgfrie, og du kan skjule dem når som helst. Og du kan slå en matchmaking-annonce op anonymt eller med din profil — det er dit valg."
+ },
+ "الدخول وقف عشان إعداد رابط الرجوع لسه بيجهز. استنى دقايق وجرّب تاني.": {
+  "en": "Sign-in stopped because the return-link setup is still being prepared. Wait a few minutes and try again.",
+  "sv": "Inloggningen stoppades eftersom inställningen för återlänken fortfarande förbereds. Vänta några minuter och försök igen.",
+  "da": "Login stoppede, fordi opsætningen af returlinket stadig er ved at blive gjort klar. Vent et par minutter, og prøv igen."
+ },
+ "الرئيسية": {
+  "en": "Home",
+  "sv": "Hem",
+  "da": "Hjem"
+ },
+ "الرياضة والتجمعات": {
+  "en": "Sports and get-togethers",
+  "sv": "Sport och träffar",
+  "da": "Sport og sammenkomster"
+ },
+ "الزواج والخطوبة": {
+  "en": "Marriage and engagement",
+  "sv": "Äktenskap och förlovning",
+  "da": "Ægteskab og forlovelse"
+ },
+ "السكن": {
+  "en": "Housing",
+  "sv": "Bostad",
+  "da": "Bolig"
+ },
+ "السلام عليكم 👋": {
+  "en": "Peace be upon you 👋",
+  "sv": "Fred vare med dig 👋",
+  "da": "Fred være med dig 👋"
+ },
+ "السن": {
+  "en": "Age",
+  "sv": "Ålder",
+  "da": "Alder"
+ },
+ "السن:": {
+  "en": "Age:",
+  "sv": "Ålder:",
+  "da": "Alder:"
+ },
+ "الشغل": {
+  "en": "Work",
+  "sv": "Jobb",
+  "da": "Arbejde"
+ },
+ "الشغل والفرص": {
+  "en": "Work and opportunities",
+  "sv": "Jobb och möjligheter",
+  "da": "Arbejde og muligheder"
+ },
+ "الصورة كبيرة قوي، اختار صورة أصغر": {
+  "en": "The photo is too large; choose a smaller photo",
+  "sv": "Fotot är för stort; välj ett mindre foto",
+  "da": "Fotoet er for stort; vælg et mindre foto"
+ },
+ "الطول:": {
+  "en": "Height:",
+  "sv": "Längd:",
+  "da": "Højde:"
+ },
+ "العنوان": {
+  "en": "Address",
+  "sv": "Adress",
+  "da": "Adresse"
+ },
+ "العنوان مخفي باختيار صاحبه": {
+  "en": "Address hidden by its owner’s choice",
+  "sv": "Adressen är dold enligt ägarens val",
+  "da": "Adressen er skjult efter ejerens valg"
+ },
+ "الكل": {
+  "en": "All",
+  "sv": "Alla",
+  "da": "Alle"
+ },
+ "المجموعات": {
+  "en": "Groups",
+  "sv": "Grupper",
+  "da": "Grupper"
+ },
+ "المحادثة مش موجودة": {
+  "en": "This chat doesn't exist",
+  "sv": "Den här chatten finns inte",
+  "da": "Denne chat findes ikke"
+ },
+ "المدينة": {
+  "en": "City",
+  "sv": "Stad",
+  "da": "By"
+ },
+ "المكان (اختياري)": {
+  "en": "Place (optional)",
+  "sv": "Plats (valfritt)",
+  "da": "Sted (valgfrit)"
+ },
+ "الملف كبير قوي. اختار صورة أصغر من ٥ ميجا.": {
+  "en": "The file is too large. Choose a photo smaller than ٥ MB.",
+  "sv": "Filen är för stor. Välj ett foto som är mindre än ٥ MB.",
+  "da": "Filen er for stor. Vælg et foto, der er mindre end ٥ MB."
+ },
+ "المواليد": {
+  "en": "Newborns",
+  "sv": "Nyfödda",
+  "da": "Nyfødte"
+ },
+ "الناس": {
+  "en": "People",
+  "sv": "Personer",
+  "da": "Folk"
+ },
+ "الناس والعائلات": {
+  "en": "People and families",
+  "sv": "Personer och familjer",
+  "da": "Folk og familier"
+ },
+ "النجاح والتخرج": {
+  "en": "Success and graduation",
+  "sv": "Framgång och examen",
+  "da": "Succes og dimission"
+ },
+ "الهوية اتكشفت بموافقة الطرفين": {
+  "en": "Identities revealed with both sides' consent",
+  "sv": "Identiteterna har avslöjats med båda sidors godkännande",
+  "da": "Identiteterne er afsløret med begge parters accept"
+ },
+ "الوفاة والعزاء": {
+  "en": "Death and condolences",
+  "sv": "Död och kondoleanser",
+  "da": "Dødsfald og kondolencer"
+ },
+ "انشر": {
+  "en": "Post",
+  "sv": "Publicera",
+  "da": "Slå op"
+ },
+ "انشر خبر أو مناسبة": {
+  "en": "Post news or an occasion",
+  "sv": "Publicera en nyhet eller ett evenemang",
+  "da": "Slå en nyhed eller en begivenhed op"
+ },
+ "انضم": {
+  "en": "Join",
+  "sv": "Gå med",
+  "da": "Bliv medlem"
+ },
+ "بالهنا والشفا 🍽️": {
+  "en": "Enjoy your meal 🍽️",
+  "sv": "Smaklig måltid 🍽️",
+  "da": "Velbekomme 🍽️"
+ },
+ "بتدور على زوج": {
+  "en": "Looking for a husband",
+  "sv": "Söker en man",
+  "da": "Søger en mand"
+ },
+ "بدور على": {
+  "en": "Looking for",
+  "sv": "Söker",
+  "da": "Søger"
+ },
+ "برنامج بيجمع المصريين اللي عايشين في السويد: أخبار الجالية، مجموعات، عائلات، مساعدة وخدمات، وارتباط وزواج بخصوصية محفوظة.": {
+  "en": "An app that brings together Egyptians living in Sweden: community news, groups, families, help and services, and marriage & matchmaking with privacy protected.",
+  "sv": "En app som samlar egyptier som bor i Sverige: nyheter från gemenskapen, grupper, familjer, hjälp och tjänster, samt äktenskap & matchning med skyddad integritet.",
+  "da": "En app, der samler egyptere, der bor i Sverige: nyheder fra fællesskabet, grupper, familier, hjælp og tjenester samt ægteskab & matchmaking med beskyttet privatliv."
+ },
+ "بروفايلي": {
+  "en": "My profile",
+  "sv": "Min profil",
+  "da": "Min profil"
+ },
+ "بنجهز الصورة ونرفعها…": {
+  "en": "Preparing and uploading the photo…",
+  "sv": "Förbereder och laddar upp fotot…",
+  "da": "Forbereder og uploader fotoet…"
+ },
+ "بيدور على زوجة": {
+  "en": "Looking for a wife",
+  "sv": "Söker en fru",
+  "da": "Søger en kone"
+ },
+ "بيدور على زوجة · بتدور على زوج": {
+  "en": "Looking for a wife · Looking for a husband",
+  "sv": "Söker en fru · Söker en man",
+  "da": "Søger en kone · Søger en mand"
+ },
+ "تأكد حضورك": {
+  "en": "confirm your attendance",
+  "sv": "bekräfta din närvaro",
+  "da": "bekræfte din deltagelse"
+ },
+ "تبدي اهتمامك": {
+  "en": "show your interest",
+  "sv": "visa ditt intresse",
+  "da": "vise din interesse"
+ },
+ "تتفاعل مع الأخبار": {
+  "en": "interact with the news",
+  "sv": "reagera på nyheterna",
+  "da": "reagere på nyhederne"
+ },
+ "ترجمة": {
+  "en": "Translation",
+  "sv": "Översättning",
+  "da": "Oversættelse"
+ },
+ "تصفيق": {
+  "en": "Applause",
+  "sv": "Applåder",
+  "da": "Klapsalver"
+ },
+ "تصليح": {
+  "en": "Repairs",
+  "sv": "Reparationer",
+  "da": "Reparationer"
+ },
+ "تعديل إعلان الارتباط": {
+  "en": "Edit the matchmaking ad",
+  "sv": "Redigera matchningsannonsen",
+  "da": "Rediger matchmaking-annoncen"
+ },
+ "تعلق": {
+  "en": "comment",
+  "sv": "kommentera",
+  "da": "kommentere"
+ },
+ "تقويم المناسبات": {
+  "en": "Occasions calendar",
+  "sv": "Evenemangskalender",
+  "da": "Begivenhedskalender"
+ },
+ "تمام كده 👍": {
+  "en": "All good 👍",
+  "sv": "Allt bra 👍",
+  "da": "Alt er godt 👍"
+ },
+ "تمسح إعلانك نهائياً؟": {
+  "en": "Delete your ad permanently?",
+  "sv": "Ta bort din annons permanent?",
+  "da": "Slet din annonce permanent?"
+ },
+ "تمسح المنشور ده؟": {
+  "en": "Delete this post?",
+  "sv": "Ta bort det här inlägget?",
+  "da": "Slet dette opslag?"
+ },
+ "تنزل إعلان ارتباط": {
+  "en": "post a matchmaking ad",
+  "sv": "lägga upp en matchningsannons",
+  "da": "slå en matchmaking-annonce op"
+ },
+ "تنزّل الإعلان إزاي؟ إنت اللي تختار": {
+  "en": "How do you want to post the ad? It's your choice",
+  "sv": "Hur vill du lägga upp annonsen? Du väljer själv",
+  "da": "Hvordan vil du slå annoncen op? Det er dit valg"
+ },
+ "تنشر": {
+  "en": "post",
+  "sv": "publicera",
+  "da": "slå op"
+ },
+ "تنشر خبر": {
+  "en": "post news",
+  "sv": "publicera en nyhet",
+  "da": "slå en nyhed op"
+ },
+ "توصيلة": {
+  "en": "Ride",
+  "sv": "Skjuts",
+  "da": "Kørsel"
+ },
+ "جرّب البرنامج من غير حساب": {
+  "en": "Try the app without an account",
+  "sv": "Prova appen utan konto",
+  "da": "Prøv appen uden konto"
+ },
+ "جلستك انتهت. سجّل دخولك تاني عشان تكمل.": {
+  "en": "Your session has ended. Sign in again to continue.",
+  "sv": "Din session har avslutats. Logga in igen för att fortsätta.",
+  "da": "Din session er udløbet. Log ind igen for at fortsætte."
+ },
+ "جوجل ما بعتش إيميل حسابك للبرنامج، فالدخول وقف. جرّب حساب جوجل تاني إيميله مفعّل، أو قولي وأنا أراجع الإعدادات.": {
+  "en": "Google didn't send your account email to the app, so sign-in stopped. Try another Google account with an active email, or tell me and I'll check the settings.",
+  "sv": "Google skickade inte din konto-e-post till appen, så inloggningen stoppades. Prova ett annat Google-konto med aktiv e-post, eller säg till så kontrollerar jag inställningarna.",
+  "da": "Google sendte ikke din konto-e-mail til appen, så login stoppede. Prøv en anden Google-konto med aktiv e-mail, eller sig til, så tjekker jeg indstillingerne."
+ },
+ "جوجل وافق على دخولك، بس إنشاء حسابك في البرنامج وقف من عندنا. دي مش غلطتك؛ جرّب مرة كمان، ولو فضلت كده قولي وأنا أصلحها من جوه.": {
+  "en": "Google approved your sign-in, but creating your account in the app stopped on our side. This isn't your fault; try once more, and if it stays like this, tell me and I'll fix it from inside.",
+  "sv": "Google godkände din inloggning, men skapandet av ditt konto i appen stoppades på vår sida. Det är inte ditt fel; försök en gång till, och om det fortsätter så, säg till så fixar jag det inifrån.",
+  "da": "Google godkendte dit login, men oprettelsen af din konto i appen stoppede på vores side. Det er ikke din fejl; prøv en gang til, og hvis det bliver ved, så sig til, så retter jeg det indefra."
+ },
+ "جوجل وافق على دخولك، بس الربط بين البرنامج وجوجل وقف في آخر خطوة. دي مش غلطتك؛ جرّب مرة كمان، ولو فضلت كده قولي وأنا أراجع مفاتيح الربط.": {
+  "en": "Google approved your sign-in, but the connection between the app and Google stopped at the last step. This isn't your fault; try once more, and if it stays like this, tell me and I'll check the connection keys.",
+  "sv": "Google godkände din inloggning, men kopplingen mellan appen och Google stoppades i sista steget. Det är inte ditt fel; försök en gång till, och om det fortsätter så, säg till så kontrollerar jag kopplingsnycklarna.",
+  "da": "Google godkendte dit login, men forbindelsen mellem appen og Google stoppede i sidste trin. Det er ikke din fejl; prøv en gang til, og hvis det bliver ved, så sig til, så tjekker jeg forbindelsesnøglerne."
+ },
+ "حاجة تانية": {
+  "en": "Something else",
+  "sv": "Något annat",
+  "da": "Noget andet"
+ },
+ "حب": {
+  "en": "Love",
+  "sv": "Kärlek",
+  "da": "Kærlighed"
+ }
 }

@@ -1260,17 +1260,12 @@ applyTheme();
 function settingsHTML(inApp) {
   const lang = window.MSRYYN_I18N ? MSRYYN_I18N.lang : "ar";
   const p = inApp && me ? myProfile() : {};
-  const musicOn = window.MSRYYN_MUSIC && MSRYYN_MUSIC.isPlaying();
   return `
   <div class="card"><h3>🌐 اللغة</h3>
     <div class="lang-grid" data-no-i18n>
       ${[["ar","🇪🇬 العربية"],["en","🇬🇧 English"],["sv","🇸🇪 Svenska"],["da","🇩🇰 Dansk"]].map(([c,n]) =>
         `<button type="button" class="lang-btn ${lang===c?"active":""}" data-lang="${c}">${n}</button>`).join("")}
     </div>
-  </div>
-  <div class="card"><h3>🎵 الموسيقى</h3>
-    <div class="check-row"><input type="checkbox" id="set-music" ${musicOn?"checked":""}>
-      <label for="set-music" style="margin:0">موسيقى الخلفية</label></div>
   </div>
   <div class="card"><h3>🎨 المظهر</h3>
     <div class="check-row"><input type="checkbox" id="set-theme" ${SET.get("theme","light")==="dark"?"checked":""}>
@@ -1301,11 +1296,6 @@ function bindSettings(root, inApp) {
     if (window.MSRYYN_I18N) MSRYYN_I18N.setLang(b.dataset.lang);
     $$("[data-lang]", root).forEach((x) => x.classList.toggle("active", x === b));
   }));
-  const music = $("#set-music", root);
-  if (music) music.addEventListener("change", () => {
-    if (!window.MSRYYN_MUSIC) return;
-    if (music.checked) MSRYYN_MUSIC.start(); else MSRYYN_MUSIC.stop(true);
-  });
   const theme = $("#set-theme", root);
   if (theme) theme.addEventListener("change", () => { SET.set("theme", theme.checked ? "dark" : "light"); applyTheme(); });
   if (!inApp) return;
@@ -1343,7 +1333,6 @@ function enterApp() {
   window.scrollTo(0, 0);
 }
 function exitToLogin() {
-  if (window.MSRYYN_MUSIC) window.MSRYYN_MUSIC.stop(false); // الموسيقى تهدى وتقف عند الخروج، واختياره يفضل محفوظ
   closeModal();
   $("#app").hidden = true;
   $("#loginScreen").hidden = false;

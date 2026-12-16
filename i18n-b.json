@@ -119,11 +119,6 @@
   "sv": "Jobb",
   "da": "Arbejde"
  },
- "شغّل الموسيقى": {
-  "en": "Play the music",
-  "sv": "Spela musiken",
-  "da": "Afspil musikken"
- },
  "صورة": {
   "en": "Photo",
   "sv": "Foto",
@@ -453,16 +448,6 @@
   "en": "🎓 Success",
   "sv": "🎓 Framgång",
   "da": "🎓 Succes"
- },
- "🎵 الموسيقى شغالة — اكتم": {
-  "en": "🎵 Music is playing — mute",
-  "sv": "🎵 Musiken spelas — stäng av ljudet",
-  "da": "🎵 Musikken spiller — slå lyden fra"
- },
- "🎵 شغّل الموسيقى": {
-  "en": "🎵 Play the music",
-  "sv": "🎵 Spela musiken",
-  "da": "🎵 Afspil musikken"
  },
  "🏷️ استيكرات": {
   "en": "🏷️ Stickers",
