@@ -53,6 +53,8 @@ let me = null;               // {id, name, photo, email}
 const ADMIN_EMAIL = "miro@outlook.ie";
 const isAdmin = () => mode === "supabase" && !!me && (me.is_admin === true || (me.email || "").toLowerCase() === ADMIN_EMAIL);
 let view = { name: "home", params: {} };
+let openSecretConvId = null;   // المحادثة السرية المفتوحة دلوقتي (للتحديث اللحظي)
+let livePending = false;       // تحديث لحظي مستني قفل نافذة مفتوحة
 let data = emptyData();
 
 function emptyData() {
@@ -143,7 +145,11 @@ function openModal(title, html) {
   $("#modalBody").innerHTML = html;
   $("#modal").hidden = false;
 }
-function closeModal() { $("#modal").hidden = true; $("#modalBody").innerHTML = ""; }
+function closeModal() {
+  $("#modal").hidden = true; $("#modalBody").innerHTML = "";
+  openSecretConvId = null;
+  if (livePending) scheduleLiveRefresh(300);
+}
 document.addEventListener("click", (e) => { if (e.target.closest("[data-close-modal]")) closeModal(); });
 
 function avatarHTML(profile, small) {
@@ -280,6 +286,128 @@ async function refresh() {
   render();
 }
 
+
+/* ---------- تحديثات لحظية: أي حاجة جديدة تظهر على طول ----------
+   بنسمع تغييرات قاعدة البيانات (Supabase Realtime) على الجداول المهمة،
+   وأول ما يوصل تغيير بنحدّث البيانات والشاشة من غير تحديث يدوي،
+   مع الحفاظ على مكانك واللي بتكتبه. ولو الريل تايم مش متفعل في
+   المشروع، فيه فحص دوري خفيف كبديل عشان الجديد يظهر برضه. */
+const LIVE_TABLES = ["direct_messages", "match_messages", "match_conversations",
+  "chat_messages", "posts", "comments", "reactions", "rsvps", "notifications",
+  "groups", "group_members", "service_listings", "profiles"];
+let liveChannel = null, livePollTimer = null, liveDebounce = null;
+let liveRefreshing = false, liveSubscribed = false;
+
+function scheduleLiveRefresh(delay = 450) {
+  if (mode !== "supabase") return;
+  clearTimeout(liveDebounce);
+  liveDebounce = setTimeout(liveRefresh, delay);
+}
+async function liveRefresh() {
+  if (mode !== "supabase" || !me) return;
+  if (liveRefreshing) { livePending = true; return; }
+  // نافذة نموذج مفتوحة (نشر/تعديل): ما نعطّلش اللي بيكتب، نأجل لحد ما تقفل
+  const modalOpen = !$("#modal").hidden;
+  if (modalOpen && !openSecretConvId) { livePending = true; return; }
+  liveRefreshing = true; livePending = false;
+  // نحفظ مكان الشاشة واللي بيتكتب عشان التحديث ما يزعجش
+  const scrollY = window.scrollY;
+  const active = document.activeElement;
+  const activeId = active && active.id ? active.id : null;
+  const activeVal = activeId && "value" in active ? active.value : null;
+  const secretInput = openSecretConvId ? (($("#chatInput") || {}).value || "") : null;
+  try {
+    await loadSupabaseData();
+    if (mode !== "supabase" || !me) return;
+    // لو فاتح محادثة خاصة، الرسايل اللي وصلت وانت فيها تتعلّم مقروءة
+    if (view.name === "dm") {
+      const other = view.params.id;
+      const unread = data.dms.filter((m) => m.sender_id === other && m.receiver_id === me.id && !m.read_at);
+      if (unread.length) {
+        unread.forEach((m) => { m.read_at = nowISO(); });
+        sb.from("direct_messages").update({ read_at: nowISO() })
+          .eq("sender_id", other).eq("receiver_id", me.id).is("read_at", null)
+          .then(() => {}, () => {});
+      }
+    }
+    render();
+    if (openSecretConvId && !$("#modal").hidden) openSecretChat(openSecretConvId, secretInput);
+    window.scrollTo(0, scrollY);
+    if (activeId && activeVal !== null && activeId !== "chatInput") {
+      const el = document.getElementById(activeId);
+      if (el && "value" in el && el.value !== activeVal) { el.value = activeVal; el.focus(); }
+    } else if (activeId === "chatInput" && !openSecretConvId) {
+      const el = $("#chatInput");
+      if (el && activeVal) { el.value = activeVal; el.focus(); }
+      const box = $("#chatBox"); if (box) box.scrollTop = box.scrollHeight;
+    }
+  } catch (e) {
+    console.warn("live refresh", e && e.message);
+  } finally {
+    liveRefreshing = false;
+    if (livePending) scheduleLiveRefresh(600);
+  }
+}
+function onLiveChange(table, payload) {
+  const row = (payload && (payload.new || payload.old)) || {};
+  if (payload && payload.eventType === "INSERT" && me) {
+    if (table === "direct_messages" && row.receiver_id === me.id && row.sender_id !== me.id
+        && !(view.name === "dm" && view.params.id === row.sender_id)) {
+      toast("💬 وصلتك رسالة جديدة");
+    }
+    if (table === "match_messages" && row.sender_id !== me.id && openSecretConvId !== row.conversation_id) {
+      toast("💬 وصلتك رسالة في المحادثة السرية");
+    }
+  }
+  scheduleLiveRefresh();
+}
+async function startRealtime() {
+  if (!sb || mode !== "supabase" || liveChannel) return;
+  try {
+    const { data: sess } = await sb.auth.getSession();
+    if (sess && sess.session && sb.realtime && sb.realtime.setAuth) {
+      sb.realtime.setAuth(sess.session.access_token);
+    }
+  } catch (e) { /* الريل تايم هيحاول بالجلسة الحالية */ }
+  try {
+    let channel = sb.channel("msryyn-live");
+    LIVE_TABLES.forEach((table) => {
+      channel = channel.on("postgres_changes",
+        { event: "*", schema: "public", table },
+        (payload) => onLiveChange(table, payload));
+    });
+    liveChannel = channel.subscribe((status) => {
+      liveSubscribed = status === "SUBSCRIBED";
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        console.warn("realtime", status);
+      }
+    });
+  } catch (e) {
+    console.warn("realtime start", e && e.message);
+    liveSubscribed = false;
+  }
+  // فحص دوري خفيف: سريع لو الريل تايم مش شغال، وبطيء كشبكة أمان لو شغال
+  clearInterval(livePollTimer);
+  let ticks = 0;
+  livePollTimer = setInterval(() => {
+    if (mode !== "supabase" || document.hidden) return;
+    ticks++;
+    if (!liveSubscribed) scheduleLiveRefresh(0);          // كل 8 ثواني
+    else if (ticks % 4 === 0) scheduleLiveRefresh(0);     // كل 32 ثانية تأكيد
+  }, 8000);
+}
+function stopRealtime() {
+  clearInterval(livePollTimer); livePollTimer = null;
+  clearTimeout(liveDebounce);
+  liveSubscribed = false; livePending = false;
+  if (liveChannel && sb) { try { sb.removeChannel(liveChannel); } catch (e) {} }
+  liveChannel = null;
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) scheduleLiveRefresh(0);
+});
+window.addEventListener("focus", () => scheduleLiveRefresh(0));
+
 /* ---------- اسحب لتحت للتحديث ---------- */
 (function pullToRefresh() {
   const THRESHOLD = 72;
@@ -348,9 +476,7 @@ function render() {
     ? view.name
     : ({ group: "groups", person: "people", dm: "messages", services: "home", calendar: "home", notifications: "home" }[view.name] || "home");
   $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.nav === navName));
-  const unread = data.notifications.filter((n) => n.member_id === me.id && !n.read_at).length;
-  const badge = $("#notifBadge");
-  badge.hidden = unread === 0 || localStorage.getItem("msryyn-notif") === "off"; badge.textContent = unread;
+  updateBadges();
   const views = { home: viewHome, groups: viewGroups, group: viewGroup, people: viewPeople,
     person: viewPerson, messages: viewMessages, dm: viewDM, profile: viewProfile,
     services: viewServices, match: viewMatch, calendar: viewCalendar, notifications: viewNotifications, settings: viewSettings };
@@ -359,6 +485,17 @@ function render() {
     messages: afterMessages, dm: afterDM, profile: afterProfile, services: afterServices,
     match: afterMatch, calendar: afterCalendar, notifications: afterNotifications, person: afterPerson, settings: afterSettings };
   if (after[view.name]) after[view.name]();
+}
+// عدد الرسائل الخاصة غير المقروءة + تحديث العدّادات (التنبيهات ورسايلي)
+const unreadDMCount = () => (me ? data.dms.filter((m) => m.receiver_id === me.id && !m.read_at).length : 0);
+function updateBadges() {
+  if (!me) return;
+  const unread = data.notifications.filter((n) => n.member_id === me.id && !n.read_at).length;
+  const badge = $("#notifBadge");
+  if (badge) { badge.hidden = unread === 0 || localStorage.getItem("msryyn-notif") === "off"; badge.textContent = unread; }
+  const dmUnread = unreadDMCount();
+  const msgBadge = $("#msgBadge");
+  if (msgBadge) { msgBadge.hidden = dmUnread === 0; msgBadge.textContent = dmUnread > 99 ? "99+" : dmUnread; }
 }
 const sectionHead = (title, btnHtml = "") => `<div class="section-head"><h2>${title}</h2>${btnHtml}</div>`;
 const emptyBox = (msg) => `<div class="empty">${msg}</div>`;
@@ -382,7 +519,7 @@ function viewHome() {
     <button class="quick" data-go="services"><span>🤝</span>مساعدة وخدمات<small>${data.services.length} إعلان</small></button>
     <button class="quick quick-match" data-go="match"><span>💍</span>ارتباط وزواج<small>بيدور على زوجة · بتدور على زوج</small></button>
     <button class="quick" data-go="calendar"><span>📅</span>تقويم المناسبات<small>${upcomingEvents().length} مناسبة جاية</small></button>
-    <button class="quick" data-go="messages"><span>💬</span>رسايلي<small>محادثاتك الخاصة</small></button>
+    <button class="quick" data-go="messages"><span>💬</span>رسايلي<small>${unreadDMCount() ? unreadDMCount() + " رسالة جديدة" : "محادثاتك الخاصة"}</small></button>
   </div>
   ${isAdmin() ? `${sectionHead("📅 مناسبات جاية", publishBtn)}
   ${events.length ? events.map(postCard).join("") : emptyBox("لسه مفيش مناسبات جاية. أول فرح أو تجمع هيظهر هنا.")}` : ""}
@@ -540,7 +677,8 @@ function messageBubble(m, senderProfile, senderLabel, anonymous) {
   return `<div class="msg ${mine ? "mine" : ""}">
     ${anonymous && !mine ? `<span class="avatar avatar-sm">🕶️</span>` : avatarHTML(senderProfile, true)}
     <div class="bubble">
-      <div class="sender">${mine ? "إنت" : esc(senderLabel)} · ${fmtTime(m.created_at)}</div>
+      <div class="sender">${mine ? "إنت" : esc(senderLabel)} · ${fmtTime(m.created_at)}${mine && "read_at" in m
+        ? (m.read_at ? '<span class="read-tick seen">✓✓ اتقرت</span>' : '<span class="read-tick">✓ اتبعتت</span>') : ""}</div>
       <div>${content}</div>
     </div></div>`;
 }
@@ -877,7 +1015,7 @@ async function afterDM() {
         .eq("sender_id", other).eq("receiver_id", me.id).is("read_at", null);
     } catch (e) { console.warn("mark read", e && e.message); }
     unread.forEach((m) => { m.read_at = nowISO(); });
-    saveLocal();
+    saveLocal(); updateBadges();
   }
   bindChat(async (kind, body, mediaUrl) => {
     if (!requireAccount("تبعت رسايل")) return;
@@ -1290,9 +1428,22 @@ async function expressInterest(adId) {
     toast("في وضع المعاينة مفيش أعضاء تانيين، الاهتمام والمحادثة السرية بيشتغلوا في النسخة المربوطة بحسابات حقيقية.");
   }
 }
-function openSecretChat(convId) {
+async function markSecretRead(convId) {
+  const unread = data.matchMsgs.filter((m) => m.conversation_id === convId && m.sender_id !== me.id && "read_at" in m && !m.read_at);
+  if (!unread.length) return;
+  unread.forEach((m) => { m.read_at = nowISO(); });
+  if (mode === "supabase") {
+    try {
+      await sb.from("match_messages").update({ read_at: nowISO() })
+        .eq("conversation_id", convId).neq("sender_id", me.id).is("read_at", null);
+    } catch (e) { console.warn("mark secret read", e && e.message); }
+  }
+}
+function openSecretChat(convId, keepInput) {
   const conv = data.matchConvs.find((c) => c.id === convId);
   if (!conv) { toast("المحادثة مش موجودة"); return; }
+  openSecretConvId = convId;
+  markSecretRead(convId);
   const iAmOwner = conv.owner_id === me.id;
   const myReveal = iAmOwner ? conv.owner_revealed : conv.interested_revealed;
   const bothRevealed = conv.owner_revealed && conv.interested_revealed;
@@ -1306,11 +1457,12 @@ function openSecretChat(convId) {
     ${bothRevealed ? "" : `<button class="btn ${myReveal ? "" : "btn-primary"}" id="revealBtn" ${myReveal ? "disabled" : ""}>
       ${myReveal ? "إنت وافقت تكشف هويتك، مستني موافقة الطرف التاني" : "أوافق أكشف هويتي"}</button>`}`);
   bindChat(async (kind, body, mediaUrl) => {
-    const row = { id: uid(), conversation_id: convId, sender_id: me.id, kind, body, media_url: mediaUrl, created_at: nowISO() };
+    const row = { id: uid(), conversation_id: convId, sender_id: me.id, kind, body, media_url: mediaUrl, read_at: null, created_at: nowISO() };
     if (mode === "supabase") await sbInsert("match_messages", { conversation_id: convId, sender_id: me.id, kind, body, media_url: mediaUrl });
     else data.matchMsgs.push(row);
     await refresh(); openSecretChat(convId);
   });
+  if (keepInput) { const ci = $("#chatInput"); if (ci) { ci.value = keepInput; ci.focus(); } }
   const revealBtn = $("#revealBtn");
   if (revealBtn && !myReveal) revealBtn.addEventListener("click", async () => {
     const patch = iAmOwner ? { owner_revealed: true } : { interested_revealed: true };
@@ -1406,6 +1558,7 @@ function enterApp() {
   window.scrollTo(0, 0);
 }
 function exitToLogin() {
+  stopRealtime();
   closeModal();
   $("#app").hidden = true;
   $("#loginScreen").hidden = false;
@@ -1556,6 +1709,7 @@ async function startSupabaseSession(user) {
       new Promise((_, reject) => setTimeout(() => reject(new Error("network timeout")), 12000))
     ]);
     render();
+    startRealtime();
   } catch (e) {
     console.warn("load after login", e && e.message);
     toast("دخلت حسابك، بس معرفناش نجيب البيانات دلوقتي. اتأكد من النت وحدّث الصفحة.");

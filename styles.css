@@ -60,7 +60,7 @@ img{max-width:100%}
 .badge{position:absolute;top:-6px;inset-inline-end:-6px;background:var(--red);color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:.75rem;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
 .main{padding:1rem}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--border);padding:.35rem .2rem calc(.35rem + env(safe-area-inset-bottom))}
-.nav-item{flex:1 1 0;min-width:0;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;color:var(--muted);padding:.35rem .15rem;border-radius:12px;white-space:nowrap}
+.nav-item{position:relative;flex:1 1 0;min-width:0;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;color:var(--muted);padding:.35rem .15rem;border-radius:12px;white-space:nowrap}
 .nav-item span{font-size:1.3rem}
 .nav-item.active{color:var(--green-dark);background:#e7f2ec;font-weight:700}
 
@@ -174,3 +174,11 @@ html[data-theme="dark"] .home-hero{border-color:rgba(254,204,0,.45);box-shadow:0
 .pull-refresh.ready .pull-spinner{transform:rotate(180deg)}
 .pull-refresh.refreshing .pull-spinner{animation:pull-spin .8s linear infinite}
 @keyframes pull-spin{to{transform:rotate(360deg)}}
+
+/* عدّاد الرسائل غير المقروءة على «رسايلي» في الشريط اللي تحت */
+.nav-badge{top:2px;inset-inline-end:calc(50% - 26px);z-index:2}
+.nav-item .badge{font-size:.72rem;font-weight:700}
+/* علامة قراءة الرسالة */
+.read-tick{font-size:.72rem;color:var(--muted);margin-inline-start:.35rem;white-space:nowrap}
+.read-tick.seen{color:#1a7f4b;font-weight:700}
+html[data-theme="dark"] .read-tick.seen{color:#5fd598}

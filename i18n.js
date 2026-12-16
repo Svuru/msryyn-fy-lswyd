@@ -16,6 +16,8 @@
     [/^(\d+) إعلان$/, { en: "$1 listings", sv: "$1 annonser", da: "$1 opslag" }],
     [/^(\d+) مناسبة جاية$/, { en: "$1 upcoming occasions", sv: "$1 kommande tillfällen", da: "$1 kommende begivenheder" }],
     [/^💬 تعليقات \((\d+)\)$/, { en: "💬 Comments ($1)", sv: "💬 Kommentarer ($1)", da: "💬 Kommentarer ($1)" }],
+    [/^(\d+) رسالة جديدة$/, { en: "$1 new messages", sv: "$1 nya meddelanden", da: "$1 nye beskeder" }],
+    [/^جديد (\d+)$/, { en: "New $1", sv: "Nytt $1", da: "Ny $1" }],
     [/^إعلان رقم (\d+)$/, { en: "Ad no. $1", sv: "Annons nr $1", da: "Opslag nr. $1" }],
     [/^السن: (\d+) سنة$/, { en: "Age: $1", sv: "Ålder: $1 år", da: "Alder: $1 år" }],
     [/^الطول: (\d+) سم$/, { en: "Height: $1 cm", sv: "Längd: $1 cm", da: "Højde: $1 cm" }],
