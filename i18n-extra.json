@@ -1,0 +1,612 @@
+{
+ "أيقونة": {
+  "en": "Icon",
+  "sv": "Ikon",
+  "da": "Ikon"
+ },
+ "إظهار العنوان للأعضاء": {
+  "en": "Show my address to members",
+  "sv": "Visa min adress för medlemmar",
+  "da": "Vis min adresse til medlemmer"
+ },
+ "إظهار رقم الواتساب للأعضاء": {
+  "en": "Show my WhatsApp number to members",
+  "sv": "Visa mitt WhatsApp-nummer för medlemmar",
+  "da": "Vis mit WhatsApp-nummer til medlemmer"
+ },
+ "إظهار عدد التنبيهات الجديدة": {
+  "en": "Show the new notifications count",
+  "sv": "Visa antalet nya aviseringar",
+  "da": "Vis antallet af nye notifikationer"
+ },
+ "إعلان جديد": {
+  "en": "New listing",
+  "sv": "Ny annons",
+  "da": "Nyt opslag"
+ },
+ "إعلان مساعدة أو خدمة": {
+  "en": "Help or service listing",
+  "sv": "Hjälp- eller tjänsteannons",
+  "da": "Hjælpe- eller serviceannonce"
+ },
+ "إعلانك": {
+  "en": "Your ad",
+  "sv": "Din annons",
+  "da": "Dit opslag"
+ },
+ "إنت": {
+  "en": "You",
+  "sv": "Du",
+  "da": "Dig"
+ },
+ "إنتوا الاتنين مجهولين لبعض هنا. الهوية ما تتكشفش إلا لما الاتنين يوافقوا.": {
+  "en": "You are both anonymous to each other here. Identities are only revealed when both agree.",
+  "sv": "Ni är båda anonyma för varandra här. Identiteter avslöjas bara när båda samtycker.",
+  "da": "I er begge anonyme for hinanden her. Identiteter afsløres kun, når begge er enige."
+ },
+ "إنشاء المجموعات للأدمن بس.": {
+  "en": "Only the admin can create groups.",
+  "sv": "Endast admin kan skapa grupper.",
+  "da": "Kun admin kan oprette grupper."
+ },
+ "إيموجي": {
+  "en": "Emoji",
+  "sv": "Emoji",
+  "da": "Emoji"
+ },
+ "اتحفظت إعدادات الخصوصية": {
+  "en": "Privacy settings saved",
+  "sv": "Integritetsinställningarna sparades",
+  "da": "Privatlivsindstillingerne er gemt"
+ },
+ "اختار صورة": {
+  "en": "Choose a photo",
+  "sv": "Välj ett foto",
+  "da": "Vælg et billede"
+ },
+ "اختياري": {
+  "en": "optional",
+  "sv": "valfritt",
+  "da": "valgfrit"
+ },
+ "اخرج": {
+  "en": "Leave",
+  "sv": "Lämna",
+  "da": "Forlad"
+ },
+ "اخرج من العيلة": {
+  "en": "Leave the family",
+  "sv": "Lämna familjen",
+  "da": "Forlad familien"
+ },
+ "اسم العيلة": {
+  "en": "Family name",
+  "sv": "Familjenamn",
+  "da": "Familienavn"
+ },
+ "اسم المجموعة": {
+  "en": "Group name",
+  "sv": "Gruppnamn",
+  "da": "Gruppenavn"
+ },
+ "اطلب مساعدة أو اعرض خدمة: ترجمة، توصيلة، شغل، سكن، دروس، تصليح، أكل، أو ورق ومعاملات.": {
+  "en": "Ask for help or offer a service: translation, rides, work, housing, lessons, repairs, food, or paperwork.",
+  "sv": "Be om hjälp eller erbjud en tjänst: översättning, skjuts, jobb, bostad, lektioner, reparationer, mat eller papper och ärenden.",
+  "da": "Bed om hjælp eller tilbyd en service: oversættelse, kørsel, arbejde, bolig, undervisning, reparationer, mad eller papirarbejde."
+ },
+ "اعمل إعلان": {
+  "en": "Create an ad",
+  "sv": "Skapa en annons",
+  "da": "Opret et opslag"
+ },
+ "اعمل العيلة": {
+  "en": "Create the family",
+  "sv": "Skapa familjen",
+  "da": "Opret familien"
+ },
+ "اعمل المجموعة": {
+  "en": "Create the group",
+  "sv": "Skapa gruppen",
+  "da": "Opret gruppen"
+ },
+ "اعمل عيلة": {
+  "en": "Create a family",
+  "sv": "Skapa en familj",
+  "da": "Opret en familie"
+ },
+ "افتح المحادثة": {
+  "en": "Open the conversation",
+  "sv": "Öppna konversationen",
+  "da": "Åbn samtalen"
+ },
+ "اكتب اسم العيلة": {
+  "en": "Write the family name",
+  "sv": "Skriv familjenamnet",
+  "da": "Skriv familienavnet"
+ },
+ "اكتب اسم المجموعة": {
+  "en": "Write the group name",
+  "sv": "Skriv gruppnamnet",
+  "da": "Skriv gruppenavnet"
+ },
+ "الأحد": {
+  "en": "Sunday",
+  "sv": "Söndag",
+  "da": "Søndag"
+ },
+ "الأربع": {
+  "en": "Wednesday",
+  "sv": "Onsdag",
+  "da": "Onsdag"
+ },
+ "الأعضاء": {
+  "en": "Members",
+  "sv": "Medlemmar",
+  "da": "Medlemmer"
+ },
+ "الإعدادات": {
+  "en": "Settings",
+  "sv": "Inställningar",
+  "da": "Indstillinger"
+ },
+ "الإعلانات": {
+  "en": "Ads",
+  "sv": "Annonser",
+  "da": "Opslag"
+ },
+ "الاتنين": {
+  "en": "Monday",
+  "sv": "Måndag",
+  "da": "Mandag"
+ },
+ "الاسم": {
+  "en": "Name",
+  "sv": "Namn",
+  "da": "Navn"
+ },
+ "التصنيف": {
+  "en": "Category",
+  "sv": "Kategori",
+  "da": "Kategori"
+ },
+ "التلات": {
+  "en": "Tuesday",
+  "sv": "Tisdag",
+  "da": "Tirsdag"
+ },
+ "الجمعة": {
+  "en": "Friday",
+  "sv": "Fredag",
+  "da": "Fredag"
+ },
+ "الخميس": {
+  "en": "Thursday",
+  "sv": "Torsdag",
+  "da": "Torsdag"
+ },
+ "السبت": {
+  "en": "Saturday",
+  "sv": "Lördag",
+  "da": "Lørdag"
+ },
+ "الشات": {
+  "en": "Chat",
+  "sv": "Chatt",
+  "da": "Chat"
+ },
+ "الشهر الجاي": {
+  "en": "Next month",
+  "sv": "Nästa månad",
+  "da": "Næste måned"
+ },
+ "الشهر اللي فات": {
+  "en": "Previous month",
+  "sv": "Förra månaden",
+  "da": "Forrige måned"
+ },
+ "الطرف التاني": {
+  "en": "The other person",
+  "sv": "Den andra personen",
+  "da": "Den anden person"
+ },
+ "الطول": {
+  "en": "Height",
+  "sv": "Längd",
+  "da": "Højde"
+ },
+ "العائلات": {
+  "en": "Families",
+  "sv": "Familjer",
+  "da": "Familier"
+ },
+ "العضو ده مش موجود.": {
+  "en": "This member does not exist.",
+  "sv": "Den här medlemmen finns inte.",
+  "da": "Dette medlem findes ikke."
+ },
+ "العنوان والرقم مخفيين أصلاً، ومش هيظهروا لحد إلا لو فعّلت الإظهار بنفسك.": {
+  "en": "Your address and number are hidden by default and will not be shown to anyone unless you turn showing on yourself.",
+  "sv": "Din adress och ditt nummer är dolda som standard och visas inte för någon om du inte själv slår på visning.",
+  "da": "Din adresse og dit nummer er skjult som standard og vises ikke til nogen, medmindre du selv slår visning til."
+ },
+ "المجموعة اتحذفت": {
+  "en": "The group was deleted",
+  "sv": "Gruppen togs bort",
+  "da": "Gruppen blev slettet"
+ },
+ "المجموعة دي مش موجودة.": {
+  "en": "This group does not exist.",
+  "sv": "Den här gruppen finns inte.",
+  "da": "Denne gruppe findes ikke."
+ },
+ "المكان": {
+  "en": "Place",
+  "sv": "Plats",
+  "da": "Sted"
+ },
+ "المنشورات": {
+  "en": "Posts",
+  "sv": "Inlägg",
+  "da": "Opslag"
+ },
+ "النوع": {
+  "en": "Type",
+  "sv": "Typ",
+  "da": "Type"
+ },
+ "الهوية اتكشفت بموافقة الطرفين، وتقدروا تكملوا في رسايلي.": {
+  "en": "Identities were revealed with both sides' consent, and you can continue in My messages.",
+  "sv": "Identiteterna avslöjades med båda parters samtycke, och ni kan fortsätta i Mina meddelanden.",
+  "da": "Identiteterne blev afsløret med begge parters samtykke, og I kan fortsætte i Mine beskeder."
+ },
+ "الوضع الليلي": {
+  "en": "Dark mode",
+  "sv": "Mörkt läge",
+  "da": "Mørk tilstand"
+ },
+ "انضم للعيلة": {
+  "en": "Join the family",
+  "sv": "Gå med i familjen",
+  "da": "Bliv medlem af familien"
+ },
+ "انضم للمجموعة الأول عشان تشارك في الشات.": {
+  "en": "Join the group first to take part in the chat.",
+  "sv": "Gå med i gruppen först för att delta i chatten.",
+  "da": "Bliv medlem af gruppen først for at deltage i chatten."
+ },
+ "بعرض": {
+  "en": "Offering",
+  "sv": "Erbjuder",
+  "da": "Tilbyder"
+ },
+ "بعرض خدمة": {
+  "en": "I offer a service",
+  "sv": "Jag erbjuder en tjänst",
+  "da": "Jeg tilbyder en service"
+ },
+ "بياناتي": {
+  "en": "My details",
+  "sv": "Mina uppgifter",
+  "da": "Mine oplysninger"
+ },
+ "تسجيل الخروج": {
+  "en": "Sign out",
+  "sv": "Logga ut",
+  "da": "Log ud"
+ },
+ "جديد": {
+  "en": "New",
+  "sv": "Ny",
+  "da": "Ny"
+ },
+ "حذف المجموعات للأدمن بس.": {
+  "en": "Only the admin can delete groups.",
+  "sv": "Endast admin kan ta bort grupper.",
+  "da": "Kun admin kan slette grupper."
+ },
+ "رقم التليفون": {
+  "en": "Phone number",
+  "sv": "Telefonnummer",
+  "da": "Telefonnummer"
+ },
+ "سبب الإبلاغ؟": {
+  "en": "Reason for the report?",
+  "sv": "Anledning till anmälan?",
+  "da": "Årsag til anmeldelsen?"
+ },
+ "صورة البروفايل": {
+  "en": "Profile photo",
+  "sv": "Profilfoto",
+  "da": "Profilbillede"
+ },
+ "عن نفسه": {
+  "en": "About them",
+  "sv": "Om personen",
+  "da": "Om personen"
+ },
+ "عيلة جديدة": {
+  "en": "New family",
+  "sv": "Ny familj",
+  "da": "Ny familie"
+ },
+ "كل الأنواع": {
+  "en": "All types",
+  "sv": "Alla typer",
+  "da": "Alle typer"
+ },
+ "كل مجموعة لها منشوراتها وشاتها. انضم للمجموعات اللي تهمك عشان توصلك تنبيهاتها.": {
+  "en": "Every group has its own posts and chat. Join the groups that interest you so their notifications reach you.",
+  "sv": "Varje grupp har sina egna inlägg och sin chatt. Gå med i grupperna som intresserar dig så att du får deras aviseringar.",
+  "da": "Hver gruppe har sine egne opslag og sin chat. Bliv medlem af de grupper, der interesserer dig, så du får deres notifikationer."
+ },
+ "لسه مفيش أخبار منشورة. انشر أول خبر: فرح، نجاح، عزاء، مولود أو تجمع، والكل هيعرف.": {
+  "en": "No news posted yet. Post the first piece of news: a wedding, a success, condolences, a newborn or a gathering, and everyone will know.",
+  "sv": "Inga nyheter publicerade än. Publicera den första nyheten: ett bröllop, en framgång, kondoleanser, en nyfödd eller en träff, så får alla veta.",
+  "da": "Ingen nyheder slået op endnu. Slå den første nyhed op: et bryllup, en succes, kondolencer, en nyfødt eller en sammenkomst, så får alle det at vide."
+ },
+ "لسه مفيش أعضاء": {
+  "en": "No members yet",
+  "sv": "Inga medlemmar än",
+  "da": "Ingen medlemmer endnu"
+ },
+ "لسه مفيش أعضاء. كن أول واحد ينضم.": {
+  "en": "No members yet. Be the first to join.",
+  "sv": "Inga medlemmar än. Bli den första att gå med.",
+  "da": "Ingen medlemmer endnu. Bliv den første til at melde dig ind."
+ },
+ "لسه مفيش إعلانات. القسم بيبدأ فاضي، وأول إعلان هيظهر هنا.": {
+  "en": "No ads yet. This section starts empty, and the first ad will appear here.",
+  "sv": "Inga annonser än. Avsnittet börjar tomt, och den första annonsen visas här.",
+  "da": "Ingen opslag endnu. Afsnittet starter tomt, og det første opslag vises her."
+ },
+ "لسه مفيش رسايل. ابعت أول رسالة 👋": {
+  "en": "No messages yet. Send the first message 👋",
+  "sv": "Inga meddelanden än. Skicka det första meddelandet 👋",
+  "da": "Ingen beskeder endnu. Send den første besked 👋"
+ },
+ "لسه مفيش مناسبات جاية. أول فرح أو تجمع هيظهر هنا.": {
+  "en": "No upcoming occasions yet. The first wedding or gathering will appear here.",
+  "sv": "Inga kommande tillfällen än. Det första bröllopet eller träffen visas här.",
+  "da": "Ingen kommende begivenheder endnu. Det første bryllup eller den første sammenkomst vises her."
+ },
+ "لسه مفيش منشورات في المجموعة دي.": {
+  "en": "No posts in this group yet.",
+  "sv": "Inga inlägg i den här gruppen än.",
+  "da": "Ingen opslag i denne gruppe endnu."
+ },
+ "مجموعة جديدة": {
+  "en": "New group",
+  "sv": "Ny grupp",
+  "da": "Ny gruppe"
+ },
+ "مجهول": {
+  "en": "Anonymous",
+  "sv": "Anonym",
+  "da": "Anonym"
+ },
+ "محتاج": {
+  "en": "Need",
+  "sv": "Behöver",
+  "da": "Har brug for"
+ },
+ "محتاج مساعدة": {
+  "en": "I need help",
+  "sv": "Jag behöver hjälp",
+  "da": "Jeg har brug for hjælp"
+ },
+ "مسح": {
+  "en": "Delete",
+  "sv": "Ta bort",
+  "da": "Slet"
+ },
+ "مسح الإعلان": {
+  "en": "Delete the ad",
+  "sv": "Ta bort annonsen",
+  "da": "Slet opslaget"
+ },
+ "مصريين في السويد — مكان دافي يجمعنا على الفرح والونس والسند، ونفضل قريبين من بعض في المناسبات والاحتياج وكل أيامنا الحلوة هنا.": {
+  "en": "Egyptians in Sweden — a warm place that brings us together in joy, companionship and support, staying close through occasions, needs and all our good days here.",
+  "sv": "Egyptier i Sverige — en varm plats som för oss samman i glädje, gemenskap och stöd, nära varandra vid tillfällen, behov och alla våra fina dagar här.",
+  "da": "Egyptere i Sverige — et varmt sted, der samler os i glæde, fællesskab og støtte, tæt på hinanden ved begivenheder, behov og alle vores gode dage her."
+ },
+ "معاد المناسبة": {
+  "en": "Occasion date and time",
+  "sv": "Datum och tid för tillfället",
+  "da": "Dato og tid for begivenheden"
+ },
+ "منشور جديد": {
+  "en": "New post",
+  "sv": "Nytt inlägg",
+  "da": "Nyt opslag"
+ },
+ "موسيقى الخلفية": {
+  "en": "Background music",
+  "sv": "Bakgrundsmusik",
+  "da": "Baggrundsmusik"
+ },
+ "واتساب": {
+  "en": "WhatsApp",
+  "sv": "WhatsApp",
+  "da": "WhatsApp"
+ },
+ "وصف بسيط": {
+  "en": "Short description",
+  "sv": "Kort beskrivning",
+  "da": "Kort beskrivelse"
+ },
+ "وصلنا بلاغك، شكراً إنك بتحافظ على المجتمع": {
+  "en": "We received your report. Thank you for looking after the community.",
+  "sv": "Vi har fått din anmälan. Tack för att du värnar om gemenskapen.",
+  "da": "Vi har modtaget din anmeldelse. Tak, fordi du passer på fællesskabet."
+ },
+ "ℹ️ حول البرنامج": {
+  "en": "ℹ️ About the app",
+  "sv": "ℹ️ Om appen",
+  "da": "ℹ️ Om appen"
+ },
+ "→ الناس": {
+  "en": "→ People",
+  "sv": "→ Personer",
+  "da": "→ Folk"
+ },
+ "→ رسايلي": {
+  "en": "→ My messages",
+  "sv": "→ Mina meddelanden",
+  "da": "→ Mine beskeder"
+ },
+ "→ كل المجموعات": {
+  "en": "→ All groups",
+  "sv": "→ Alla grupper",
+  "da": "→ Alle grupper"
+ },
+ "⚙️ الإعدادات": {
+  "en": "⚙️ Settings",
+  "sv": "⚙️ Inställningar",
+  "da": "⚙️ Indstillinger"
+ },
+ "🌐 اللغة": {
+  "en": "🌐 Language",
+  "sv": "🌐 Språk",
+  "da": "🌐 Sprog"
+ },
+ "🎨 المظهر": {
+  "en": "🎨 Appearance",
+  "sv": "🎨 Utseende",
+  "da": "🎨 Udseende"
+ },
+ "🎵 الموسيقى": {
+  "en": "🎵 Music",
+  "sv": "🎵 Musik",
+  "da": "🎵 Musik"
+ },
+ "🏷️ استيكر": {
+  "en": "🏷️ Sticker",
+  "sv": "🏷️ Klistermärke",
+  "da": "🏷️ Sticker"
+ },
+ "👤 الحساب": {
+  "en": "👤 Account",
+  "sv": "👤 Konto",
+  "da": "👤 Konto"
+ },
+ "💬 تعليقات": {
+  "en": "💬 Comments",
+  "sv": "💬 Kommentarer",
+  "da": "💬 Kommentarer"
+ },
+ "💬 واتساب": {
+  "en": "💬 WhatsApp",
+  "sv": "💬 WhatsApp",
+  "da": "💬 WhatsApp"
+ },
+ "📅 التقويم": {
+  "en": "📅 Calendar",
+  "sv": "📅 Kalender",
+  "da": "📅 Kalender"
+ },
+ "📅 مناسبات جاية": {
+  "en": "📅 Upcoming occasions",
+  "sv": "📅 Kommande tillfällen",
+  "da": "📅 Kommende begivenheder"
+ },
+ "📰 آخر أخبار الجالية": {
+  "en": "📰 Latest community news",
+  "sv": "📰 Senaste nytt från gemenskapen",
+  "da": "📰 Seneste nyt fra fællesskabet"
+ },
+ "📷 صورة": {
+  "en": "📷 Photo",
+  "sv": "📷 Foto",
+  "da": "📷 Billede"
+ },
+ "🔒 الخصوصية": {
+  "en": "🔒 Privacy",
+  "sv": "🔒 Integritet",
+  "da": "🔒 Privatliv"
+ },
+ "🔒 محادثاتي السرية": {
+  "en": "🔒 My secret conversations",
+  "sv": "🔒 Mina hemliga konversationer",
+  "da": "🔒 Mine hemmelige samtaler"
+ },
+ "🗑️ حذف": {
+  "en": "🗑️ Delete",
+  "sv": "🗑️ Ta bort",
+  "da": "🗑️ Slet"
+ },
+ "تحذف المجموعة دي نهائياً؟ منشوراتها وشاتها هيتمسحوا.": {
+  "en": "Delete this group permanently? Its posts and chat will be deleted.",
+  "sv": "Ta bort den här gruppen permanent? Dess inlägg och chatt raderas.",
+  "da": "Slet denne gruppe permanent? Dens opslag og chat slettes."
+ },
+ "الحاضرين:": {
+  "en": "Attending:",
+  "sv": "Deltar:",
+  "da": "Deltager:"
+ },
+ "إعلان رقم": {
+  "en": "Ad no.",
+  "sv": "Annons nr",
+  "da": "Opslag nr."
+ },
+ "أيقونة (إيموجي)": {
+  "en": "Icon (emoji)",
+  "sv": "Ikon (emoji)",
+  "da": "Ikon (emoji)"
+ },
+ "رقم التليفون (اختياري، بيظهر في الإعلان العلني بس)": {
+  "en": "Phone number (optional, shown only in the public ad)",
+  "sv": "Telefonnummer (valfritt, visas bara i den offentliga annonsen)",
+  "da": "Telefonnummer (valgfrit, vises kun i det offentlige opslag)"
+ },
+ "الطول (سم)": {
+  "en": "Height (cm)",
+  "sv": "Längd (cm)",
+  "da": "Højde (cm)"
+ },
+ "المدينة في السويد": {
+  "en": "City in Sweden",
+  "sv": "Stad i Sverige",
+  "da": "By i Sverige"
+ },
+ "منين في مصر": {
+  "en": "Where in Egypt are you from",
+  "sv": "Var i Egypten kommer du ifrån",
+  "da": "Hvor i Egypten kommer du fra"
+ },
+ "نبذة عني": {
+  "en": "About me",
+  "sv": "Om mig",
+  "da": "Om mig"
+ },
+ "رقم الواتساب (اختياري)": {
+  "en": "WhatsApp number (optional)",
+  "sv": "WhatsApp-nummer (valfritt)",
+  "da": "WhatsApp-nummer (valgfrit)"
+ },
+ "احفظ البروفايل": {
+  "en": "Save profile",
+  "sv": "Spara profilen",
+  "da": "Gem profil"
+ },
+ "لسه مفيش صور. ضيف صورك عشان الناس تعرفك.": {
+  "en": "No photos yet. Add your photos so people can get to know you.",
+  "sv": "Inga foton än. Lägg till dina foton så att folk lär känna dig.",
+  "da": "Ingen billeder endnu. Tilføj dine billeder, så folk kan lære dig at kende."
+ },
+ "+ ضيف صورة": {
+  "en": "+ Add a photo",
+  "sv": "+ Lägg till ett foto",
+  "da": "+ Tilføj et billede"
+ },
+ "مثال: مالمو": {
+  "en": "Example: Malmö",
+  "sv": "Exempel: Malmö",
+  "da": "Eksempel: Malmø"
+ },
+ "مثال: المنصورة": {
+  "en": "Example: Mansoura",
+  "sv": "Exempel: Mansoura",
+  "da": "Eksempel: Mansoura"
+ }
+}

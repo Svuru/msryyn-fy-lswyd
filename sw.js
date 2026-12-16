@@ -1,13 +1,15 @@
 // Service Worker أساسي: بيخلي البرنامج يتثبت على الشاشة الرئيسية
 // ويفتح بسرعة، وبيحدّث نفسه لما تنزل نسخة جديدة.
-const CACHE = "msryyn-v12";
+const CACHE = "msryyn-v13";
 const ASSETS = [
   ".",
   "index.html",
-  "styles.css?v=12",
-  "app.js?v=12",
-  "music.js?v=12",
-  "hero-image.js?v=12",
+  "styles.css?v=13",
+  "app.js?v=13",
+  "music.js?v=13",
+  "i18n.js?v=13",
+  "i18n-dict.js?v=13",
+  "hero-image.js?v=13",
   "config.js",
   "manifest.webmanifest",
   "icons/icon.svg"

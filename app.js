@@ -15,8 +15,8 @@ const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2));
 const nowISO = () => new Date().toISOString();
-const fmtDate = (iso) => iso ? new Date(iso).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }) : "";
-const fmtTime = (iso) => iso ? new Date(iso).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }) : "";
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleString(window.MSRYYN_I18N ? MSRYYN_I18N.locale() : "ar-EG", { dateStyle: "medium", timeStyle: "short" }) : "";
+const fmtTime = (iso) => iso ? new Date(iso).toLocaleTimeString(window.MSRYYN_I18N ? MSRYYN_I18N.locale() : "ar-EG", { hour: "numeric", minute: "2-digit" }) : "";
 
 const NEWS_KINDS = {
   wedding: "💍 فرح", success: "🎓 نجاح", condolence: "🕊️ عزاء",
@@ -288,6 +288,9 @@ function go(name, params = {}) {
 }
 $$(".nav-item").forEach((btn) => btn.addEventListener("click", () => go(btn.dataset.nav)));
 $("#notifBtn").addEventListener("click", () => go("notifications"));
+$("#settingsBtn").addEventListener("click", () => go("settings"));
+const loginSettingsBtn = $("#loginSettingsBtn");
+if (loginSettingsBtn) loginSettingsBtn.addEventListener("click", openSettingsModal);
 
 function render() {
   const navName = ["home", "groups", "people", "match", "messages", "profile"].includes(view.name)
@@ -296,14 +299,14 @@ function render() {
   $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.nav === navName));
   const unread = data.notifications.filter((n) => n.member_id === me.id && !n.read_at).length;
   const badge = $("#notifBadge");
-  badge.hidden = unread === 0; badge.textContent = unread;
+  badge.hidden = unread === 0 || localStorage.getItem("msryyn-notif") === "off"; badge.textContent = unread;
   const views = { home: viewHome, groups: viewGroups, group: viewGroup, people: viewPeople,
     person: viewPerson, messages: viewMessages, dm: viewDM, profile: viewProfile,
-    services: viewServices, match: viewMatch, calendar: viewCalendar, notifications: viewNotifications };
+    services: viewServices, match: viewMatch, calendar: viewCalendar, notifications: viewNotifications, settings: viewSettings };
   $("#main").innerHTML = (views[view.name] || viewHome)();
   const after = { home: afterHome, groups: afterGroups, group: afterGroup, people: afterPeople,
     messages: afterMessages, dm: afterDM, profile: afterProfile, services: afterServices,
-    match: afterMatch, calendar: afterCalendar, notifications: afterNotifications, person: afterPerson };
+    match: afterMatch, calendar: afterCalendar, notifications: afterNotifications, person: afterPerson, settings: afterSettings };
   if (after[view.name]) after[view.name]();
 }
 const sectionHead = (title, btnHtml = "") => `<div class="section-head"><h2>${title}</h2>${btnHtml}</div>`;
@@ -899,7 +902,7 @@ function viewCalendar() {
   <div class="card">
     <div class="row-between">
       <button class="btn btn-small" id="calPrev">الشهر اللي فات</button>
-      <strong>${calCursor.toLocaleDateString("ar-EG", { month: "long", year: "numeric" })}</strong>
+      <strong>${calCursor.toLocaleDateString(window.MSRYYN_I18N ? MSRYYN_I18N.locale() : "ar-EG", { month: "long", year: "numeric" })}</strong>
       <button class="btn btn-small" id="calNext">الشهر الجاي</button>
     </div>
     <div class="calendar-grid" style="margin-top:.7rem">${cells}</div>
@@ -1242,6 +1245,89 @@ function openSecretChat(convId) {
     else Object.assign(conv, patch);
     await refresh(); openSecretChat(convId);
   });
+}
+
+
+/* ---------- الإعدادات ---------- */
+const SET = {
+  get(k, d) { try { return localStorage.getItem("msryyn-" + k) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("msryyn-" + k, v); } catch (e) {} }
+};
+function applyTheme() {
+  document.documentElement.dataset.theme = SET.get("theme", "light");
+}
+applyTheme();
+function settingsHTML(inApp) {
+  const lang = window.MSRYYN_I18N ? MSRYYN_I18N.lang : "ar";
+  const p = inApp && me ? myProfile() : {};
+  const musicOn = window.MSRYYN_MUSIC && MSRYYN_MUSIC.isPlaying();
+  return `
+  <div class="card"><h3>🌐 اللغة</h3>
+    <div class="lang-grid" data-no-i18n>
+      ${[["ar","🇪🇬 العربية"],["en","🇬🇧 English"],["sv","🇸🇪 Svenska"],["da","🇩🇰 Dansk"]].map(([c,n]) =>
+        `<button type="button" class="lang-btn ${lang===c?"active":""}" data-lang="${c}">${n}</button>`).join("")}
+    </div>
+  </div>
+  <div class="card"><h3>🎵 الموسيقى</h3>
+    <div class="check-row"><input type="checkbox" id="set-music" ${musicOn?"checked":""}>
+      <label for="set-music" style="margin:0">موسيقى الخلفية</label></div>
+  </div>
+  <div class="card"><h3>🎨 المظهر</h3>
+    <div class="check-row"><input type="checkbox" id="set-theme" ${SET.get("theme","light")==="dark"?"checked":""}>
+      <label for="set-theme" style="margin:0">الوضع الليلي</label></div>
+  </div>
+  ${inApp ? `
+  <div class="card"><h3>🔒 الخصوصية</h3>
+    <div class="check-row"><input type="checkbox" id="set-show-address" ${p.show_address?"checked":""}>
+      <label for="set-show-address" style="margin:0">إظهار العنوان للأعضاء</label></div>
+    <div class="check-row"><input type="checkbox" id="set-show-whatsapp" ${p.show_whatsapp?"checked":""}>
+      <label for="set-show-whatsapp" style="margin:0">إظهار رقم الواتساب للأعضاء</label></div>
+    <p class="muted">العنوان والرقم مخفيين أصلاً، ومش هيظهروا لحد إلا لو فعّلت الإظهار بنفسك.</p>
+  </div>
+  <div class="card"><h3>🔔 التنبيهات</h3>
+    <div class="check-row"><input type="checkbox" id="set-notif" ${SET.get("notif","on")!=="off"?"checked":""}>
+      <label for="set-notif" style="margin:0">إظهار عدد التنبيهات الجديدة</label></div>
+  </div>
+  <div class="card"><h3>👤 الحساب</h3>
+    <p class="muted">${mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة: بياناتك على جهازك بس"}${me && me.email ? " · " + esc(me.email) : ""}</p>
+    <button class="btn btn-danger" id="set-logout">تسجيل الخروج</button>
+  </div>` : ""}
+  <div class="card"><h3>ℹ️ حول البرنامج</h3>
+    <p class="muted">مصريين في السويد — مكان دافي يجمعنا على الفرح والونس والسند، ونفضل قريبين من بعض في المناسبات والاحتياج وكل أيامنا الحلوة هنا.</p>
+  </div>`;
+}
+function bindSettings(root, inApp) {
+  $$("[data-lang]", root).forEach((b) => b.addEventListener("click", () => {
+    if (window.MSRYYN_I18N) MSRYYN_I18N.setLang(b.dataset.lang);
+    $$("[data-lang]", root).forEach((x) => x.classList.toggle("active", x === b));
+  }));
+  const music = $("#set-music", root);
+  if (music) music.addEventListener("change", () => {
+    if (!window.MSRYYN_MUSIC) return;
+    if (music.checked) MSRYYN_MUSIC.start(); else MSRYYN_MUSIC.stop(true);
+  });
+  const theme = $("#set-theme", root);
+  if (theme) theme.addEventListener("change", () => { SET.set("theme", theme.checked ? "dark" : "light"); applyTheme(); });
+  if (!inApp) return;
+  const savePrivacy = async () => {
+    const patch = { show_address: $("#set-show-address", root).checked, show_whatsapp: $("#set-show-whatsapp", root).checked };
+    if (mode === "supabase") { try { await sbUpdate("profiles", me.id, patch); } catch (e) { return; } }
+    Object.assign(myProfile(), patch); saveLocal(); toast("اتحفظت إعدادات الخصوصية");
+  };
+  ["#set-show-address", "#set-show-whatsapp"].forEach((sel) => { const el = $(sel, root); if (el) el.addEventListener("change", savePrivacy); });
+  const notif = $("#set-notif", root);
+  if (notif) notif.addEventListener("change", () => { SET.set("notif", notif.checked ? "on" : "off"); render(); });
+  const logout = $("#set-logout", root);
+  if (logout) logout.addEventListener("click", async () => {
+    if (mode === "supabase" && sb) { try { await sb.auth.signOut(); } catch (e) {} }
+    exitToLogin(); toast("سجلت خروجك، نشوفك قريب");
+  });
+}
+function viewSettings() { return sectionHead("⚙️ الإعدادات") + settingsHTML(true); }
+function afterSettings() { bindSettings($("#main"), true); }
+function openSettingsModal() {
+  openModal("⚙️ الإعدادات", settingsHTML(false));
+  bindSettings($("#modalBody"), false);
 }
 
 /* ---------- الدخول والتشغيل ---------- */

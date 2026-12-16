@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="مصريين في السويد">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 
@@ -44,6 +44,7 @@
     </button>
     <button id="previewBtn" class="btn btn-ghost" type="button">جرّب البرنامج من غير حساب</button>
     <button class="btn btn-music" type="button" data-music-btn aria-pressed="false">🎵 شغّل الموسيقى</button>
+    <button class="btn" type="button" id="loginSettingsBtn">⚙️ الإعدادات</button>
     <p class="login-note">الدخول مجاني. عنوانك ورقمك اختياريين، وتقدر تخفيهم في أي وقت. وإعلان الارتباط تقدر تنزّله مجهول أو ببروفايلك، إنت اللي تختار.</p>
   </div>
 </section>
@@ -59,6 +60,7 @@
       </div>
     </div>
     <button class="icon-btn music-icon" type="button" data-music-icon aria-label="شغّل الموسيقى" aria-pressed="false">🔇</button>
+    <button id="settingsBtn" class="icon-btn" type="button" aria-label="الإعدادات">⚙️</button>
     <button id="notifBtn" class="icon-btn" type="button" aria-label="التنبيهات">
       🔔<span id="notifBadge" class="badge" hidden>0</span>
     </button>
@@ -92,9 +94,11 @@
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="hero-image.js?v=12"></script>
+<script src="hero-image.js?v=13"></script>
 <script>if (window.LOGIN_HERO_IMAGE) document.getElementById("loginHero").src = window.LOGIN_HERO_IMAGE;</script>
-<script src="music.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="i18n-dict.js?v=13"></script>
+<script src="i18n.js?v=13"></script>
+<script src="music.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

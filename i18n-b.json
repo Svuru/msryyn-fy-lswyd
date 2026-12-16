@@ -1,0 +1,642 @@
+{
+ "حسابك مربوط وبياناتك محفوظة": {
+  "en": "Your account is connected and your data is saved",
+  "sv": "Ditt konto är kopplat och dina uppgifter är sparade",
+  "da": "Din konto er forbundet, og dine data er gemt"
+ },
+ "حصلت مشكلة ومكملتش الخطوة. جرّب تاني، ولو فضلت تحصل قولي عملت إيه بالظبط.": {
+  "en": "Something went wrong and that step didn't go through. Please try again, and if it keeps happening, tell me exactly what you did.",
+  "sv": "Något gick fel och steget gick inte igenom. Försök igen, och om det fortsätter, berätta exakt vad du gjorde.",
+  "da": "Noget gik galt, og trinnet blev ikke gennemført. Prøv igen, og hvis det bliver ved, så fortæl mig præcis, hvad du gjorde."
+ },
+ "دخلت حسابك، بس معرفناش نجيب البيانات دلوقتي. اتأكد من النت وحدّث الصفحة.": {
+  "en": "You're signed in, but we couldn't load your data right now. Check your internet connection and refresh the page.",
+  "sv": "Du är inloggad, men vi kunde inte hämta dina uppgifter just nu. Kontrollera din internetanslutning och uppdatera sidan.",
+  "da": "Du er logget ind, men vi kunne ikke hente dine data lige nu. Tjek din internetforbindelse, og genindlæs siden."
+ },
+ "دروس": {
+  "en": "Lessons",
+  "sv": "Lektioner",
+  "da": "Undervisning"
+ },
+ "دعاء": {
+  "en": "A prayer",
+  "sv": "En bön",
+  "da": "En bøn"
+ },
+ "ده إعلانك": {
+  "en": "This is your ad",
+  "sv": "Det här är din annons",
+  "da": "Dette er din annonce"
+ },
+ "رابط الدخول اتفتح في متصفح غير اللي بدأت منه. افتح البرنامج هنا ودوّس دخول بجوجل من نفس المكان.": {
+  "en": "The sign-in link opened in a different browser than the one you started in. Open the app here and tap Sign in with Google from this same place.",
+  "sv": "Inloggningslänken öppnades i en annan webbläsare än den du började i. Öppna appen här och tryck på Logga in med Google från samma ställe.",
+  "da": "Loginlinket blev åbnet i en anden browser end den, du startede i. Åbn appen her, og tryk på Log ind med Google fra samme sted."
+ },
+ "رابط الدخول ده قديم أو اتفتح مرتين. افتح البرنامج من جديد ودوّس دخول مرة واحدة.": {
+  "en": "This sign-in link is old or has been opened twice. Open the app again and tap sign in just once.",
+  "sv": "Den här inloggningslänken är gammal eller har öppnats två gånger. Öppna appen på nytt och tryck på logga in bara en gång.",
+  "da": "Dette loginlink er gammelt eller er blevet åbnet to gange. Åbn appen igen, og tryk på log ind kun én gang."
+ },
+ "ربنا يخليك 🙏": {
+  "en": "Bless you 🙏",
+  "sv": "Gud välsigne dig 🙏",
+  "da": "Gud velsigne dig 🙏"
+ },
+ "رجعنا من جوجل بس الدخول ما كملش. دوّس دخول بجوجل مرة واحدة تانية من نفس المتصفح ده.": {
+  "en": "We're back from Google, but sign-in didn't finish. Tap Sign in with Google once more from this same browser.",
+  "sv": "Vi är tillbaka från Google, men inloggningen slutfördes inte. Tryck på Logga in med Google en gång till från samma webbläsare.",
+  "da": "Vi er tilbage fra Google, men login blev ikke færdigt. Tryk på Log ind med Google én gang til fra samme browser."
+ },
+ "رجعنا من جوجل، بنكمّل دخولك…": {
+  "en": "Back from Google, finishing your sign-in…",
+  "sv": "Tillbaka från Google, slutför din inloggning…",
+  "da": "Tilbage fra Google, vi gør dit login færdigt…"
+ },
+ "رسالة خاصة": {
+  "en": "Private message",
+  "sv": "Privat meddelande",
+  "da": "Privat besked"
+ },
+ "رسايلي": {
+  "en": "My messages",
+  "sv": "Mina meddelanden",
+  "da": "Mine beskeder"
+ },
+ "رسم كرتوني مبهج لتجمع مصريين وعائلاتهم في السويد وسط أجواء فرح": {
+  "en": "A cheerful cartoon of Egyptians and their families gathering in Sweden in a joyful, festive mood",
+  "sv": "En glad tecknad bild av egyptier och deras familjer som samlas i Sverige i festlig stämning",
+  "da": "En glad tegning af egyptere og deres familier samlet i Sverige i festlig stemning"
+ },
+ "رقم التليفون (اختياري، بيظهر في الإعلان العلني بس)": {
+  "en": "Phone number (optional, shown only in the public ad)",
+  "sv": "Telefonnummer (valfritt, visas bara i den offentliga annonsen)",
+  "da": "Telefonnummer (valgfrit, vises kun i den offentlige annonce)"
+ },
+ "زوج": {
+  "en": "Husband",
+  "sv": "Man",
+  "da": "Mand"
+ },
+ "زوجة": {
+  "en": "Wife",
+  "sv": "Fru",
+  "da": "Kone"
+ },
+ "سجلت خروجك، نشوفك قريب": {
+  "en": "You've signed out, see you soon",
+  "sv": "Du har loggat ut, vi ses snart",
+  "da": "Du er logget ud, vi ses snart"
+ },
+ "سجّل دخولك عشان تنشر خبر": {
+  "en": "Sign in to post news",
+  "sv": "Logga in för att publicera nyheter",
+  "da": "Log ind for at poste nyheder"
+ },
+ "سكن": {
+  "en": "Housing",
+  "sv": "Bostad",
+  "da": "Bolig"
+ },
+ "سكن وتبادل معلومات عن المناطق": {
+  "en": "Housing and sharing tips about neighbourhoods",
+  "sv": "Bostad och utbyte av information om områden",
+  "da": "Bolig og udveksling af information om områder"
+ },
+ "سم": {
+  "en": "cm",
+  "sv": "cm",
+  "da": "cm"
+ },
+ "سنة": {
+  "en": "years old",
+  "sv": "år",
+  "da": "år"
+ },
+ "شغل": {
+  "en": "Work",
+  "sv": "Jobb",
+  "da": "Arbejde"
+ },
+ "شغّل الموسيقى": {
+  "en": "Play the music",
+  "sv": "Spela musiken",
+  "da": "Afspil musikken"
+ },
+ "صورة": {
+  "en": "Photo",
+  "sv": "Foto",
+  "da": "Foto"
+ },
+ "ضحك": {
+  "en": "Laughter",
+  "sv": "Skratt",
+  "da": "Latter"
+ },
+ "طريقة الدخول دي لسه مش مفعّلة. جرّب الدخول بجوجل، أو استنى لما تتفعل.": {
+  "en": "This sign-in method isn't enabled yet. Try signing in with Google, or wait until it's turned on.",
+  "sv": "Den här inloggningsmetoden är inte aktiverad ännu. Försök logga in med Google, eller vänta tills den aktiveras.",
+  "da": "Denne loginmetode er ikke aktiveret endnu. Prøv at logge ind med Google, eller vent, til den bliver aktiveret."
+ },
+ "عدّل إعلاني": {
+  "en": "Edit my ad",
+  "sv": "Redigera min annons",
+  "da": "Rediger min annonce"
+ },
+ "عضو": {
+  "en": "Member",
+  "sv": "Medlem",
+  "da": "Medlem"
+ },
+ "عضو جديد": {
+  "en": "New member",
+  "sv": "Ny medlem",
+  "da": "Nyt medlem"
+ },
+ "علّم الكل مقروء": {
+  "en": "Mark all as read",
+  "sv": "Markera alla som lästa",
+  "da": "Markér alle som læst"
+ },
+ "عن نفسك": {
+  "en": "About yourself",
+  "sv": "Om dig själv",
+  "da": "Om dig selv"
+ },
+ "عن نفسه:": {
+  "en": "About themselves:",
+  "sv": "Om sig själv:",
+  "da": "Om sig selv:"
+ },
+ "عيد سعيد 🌙": {
+  "en": "Eid Mubarak 🌙",
+  "sv": "Eid Mubarak 🌙",
+  "da": "Eid Mubarak 🌙"
+ },
+ "فرص شغل ومساعدة في البحث عن عمل": {
+  "en": "Job opportunities and help finding work",
+  "sv": "Jobbmöjligheter och hjälp att hitta arbete",
+  "da": "Jobmuligheder og hjælp til at finde arbejde"
+ },
+ "في وضع المعاينة مفيش أعضاء تانيين، الاهتمام والمحادثة السرية بيشتغلوا في النسخة المربوطة بحسابات حقيقية.": {
+  "en": "In preview mode there are no other members; showing interest and secret chat work in the version connected to real accounts.",
+  "sv": "I förhandsvisningsläget finns inga andra medlemmar; intresseanmälan och hemlig chatt fungerar i versionen som är kopplad till riktiga konton.",
+  "da": "I forhåndsvisningstilstand er der ingen andre medlemmer; interesse og hemmelig chat virker i versionen, der er forbundet med rigtige konti."
+ },
+ "قهوة": {
+  "en": "Coffee",
+  "sv": "Kaffe",
+  "da": "Kaffe"
+ },
+ "قهوة؟ ☕": {
+  "en": "Coffee? ☕",
+  "sv": "Kaffe? ☕",
+  "da": "Kaffe? ☕"
+ },
+ "كل اللي جاي": {
+  "en": "All upcoming",
+  "sv": "Alla kommande",
+  "da": "Alle kommende"
+ },
+ "كل المدن": {
+  "en": "All cities",
+  "sv": "Alla städer",
+  "da": "Alle byer"
+ },
+ "كورة وتجمعات ونشاطات": {
+  "en": "Football, get-togethers and activities",
+  "sv": "Fotboll, träffar och aktiviteter",
+  "da": "Fodbold, sammenkomster og aktiviteter"
+ },
+ "لازم تسجل دخولك بحسابك الأول عشان": {
+  "en": "You need to sign in with your account first to",
+  "sv": "Du måste logga in med ditt konto först för att",
+  "da": "Du skal først logge ind med din konto for at"
+ },
+ "لسه مفيش إعلانات مطابقة. انشر أول طلب أو عرض.": {
+  "en": "No matching ads yet. Post the first request or offer.",
+  "sv": "Inga matchande annonser ännu. Publicera den första förfrågan eller det första erbjudandet.",
+  "da": "Ingen matchende annoncer endnu. Post den første forespørgsel eller det første tilbud."
+ },
+ "لسه مفيش صور في المعرض.": {
+  "en": "No photos in the gallery yet.",
+  "sv": "Inga foton i galleriet ännu.",
+  "da": "Ingen fotos i galleriet endnu."
+ },
+ "لسه مفيش عائلات مسجلة. اعمل عيلتك واربط أفرادها ببعض.": {
+  "en": "No families registered yet. Create your family and connect its members.",
+  "sv": "Inga familjer registrerade ännu. Skapa din familj och koppla samman dess medlemmar.",
+  "da": "Ingen familier registreret endnu. Opret din familie, og forbind dens medlemmer."
+ },
+ "لسه مفيش محادثات. ادخل بروفايل أي عضو وابعتله رسالة خاصة.": {
+  "en": "No chats yet. Open any member's profile and send them a private message.",
+  "sv": "Inga chattar ännu. Öppna en medlems profil och skicka ett privat meddelande.",
+  "da": "Ingen chats endnu. Åbn et medlems profil, og send en privat besked."
+ },
+ "لسه مفيش مناسبات جاية بمعاد محدد.": {
+  "en": "No upcoming occasions with a set date yet.",
+  "sv": "Inga kommande tillfällen med fast datum ännu.",
+  "da": "Ingen kommende begivenheder med fast dato endnu."
+ },
+ "لسه مكتبتش اسمك": {
+  "en": "You haven't written your name yet",
+  "sv": "Du har inte skrivit ditt namn ännu",
+  "da": "Du har ikke skrevet dit navn endnu"
+ },
+ "مثال: عيلة حسن": {
+  "en": "Example: the Hassan family",
+  "sv": "Exempel: familjen Hassan",
+  "da": "Eksempel: familien Hassan"
+ },
+ "مثال: فرح أحمد وسارة": {
+  "en": "Example: Ahmed and Sara's wedding",
+  "sv": "Exempel: Ahmed och Saras bröllop",
+  "da": "Eksempel: Ahmed og Saras bryllup"
+ },
+ "مثال: قاعة ... في مالمو": {
+  "en": "Example: a hall ... in Malmö",
+  "sv": "Exempel: en lokal ... i Malmö",
+  "da": "Eksempel: en sal ... i Malmö"
+ },
+ "مثال: محتاج ترجمة جواب من البلدية": {
+  "en": "Example: I need a letter from the municipality translated",
+  "sv": "Exempel: Jag behöver hjälp att översätta ett brev från kommunen",
+  "da": "Eksempel: Jeg har brug for at få oversat et brev fra kommunen"
+ },
+ "مثال: مصريين مالمو": {
+  "en": "Example: Egyptians of Malmö",
+  "sv": "Exempel: Egyptier i Malmö",
+  "da": "Eksempel: Egyptere i Malmö"
+ },
+ "مجموعة": {
+  "en": "Group",
+  "sv": "Grupp",
+  "da": "Gruppe"
+ },
+ "محادثاتك الخاصة": {
+  "en": "Your private chats",
+  "sv": "Dina privata chattar",
+  "da": "Dine private chats"
+ },
+ "محادثة سرية، الهوية لسه مخفية": {
+  "en": "Secret chat, identity still hidden",
+  "sv": "Hemlig chatt, identiteten är fortfarande dold",
+  "da": "Hemmelig chat, identiteten er stadig skjult"
+ },
+ "مخزن الصور لسه مش متفعل في البرنامج، فالصورة ما اترفعتش. دي خطوة إعداد من عندنا، مش غلطتك.": {
+  "en": "Photo storage isn't enabled in the app yet, so the photo wasn't uploaded. That's a setup step on our side, not your fault.",
+  "sv": "Fotolagringen är inte aktiverad i appen ännu, så fotot laddades inte upp. Det är ett inställningssteg från vår sida, inte ditt fel.",
+  "da": "Fotolagring er ikke aktiveret i appen endnu, så fotoet blev ikke uploadet. Det er et opsætningstrin fra vores side, ikke din skyld."
+ },
+ "مساعدة وخدمات": {
+  "en": "Help and services",
+  "sv": "Hjälp och tjänster",
+  "da": "Hjælp og tjenester"
+ },
+ "مصر": {
+  "en": "Egypt",
+  "sv": "Egypten",
+  "da": "Egypten"
+ },
+ "مصريين في السويد": {
+  "en": "Egyptians in Sweden",
+  "sv": "Egyptier i Sverige",
+  "da": "Egyptere i Sverige"
+ },
+ "معاد المناسبة (اختياري)": {
+  "en": "Occasion date (optional)",
+  "sv": "Datum för tillfället (valfritt)",
+  "da": "Dato for begivenheden (valgfrit)"
+ },
+ "معرفناش نحمّل خدمة الدخول. اتأكد من النت وحدّث الصفحة، أو جرّب البرنامج من غير حساب.": {
+  "en": "We couldn't load the sign-in service. Check your internet connection and refresh the page, or try the app without an account.",
+  "sv": "Vi kunde inte ladda inloggningstjänsten. Kontrollera din internetanslutning och uppdatera sidan, eller prova appen utan konto.",
+  "da": "Vi kunne ikke indlæse logintjenesten. Tjek din internetforbindelse, og genindlæs siden, eller prøv appen uden konto."
+ },
+ "معرفناش نرفع الصورة دلوقتي. اتأكد من النت وجرّب تاني.": {
+  "en": "We couldn't upload the photo right now. Check your internet connection and try again.",
+  "sv": "Vi kunde inte ladda upp fotot just nu. Kontrollera din internetanslutning och försök igen.",
+  "da": "Vi kunne ikke uploade fotoet lige nu. Tjek din internetforbindelse, og prøv igen."
+ },
+ "معندكش صلاحية تعمل الخطوة دي. اتأكد إنك داخل بحسابك وجرّب تاني.": {
+  "en": "You don't have permission to do this step. Make sure you're signed in with your account and try again.",
+  "sv": "Du har inte behörighet att göra det här steget. Se till att du är inloggad med ditt konto och försök igen.",
+  "da": "Du har ikke tilladelse til at gøre dette trin. Sørg for, at du er logget ind med din konto, og prøv igen."
+ },
+ "مفيش أعضاء مطابقين لسه. البرنامج بيبدأ فاضي وبيكبر بأعضائه.": {
+  "en": "No matching members yet. The app starts empty and grows with its members.",
+  "sv": "Inga matchande medlemmar ännu. Appen börjar tom och växer med sina medlemmar.",
+  "da": "Ingen matchende medlemmer endnu. Appen starter tom og vokser med sine medlemmer."
+ },
+ "مفيش تنبيهات. لما ينزل خبر في مجموعة انت فيها أو توصلك رسالة، هيظهر هنا.": {
+  "en": "No notifications. When news is posted in a group you're in or you get a message, it will show up here.",
+  "sv": "Inga aviseringar. När nyheter publiceras i en grupp du är med i eller du får ett meddelande visas det här.",
+  "da": "Ingen notifikationer. Når der postes nyheder i en gruppe, du er med i, eller du får en besked, vises det her."
+ },
+ "مكان دافي يجمعنا على الفرح والونس والسند، ونفضل قريبين من بعض في المناسبات والاحتياج وكل أيامنا الحلوة هنا.": {
+  "en": "A warm place that brings us together in joy, good company and support, so we stay close to one another at celebrations, in times of need, and through all our lovely days here.",
+  "sv": "En varm plats som samlar oss i glädje, gemenskap och stöd, så att vi förblir nära varandra vid firanden, i nöd och under alla våra fina dagar här.",
+  "da": "Et varmt sted, der samler os i glæde, godt selskab og støtte, så vi forbliver tæt på hinanden ved fejringer, i nød og gennem alle vores dejlige dage her."
+ },
+ "من": {
+  "en": "From",
+  "sv": "Från",
+  "da": "Fra"
+ },
+ "من غير اسم ولا صورة ولا رقم": {
+  "en": "With no name, photo or number",
+  "sv": "Utan namn, foto eller nummer",
+  "da": "Uden navn, foto eller nummer"
+ },
+ "من قلب مصر… لبيوتنا في السويد": {
+  "en": "From the heart of Egypt… to our homes in Sweden",
+  "sv": "Från Egyptens hjärta… till våra hem i Sverige",
+  "da": "Fra Egyptens hjerte… til vores hjem i Sverige"
+ },
+ "مناسبة جاية": {
+  "en": "Upcoming occasion",
+  "sv": "Kommande tillfälle",
+  "da": "Kommende begivenhed"
+ },
+ "منشور جديد في المجموعة": {
+  "en": "New post in the group",
+  "sv": "Nytt inlägg i gruppen",
+  "da": "Nyt opslag i gruppen"
+ },
+ "مواصفات شريك الحياة": {
+  "en": "What I'm looking for in a life partner",
+  "sv": "Vad jag söker hos en livspartner",
+  "da": "Hvad jeg søger hos en livspartner"
+ },
+ "مواصفات شريك الحياة:": {
+  "en": "What I'm looking for in a life partner:",
+  "sv": "Vad jag söker hos en livspartner:",
+  "da": "Hvad jeg søger hos en livspartner:"
+ },
+ "مواليد جدد وتهاني": {
+  "en": "Newborns and congratulations",
+  "sv": "Nyfödda och gratulationer",
+  "da": "Nyfødte og lykønskninger"
+ },
+ "نجاح وتخرج وإنجازات ولادنا وبناتنا": {
+  "en": "Success, graduations and our sons' and daughters' achievements",
+  "sv": "Framgångar, examen och våra söners och döttrars prestationer",
+  "da": "Succes, eksamener og vores sønners og døtres præstationer"
+ },
+ "نوع الخبر": {
+  "en": "News type",
+  "sv": "Nyhetstyp",
+  "da": "Nyhedstype"
+ },
+ "نوع الصورة ده مش مدعوم. اختار صورة JPG أو PNG.": {
+  "en": "This photo type isn't supported. Choose a JPG or PNG photo.",
+  "sv": "Den här fototypen stöds inte. Välj ett JPG- eller PNG-foto.",
+  "da": "Denne fototype understøttes ikke. Vælg et JPG- eller PNG-foto."
+ },
+ "هحضر": {
+  "en": "I'll attend",
+  "sv": "Jag kommer",
+  "da": "Jeg deltager"
+ },
+ "وحشتونا ❤️": {
+  "en": "We've missed you ❤️",
+  "sv": "Vi har saknat er ❤️",
+  "da": "Vi har savnet jer ❤️"
+ },
+ "ورد": {
+  "en": "Flowers",
+  "sv": "Blommor",
+  "da": "Blomster"
+ },
+ "ورق ومعاملات": {
+  "en": "Paperwork and official matters",
+  "sv": "Papper och ärenden",
+  "da": "Papirarbejde og officielle sager"
+ },
+ "وضع المعاينة: بياناتك على جهازك بس": {
+  "en": "Preview mode: your data stays on your device only",
+  "sv": "Förhandsvisningsläge: dina uppgifter stannar bara på din enhet",
+  "da": "Forhåndsvisningstilstand: dine data bliver kun på din enhed"
+ },
+ "وضع المعاينة: تصفح بس، والنشر للمسجلين": {
+  "en": "Preview mode: browsing only, posting is for registered members",
+  "sv": "Förhandsvisningsläge: bara bläddring, publicering är för registrerade medlemmar",
+  "da": "Forhåndsvisningstilstand: kun browsing, posting er for registrerede medlemmer"
+ },
+ "يا هلا بيك 🌹": {
+  "en": "Welcome 🌹",
+  "sv": "Välkommen 🌹",
+  "da": "Velkommen 🌹"
+ },
+ "— ومخفي حالياً": {
+  "en": "— and currently hidden",
+  "sv": "— och för närvarande dold",
+  "da": "— og i øjeblikket skjult"
+ },
+ "✅ هحضر أكيد": {
+  "en": "✅ I'll definitely attend",
+  "sv": "✅ Jag kommer definitivt",
+  "da": "✅ Jeg deltager helt sikkert"
+ },
+ "🎉 ألف مبروك": {
+  "en": "🎉 Congratulations!",
+  "sv": "🎉 Grattis!",
+  "da": "🎉 Tillykke!"
+ },
+ "🎉 تجمع": {
+  "en": "🎉 Get-together",
+  "sv": "🎉 Träff",
+  "da": "🎉 Sammenkomst"
+ },
+ "🎓 نجاح": {
+  "en": "🎓 Success",
+  "sv": "🎓 Framgång",
+  "da": "🎓 Succes"
+ },
+ "🎵 الموسيقى شغالة — اكتم": {
+  "en": "🎵 Music is playing — mute",
+  "sv": "🎵 Musiken spelas — stäng av ljudet",
+  "da": "🎵 Musikken spiller — slå lyden fra"
+ },
+ "🎵 شغّل الموسيقى": {
+  "en": "🎵 Play the music",
+  "sv": "🎵 Spela musiken",
+  "da": "🎵 Afspil musikken"
+ },
+ "🏷️ استيكرات": {
+  "en": "🏷️ Stickers",
+  "sv": "🏷️ Klistermärken",
+  "da": "🏷️ Stickers"
+ },
+ "👤 إعلانك ظاهر ببروفايلك": {
+  "en": "👤 Your ad is shown with your profile",
+  "sv": "👤 Din annons visas med din profil",
+  "da": "👤 Din annonce vises med din profil"
+ },
+ "👤 ببروفايلي": {
+  "en": "👤 With my profile",
+  "sv": "👤 Med min profil",
+  "da": "👤 Med min profil"
+ },
+ "👤 بروفايلي": {
+  "en": "👤 My profile",
+  "sv": "👤 Min profil",
+  "da": "👤 Min profil"
+ },
+ "👥 مجموعات الجالية": {
+  "en": "👥 Community groups",
+  "sv": "👥 Gemenskapens grupper",
+  "da": "👥 Fællesskabets grupper"
+ },
+ "👥 مجموعات وشات": {
+  "en": "👥 Groups and chat",
+  "sv": "👥 Grupper och chatt",
+  "da": "👥 Grupper og chat"
+ },
+ "👶 مولود": {
+  "en": "👶 Newborn",
+  "sv": "👶 Nyfödd",
+  "da": "👶 Nyfødt"
+ },
+ "💍 ارتباط وزواج": {
+  "en": "💍 Relationships and marriage",
+  "sv": "💍 Relationer och äktenskap",
+  "da": "💍 Forhold og ægteskab"
+ },
+ "💍 فرح": {
+  "en": "💍 Wedding",
+  "sv": "💍 Bröllop",
+  "da": "💍 Bryllup"
+ },
+ "💬 تعليقات (": {
+  "en": "💬 Comments (",
+  "sv": "💬 Kommentarer (",
+  "da": "💬 Kommentarer ("
+ },
+ "💬 رسالة خاصة": {
+  "en": "💬 Private message",
+  "sv": "💬 Privat meddelande",
+  "da": "💬 Privat besked"
+ },
+ "💬 رسايلي": {
+  "en": "💬 My messages",
+  "sv": "💬 Mina meddelanden",
+  "da": "💬 Mine beskeder"
+ },
+ "💬 واتساب:": {
+  "en": "💬 WhatsApp:",
+  "sv": "💬 WhatsApp:",
+  "da": "💬 WhatsApp:"
+ },
+ "📅 تقويم المناسبات": {
+  "en": "📅 Occasions calendar",
+  "sv": "📅 Kalender för tillfällen",
+  "da": "📅 Kalender for begivenheder"
+ },
+ "📅 تقويم مناسبات": {
+  "en": "📅 Occasions calendar",
+  "sv": "📅 Kalender för tillfällen",
+  "da": "📅 Kalender for begivenheder"
+ },
+ "📌 إعلان": {
+  "en": "📌 Announcement",
+  "sv": "📌 Meddelande",
+  "da": "📌 Meddelelse"
+ },
+ "📍 مدينتي:": {
+  "en": "📍 My city:",
+  "sv": "📍 Min stad:",
+  "da": "📍 Min by:"
+ },
+ "📰 أخبار الجالية": {
+  "en": "📰 Community news",
+  "sv": "📰 Nyheter från gemenskapen",
+  "da": "📰 Nyheder fra fællesskabet"
+ },
+ "📰 خبر": {
+  "en": "📰 News",
+  "sv": "📰 Nyhet",
+  "da": "📰 Nyhed"
+ },
+ "🔎 دور بالاسم أو المدينة أو الشغل": {
+  "en": "🔎 Search by name, city or job",
+  "sv": "🔎 Sök på namn, stad eller jobb",
+  "da": "🔎 Søg efter navn, by eller arbejde"
+ },
+ "🔒 محادثة سرية": {
+  "en": "🔒 Secret chat",
+  "sv": "🔒 Hemlig chatt",
+  "da": "🔒 Hemmelig chat"
+ },
+ "🔔 التنبيهات": {
+  "en": "🔔 Notifications",
+  "sv": "🔔 Aviseringar",
+  "da": "🔔 Notifikationer"
+ },
+ "🕊️ البقاء لله": {
+  "en": "🕊️ May God grant patience and comfort",
+  "sv": "🕊️ Må Gud ge tålamod och tröst",
+  "da": "🕊️ Må Gud give tålmodighed og trøst"
+ },
+ "🕊️ عزاء": {
+  "en": "🕊️ Condolences",
+  "sv": "🕊️ Kondoleanser",
+  "da": "🕊️ Kondolencer"
+ },
+ "🕶️ إعلانك مجهول الهوية": {
+  "en": "🕶️ Your ad is anonymous",
+  "sv": "🕶️ Din annons är anonym",
+  "da": "🕶️ Din annonce er anonym"
+ },
+ "🕶️ مجهول الهوية": {
+  "en": "🕶️ Anonymous",
+  "sv": "🕶️ Anonym",
+  "da": "🕶️ Anonym"
+ },
+ "🖼️ صورة": {
+  "en": "🖼️ Photo",
+  "sv": "🖼️ Foto",
+  "da": "🖼️ Foto"
+ },
+ "🖼️ معرض الصور": {
+  "en": "🖼️ Photo gallery",
+  "sv": "🖼️ Fotogalleri",
+  "da": "🖼️ Fotogalleri"
+ },
+ "🗑️ حذف المجموعة": {
+  "en": "🗑️ Delete the group",
+  "sv": "🗑️ Ta bort gruppen",
+  "da": "🗑️ Slet gruppen"
+ },
+ "😀 إيموجي": {
+  "en": "😀 Emoji",
+  "sv": "😀 Emoji",
+  "da": "😀 Emoji"
+ },
+ "🚩 إبلاغ": {
+  "en": "🚩 Report",
+  "sv": "🚩 Rapportera",
+  "da": "🚩 Rapportér"
+ },
+ "🛡️ أدمن": {
+  "en": "🛡️ Admin",
+  "sv": "🛡️ Admin",
+  "da": "🛡️ Admin"
+ },
+ "🤝 مساعدة وخدمات": {
+  "en": "🤝 Help and services",
+  "sv": "🤝 Hjälp och tjänster",
+  "da": "🤝 Hjælp og tjenester"
+ },
+ "🧑‍🤝‍🧑 الناس والعائلات": {
+  "en": "🧑‍🤝‍🧑 People and families",
+  "sv": "🧑‍🤝‍🧑 Människor och familjer",
+  "da": "🧑‍🤝‍🧑 Folk og familier"
+ },
+ "🧑‍🤝‍🧑 ناس وعائلات": {
+  "en": "🧑‍🤝‍🧑 People and families",
+  "sv": "🧑‍🤝‍🧑 Människor och familjer",
+  "da": "🧑‍🤝‍🧑 Folk og familier"
+ }
+}
