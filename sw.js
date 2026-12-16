@@ -1,11 +1,11 @@
 // Service Worker أساسي: بيخلي البرنامج يتثبت على الشاشة الرئيسية
 // ويفتح بسرعة، وبيحدّث نفسه لما تنزل نسخة جديدة.
-const CACHE = "msryyn-v3";
+const CACHE = "msryyn-v4";
 const ASSETS = [
   ".",
   "index.html",
-  "styles.css",
-  "app.js",
+  "styles.css?v=4",
+  "app.js?v=4",
   "config.js",
   "manifest.webmanifest",
   "icons/icon.svg"
@@ -30,7 +30,7 @@ self.addEventListener("fetch", (event) => {
   // طلبات Supabase وأي طلب خارجي: من الشبكة على طول، من غير تخزين
   if (url.origin !== self.location.origin || event.request.method !== "GET") return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-store" })
       .then((response) => {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));

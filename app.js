@@ -147,11 +147,13 @@ async function uploadPhoto(file) {
 // وسياسات RLS هي اللي بتحمي. في المعاينة: كل حاجة محلية على الجهاز.
 async function loadSupabaseData() {
   const q = async (table, order) => {
-    let query = sb.from(table).select("*");
-    if (order) query = query.order(order, { ascending: false });
-    const { data: rows, error } = await query;
-    if (error) { console.warn(table, error.message); return []; }
-    return rows || [];
+    try {
+      let query = sb.from(table).select("*");
+      if (order) query = query.order(order, { ascending: false });
+      const { data: rows, error } = await query;
+      if (error) { console.warn(table, error.message); return []; }
+      return rows || [];
+    } catch (e) { console.warn(table, e && e.message); return []; }
   };
   const [profiles, photos, families, familyMembers, groups, groupMembers, posts,
     comments, reactions, rsvps, chat, dms, services, notifications,
@@ -163,7 +165,7 @@ async function loadSupabaseData() {
     q("service_listings", "created_at"), q("notifications", "created_at"),
     q("public_match_ads", "created_at"), q("match_photos", "created_at"),
     q("match_conversations", "created_at"), q("match_messages", "created_at"),
-    sb.from("profile_private").select("*").eq("id", me.id).maybeSingle().then((r) => r.data)
+    sb.from("profile_private").select("*").eq("id", me.id).maybeSingle().then((r) => r.data).catch(() => null)
   ]);
   data = { profiles, photos, families, familyMembers, groups, groupMembers, posts,
     comments, reactions, rsvps, chat, dms, services, notifications,
@@ -1167,10 +1169,56 @@ $("#previewBtn").addEventListener("click", async () => {
   if (!myProfile().display_name) toast("ابدأ بعمل بروفايلك من قسم بروفايلي");
 });
 
+let enteredSupabase = false;
+// الدخول للبرنامج ما يستناش جلب البيانات: نفتح الواجهة فوراً أول ما
+// الجلسة تتأكد، والبيانات تيجي بعدها. ولو الجلب فشل أو علّق،
+// البرنامج يفضل مفتوح ورسالة بالمصري تظهر بدل شاشة ثابتة.
+async function startSupabaseSession(user) {
+  if (enteredSupabase || !user) return;
+  enteredSupabase = true;
+  mode = "supabase";
+  const meta = user.user_metadata || {};
+  me = { id: user.id, name: meta.full_name || meta.name || "", photo: meta.avatar_url || meta.picture || null };
+  enterApp();
+  // ننضف رابط الرجوع من أي كود/توكن بعد ما الجلسة اتحفظت
+  if (/[?#].*(code|access_token)=/.test(location.href)) {
+    history.replaceState(null, "", location.pathname);
+  }
+  try {
+    // إنشاء البروفايل لو التريجر ما عملهوش، من غير ما يعلّق الدخول
+    await Promise.race([
+      sb.from("profiles").upsert(
+        { id: user.id, display_name: me.name, photo_url: me.photo },
+        { onConflict: "id", ignoreDuplicates: true }),
+      new Promise((resolve) => setTimeout(resolve, 5000))
+    ]);
+    await Promise.race([
+      loadSupabaseData(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("network timeout")), 12000))
+    ]);
+    render();
+  } catch (e) {
+    console.warn("load after login", e && e.message);
+    toast("دخلت حسابك، بس معرفناش نجيب البيانات دلوقتي. اتأكد من النت وحدّث الصفحة.");
+    render();
+  }
+}
+
 async function boot() {
-  showOAuthReturnError();
+  const hadReturnError = showOAuthReturnError();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // كسر كاش النسخ القديمة: تحديث فوري وإعادة تحميل مرة واحدة بس
+    // لما نسخة جديدة تسيطر، عشان ما تفضلش شاشة قديمة ثابتة.
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloading || sessionStorage.getItem("msryyn-sw-reloaded")) return;
+      reloading = true;
+      sessionStorage.setItem("msryyn-sw-reloaded", "1");
+      location.reload();
+    });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then((reg) => reg.update())
+      .catch(() => {});
   }
   if (!CONFIGURED) {
     $("#setupNotice").hidden = false;
@@ -1184,25 +1232,51 @@ async function boot() {
     }
     return;
   }
-  sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
-  let session = null;
-  try {
-    const { data: sessionData } = await sb.auth.getSession();
-    session = sessionData && sessionData.session;
-  } catch (e) { /* نكمل لشاشة الدخول */ }
-  if (session && session.user) {
-    mode = "supabase";
-    me = { id: session.user.id, name: "", photo: null };
-    await loadSupabaseData();
-    enterApp();
-  }
-  sb.auth.onAuthStateChange(async (event, newSession) => {
-    if (event === "SIGNED_IN" && newSession && mode !== "supabase") {
-      mode = "supabase";
-      me = { id: newSession.user.id, name: "", photo: null };
-      await loadSupabaseData();
-      enterApp();
+  sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
+    auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+  });
+  // نسجل المستمع قبل getSession عشان رجوع OAuth ما يفوتش،
+  // ونأجل أي شغل Supabase بره الكولباك نفسه (setTimeout) عشان
+  // قفل الجلسة الداخلي ما يعلّقش جلب البيانات.
+  sb.auth.onAuthStateChange((event, newSession) => {
+    if (newSession && newSession.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) {
+      setTimeout(() => startSupabaseSession(newSession.user), 0);
     }
   });
+  // رجوع صريح من OAuth: كود PKCE أو توكن في الهاش
+  const params = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  try {
+    if (params.get("code") && sb.auth.exchangeCodeForSession) {
+      const { data: exchanged, error } = await sb.auth.exchangeCodeForSession(params.get("code"));
+      if (!error && exchanged && exchanged.session) {
+        await startSupabaseSession(exchanged.session.user);
+        return;
+      }
+      if (error && !hadReturnError) console.warn("exchangeCodeForSession", error.message);
+    }
+    const { data: sessionData } = await Promise.race([
+      sb.auth.getSession(),
+      new Promise((resolve) => setTimeout(() => resolve({ data: { session: null } }), 8000))
+    ]);
+    const session = sessionData && sessionData.session;
+    if (session && session.user) {
+      await startSupabaseSession(session.user);
+    } else if ((params.get("code") || hash.get("access_token")) && !hadReturnError) {
+      const box = $("#loginError");
+      if (box) {
+        box.textContent = "رجعنا من جوجل بس الدخول ما كملش. دوّس دخول بجوجل مرة واحدة تانية.";
+        box.hidden = false;
+      }
+      history.replaceState(null, "", location.pathname);
+    }
+  } catch (e) {
+    console.warn("boot session", e && e.message);
+    const box = $("#loginError");
+    if (box && box.hidden) {
+      box.textContent = friendlyError(e);
+      box.hidden = false;
+    }
+  }
 }
 boot();
