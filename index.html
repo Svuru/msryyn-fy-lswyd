@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مصريين في السويد</title>
+<meta name="description" content="برنامج بيجمع المصريين اللي عايشين في السويد: أخبار الجالية، مجموعات، عائلات، مساعدة وخدمات، وارتباط وزواج بخصوصية محفوظة.">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مصريين في السويد">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- شاشة الدخول -->
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <img class="login-logo" src="icons/icon.svg" alt="شعار مصريين في السويد">
+    <h1>مصريين في السويد</h1>
+    <p class="login-sub">مكان واحد يجمع المصريين اللي عايشين في السويد: أخبار الجالية والمناسبات، مجموعات لكل موضوع، عائلات، مساعدة وخدمات، وارتباط وزواج بخصوصية محفوظة.</p>
+    <div id="setupNotice" class="setup-notice" hidden>
+      <strong>الإعداد لسه بيجهز.</strong>
+      الدخول بجوجل وفيسبوك هيشتغل أول ما يتربط البرنامج بمشروع Supabase. لحد ما ده يحصل، تقدر تعاين الواجهة وتجرب كل حاجة على جهازك، وبيانات المعاينة بتفضل على جهازك بس.
+    </div>
+    <button id="googleLoginBtn" class="btn btn-google" type="button">
+      <span class="btn-icon" aria-hidden="true">G</span> الدخول بحساب جوجل
+    </button>
+    <button id="facebookLoginBtn" class="btn btn-facebook" type="button">
+      <span class="btn-icon" aria-hidden="true">f</span> الدخول بحساب فيسبوك
+    </button>
+    <button id="previewBtn" class="btn btn-ghost" type="button">معاينة الواجهة على جهازي</button>
+    <p class="login-note">الدخول مجاني. عنوانك ورقمك اختياريين، وتقدر تخفيهم في أي وقت.</p>
+  </div>
+</section>
+
+<!-- البرنامج -->
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="topbar-title">
+      <img src="icons/icon.svg" alt="">
+      <div>
+        <strong>مصريين في السويد</strong>
+        <small id="modeLabel"></small>
+      </div>
+    </div>
+    <button id="notifBtn" class="icon-btn" type="button" aria-label="التنبيهات">
+      🔔<span id="notifBadge" class="badge" hidden>0</span>
+    </button>
+  </header>
+
+  <main id="main" class="main"></main>
+
+  <nav class="bottom-nav" aria-label="أقسام البرنامج">
+    <button type="button" data-nav="home" class="nav-item active"><span>🏠</span>الرئيسية</button>
+    <button type="button" data-nav="groups" class="nav-item"><span>👥</span>المجموعات</button>
+    <button type="button" data-nav="people" class="nav-item"><span>🧑‍🤝‍🧑</span>الناس</button>
+    <button type="button" data-nav="messages" class="nav-item"><span>💬</span>رسايلي</button>
+    <button type="button" data-nav="profile" class="nav-item"><span>👤</span>بروفايلي</button>
+  </nav>
+</div>
+
+<!-- نافذة منبثقة عامة -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button class="icon-btn" type="button" data-close-modal aria-label="إغلاق">✕</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>

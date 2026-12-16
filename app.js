@@ -1,0 +1,1143 @@
+"use strict";
+/* مصريين في السويد — النسخة العامة
+   وضعين للتشغيل:
+   1) مربوط بـSupabase (بعد وضع القيم الحقيقية في config.js):
+      دخول بجوجل/فيسبوك وبيانات كل عضو مربوطة بحسابه.
+   2) معاينة محلية (طالما الإعدادات placeholders):
+      الواجهة كاملة للتجربة، والبيانات على الجهاز بس، والبداية فاضية. */
+
+const CFG = window.APP_CONFIG || {};
+const CONFIGURED = CFG.SUPABASE_URL && !CFG.SUPABASE_URL.includes("PLACEHOLDER")
+  && CFG.SUPABASE_ANON_KEY && !CFG.SUPABASE_ANON_KEY.includes("PLACEHOLDER");
+
+const $ = (sel, el = document) => el.querySelector(sel);
+const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+const nowISO = () => new Date().toISOString();
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }) : "";
+const fmtTime = (iso) => iso ? new Date(iso).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }) : "";
+
+const NEWS_KINDS = {
+  wedding: "💍 فرح", success: "🎓 نجاح", condolence: "🕊️ عزاء",
+  newborn: "👶 مولود", gathering: "🎉 تجمع", news: "📰 خبر", other: "📌 إعلان"
+};
+const SERVICE_CATS = {
+  translation: "ترجمة", ride: "توصيلة", work: "شغل", housing: "سكن",
+  lessons: "دروس", repair: "تصليح", food: "أكل", paperwork: "ورق ومعاملات", other: "حاجة تانية"
+};
+const EMOJIS = ["😂","❤️","👍","🙏","😍","😢","🎉","👏","🔥","😮","🤲","🌹","☕","🇪🇬","💪","😴","🤔","👌","💯","🥳"];
+const STICKERS = ["السلام عليكم 👋","ألف مبروك 🎉","البقاء لله 🕊️","قهوة؟ ☕","وحشتونا ❤️","ربنا يخليك 🙏","تمام كده 👍","يا هلا بيك 🌹","عيد سعيد 🌙","بالهنا والشفا 🍽️"];
+const GIFS = [
+  { e: "🎉", label: "احتفال" }, { e: "👏", label: "تصفيق" }, { e: "😂", label: "ضحك" },
+  { e: "❤️", label: "حب" }, { e: "🙏", label: "دعاء" }, { e: "☕", label: "قهوة" },
+  { e: "🌹", label: "ورد" }, { e: "🇪🇬", label: "مصر" }
+];
+const SEED_GROUPS = [
+  ["الوفاة والعزاء", "إعلانات الوفاة والعزاء ومواعيد الجنازة والدفن", "🕊️"],
+  ["الزواج والخطوبة", "أخبار الخطوبة والزواج والتهاني", "💍"],
+  ["الأفراح والمناسبات", "أفراح ومناسبات الجالية والدعوات", "🎉"],
+  ["الأخبار", "أخبار المصريين في السويد والجالية", "📰"],
+  ["النجاح والتخرج", "نجاح وتخرج وإنجازات ولادنا وبناتنا", "🎓"],
+  ["المواليد", "مواليد جدد وتهاني", "👶"],
+  ["الشغل والفرص", "فرص شغل ومساعدة في البحث عن عمل", "💼"],
+  ["السكن", "سكن وتبادل معلومات عن المناطق", "🏠"],
+  ["الرياضة والتجمعات", "كورة وتجمعات ونشاطات", "⚽"],
+  ["أسئلة ومساعدة", "اسأل وساعد غيرك في أي حاجة", "🤝"]
+];
+
+let sb = null;               // عميل Supabase
+let mode = null;             // 'supabase' | 'preview'
+let me = null;               // {id, name, photo}
+let view = { name: "home", params: {} };
+let data = emptyData();
+
+function emptyData() {
+  return {
+    profiles: [], photos: [], families: [], familyMembers: [],
+    groups: [], groupMembers: [], posts: [], comments: [],
+    reactions: [], rsvps: [], chat: [], dms: [], services: [],
+    notifications: [], matchAds: [], matchPhotos: [], matchConvs: [], matchMsgs: []
+  };
+}
+
+/* ---------- التخزين المحلي (وضع المعاينة) ---------- */
+const LS_KEY = "msryyn-preview-v1";
+function saveLocal() {
+  if (mode !== "preview") return;
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ me, data })); } catch (e) { /* مساحة ممتلئة بسبب الصور */ }
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) { const parsed = JSON.parse(raw); me = parsed.me; data = Object.assign(emptyData(), parsed.data); return true; }
+  } catch (e) { /* تجاهل */ }
+  return false;
+}
+function seedPreview() {
+  data = emptyData();
+  data.groups = SEED_GROUPS.map(([name, description, icon]) => ({ id: uid(), name, description, icon, created_by: null }));
+  me = { id: uid(), name: "", photo: null };
+  data.profiles = [{ id: me.id, display_name: "", photo_url: null, age: null, height_cm: null, city: "", origin_city: "", job: "", bio: "", address: "", whatsapp: "", show_address: false, show_whatsapp: false }];
+}
+
+/* ---------- أدوات واجهة ---------- */
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(t._timer); t._timer = setTimeout(() => { t.hidden = true; }, 3200);
+}
+function openModal(title, html) {
+  $("#modalTitle").textContent = title;
+  $("#modalBody").innerHTML = html;
+  $("#modal").hidden = false;
+}
+function closeModal() { $("#modal").hidden = true; $("#modalBody").innerHTML = ""; }
+document.addEventListener("click", (e) => { if (e.target.closest("[data-close-modal]")) closeModal(); });
+
+function avatarHTML(profile, small) {
+  const cls = "avatar" + (small ? " avatar-sm" : "");
+  if (profile && profile.photo_url) return `<span class="${cls}"><img src="${esc(profile.photo_url)}" alt=""></span>`;
+  const initial = profile && profile.display_name ? esc(profile.display_name.trim().charAt(0)) : "👤";
+  return `<span class="${cls}">${initial}</span>`;
+}
+const profileById = (id) => data.profiles.find((p) => p.id === id);
+const myProfile = () => profileById(me.id) || { id: me.id, display_name: me.name || "", photo_url: me.photo };
+const displayName = (id) => { const p = profileById(id); return (p && p.display_name) || "عضو"; };
+const cities = () => [...new Set(data.profiles.map((p) => p.city).filter(Boolean))].sort();
+
+function readImageFile(file, cb) {
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { toast("الصورة أكبر من ٥ ميجا، اختار صورة أصغر"); return; }
+  if (mode === "supabase") { uploadPhoto(file).then(cb).catch(() => toast("معرفناش نرفع الصورة، جرب تاني")); return; }
+  const reader = new FileReader();
+  reader.onload = () => cb(reader.result);
+  reader.readAsDataURL(file);
+}
+async function uploadPhoto(file) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+  const path = `${me.id}/${uid()}.${ext}`;
+  const { error } = await sb.storage.from("photos").upload(path, file);
+  if (error) throw error;
+  return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+
+/* ---------- طبقة البيانات ---------- */
+// في وضع Supabase: القراءة من الجداول والـviews الآمنة، والكتابة للجداول
+// وسياسات RLS هي اللي بتحمي. في المعاينة: كل حاجة محلية على الجهاز.
+async function loadSupabaseData() {
+  const q = async (table, order) => {
+    let query = sb.from(table).select("*");
+    if (order) query = query.order(order, { ascending: false });
+    const { data: rows, error } = await query;
+    if (error) { console.warn(table, error.message); return []; }
+    return rows || [];
+  };
+  const [profiles, photos, families, familyMembers, groups, groupMembers, posts,
+    comments, reactions, rsvps, chat, dms, services, notifications,
+    matchAds, matchPhotos, matchConvs, matchMsgs, myPrivate] = await Promise.all([
+    q("public_profiles"), q("member_photos", "created_at"), q("families", "created_at"),
+    q("family_members"), q("groups", "created_at"), q("group_members"),
+    q("posts", "created_at"), q("comments", "created_at"), q("reactions"), q("rsvps"),
+    q("chat_messages", "created_at"), q("direct_messages", "created_at"),
+    q("service_listings", "created_at"), q("notifications", "created_at"),
+    q("public_match_ads", "created_at"), q("match_photos", "created_at"),
+    q("match_conversations", "created_at"), q("match_messages", "created_at"),
+    sb.from("profile_private").select("*").eq("id", me.id).maybeSingle().then((r) => r.data)
+  ]);
+  data = { profiles, photos, families, familyMembers, groups, groupMembers, posts,
+    comments, reactions, rsvps, chat, dms, services, notifications,
+    matchAds, matchPhotos, matchConvs, matchMsgs };
+  // بياناتي الخاصة (العنوان/الرقم) بتتقرا من الجدول الخاص لصاحبها بس
+  const mine = profileById(me.id);
+  if (mine && myPrivate) { mine.address = myPrivate.address || ""; mine.whatsapp = myPrivate.whatsapp || ""; }
+  if (mine) { me.name = mine.display_name; me.photo = mine.photo_url; }
+}
+
+async function sbInsert(table, row) {
+  const { data: inserted, error } = await sb.from(table).insert(row).select().single();
+  if (error) { toast("حصلت مشكلة: " + error.message); throw error; }
+  return inserted;
+}
+async function sbUpdate(table, id, patch, idCol = "id") {
+  const { error } = await sb.from(table).update(patch).eq(idCol, id);
+  if (error) { toast("حصلت مشكلة: " + error.message); throw error; }
+}
+async function sbDelete(table, id, idCol = "id") {
+  const { error } = await sb.from(table).delete().eq(idCol, id);
+  if (error) { toast("حصلت مشكلة: " + error.message); throw error; }
+}
+async function refresh() {
+  if (mode === "supabase") await loadSupabaseData();
+  saveLocal();
+  render();
+}
+
+/* ---------- التنقل ---------- */
+function go(name, params = {}) { view = { name, params }; render(); window.scrollTo(0, 0); }
+$$(".nav-item").forEach((btn) => btn.addEventListener("click", () => go(btn.dataset.nav)));
+$("#notifBtn").addEventListener("click", () => go("notifications"));
+
+function render() {
+  const navName = ["home", "groups", "people", "messages", "profile"].includes(view.name)
+    ? view.name
+    : ({ group: "groups", person: "people", dm: "messages", services: "home", match: "home", calendar: "home", notifications: "home" }[view.name] || "home");
+  $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.nav === navName));
+  const unread = data.notifications.filter((n) => !n.read_at).length;
+  const badge = $("#notifBadge");
+  badge.hidden = unread === 0; badge.textContent = unread;
+  const views = { home: viewHome, groups: viewGroups, group: viewGroup, people: viewPeople,
+    person: viewPerson, messages: viewMessages, dm: viewDM, profile: viewProfile,
+    services: viewServices, match: viewMatch, calendar: viewCalendar, notifications: viewNotifications };
+  $("#main").innerHTML = (views[view.name] || viewHome)();
+  const after = { home: afterHome, groups: afterGroups, group: afterGroup, people: afterPeople,
+    messages: afterMessages, dm: afterDM, profile: afterProfile, services: afterServices,
+    match: afterMatch, calendar: afterCalendar, notifications: afterNotifications, person: afterPerson };
+  if (after[view.name]) after[view.name]();
+}
+const sectionHead = (title, btnHtml = "") => `<div class="section-head"><h2>${title}</h2>${btnHtml}</div>`;
+const emptyBox = (msg) => `<div class="empty">${msg}</div>`;
+
+/* ---------- الرئيسية: مناسبات جاية وآخر أخبار ---------- */
+let homeFilter = "all";
+function upcomingEvents() {
+  return data.posts.filter((p) => p.event_at && new Date(p.event_at) >= new Date(Date.now() - 864e5))
+    .sort((a, b) => new Date(a.event_at) - new Date(b.event_at));
+}
+function viewHome() {
+  const events = upcomingEvents().slice(0, 3);
+  let news = data.posts.filter((p) => !p.group_id);
+  if (homeFilter !== "all") news = news.filter((p) => p.kind === homeFilter);
+  return `
+  <div class="quick-grid">
+    <button class="quick" data-go="groups"><span>👥</span>المجموعات<small>${data.groups.length} مجموعة</small></button>
+    <button class="quick" data-go="people"><span>🧑‍🤝‍🧑</span>الناس والعائلات<small>${data.profiles.length} عضو</small></button>
+    <button class="quick" data-go="services"><span>🤝</span>مساعدة وخدمات<small>${data.services.length} إعلان</small></button>
+    <button class="quick" data-go="match"><span>💍</span>ارتباط وزواج<small>بخصوصية محفوظة</small></button>
+    <button class="quick" data-go="calendar"><span>📅</span>تقويم المناسبات<small>${upcomingEvents().length} مناسبة جاية</small></button>
+    <button class="quick" data-go="messages"><span>💬</span>رسايلي<small>محادثاتك الخاصة</small></button>
+  </div>
+  ${sectionHead("📅 مناسبات جاية", `<button class="btn btn-primary btn-small" id="newPostBtn">+ انشر خبر أو مناسبة</button>`)}
+  ${events.length ? events.map(postCard).join("") : emptyBox("لسه مفيش مناسبات جاية. أول فرح أو تجمع هيظهر هنا.")}
+  ${sectionHead("📰 آخر أخبار الجالية")}
+  <div class="chips">
+    <button class="chip ${homeFilter === "all" ? "active" : ""}" data-filter="all">الكل</button>
+    ${Object.entries(NEWS_KINDS).map(([k, v]) => `<button class="chip ${homeFilter === k ? "active" : ""}" data-filter="${k}">${v}</button>`).join("")}
+  </div>
+  ${news.length ? news.map(postCard).join("") : emptyBox("لسه مفيش أخبار منشورة. انشر أول خبر: فرح، نجاح، عزاء، مولود أو تجمع، والكل هيعرف.")}`;
+}
+function afterHome() {
+  $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+  $$("[data-filter]").forEach((b) => b.addEventListener("click", () => { homeFilter = b.dataset.filter; render(); }));
+  $("#newPostBtn").addEventListener("click", () => postForm(null));
+  bindPostCards();
+}
+
+function postCard(p) {
+  const author = profileById(p.author_id);
+  const congrats = data.reactions.filter((r) => r.post_id === p.id).length;
+  const myReaction = data.reactions.some((r) => r.post_id === p.id && r.member_id === me.id);
+  const attendees = data.rsvps.filter((r) => r.post_id === p.id && r.status === "coming");
+  const iAmComing = attendees.some((r) => r.member_id === me.id);
+  const comments = data.comments.filter((c) => c.post_id === p.id);
+  const reactionLabel = p.kind === "condolence" ? "🕊️ البقاء لله" : "🎉 ألف مبروك";
+  return `<article class="card" data-post="${p.id}">
+    <div class="row">${avatarHTML(author, true)}
+      <div><strong>${esc(displayName(p.author_id))}</strong>
+      <div class="muted">${fmtDate(p.created_at)}</div></div>
+      <span class="tag ${p.kind === "condolence" ? "tag-red" : "tag-gold"}" style="margin-inline-start:auto">${NEWS_KINDS[p.kind] || NEWS_KINDS.other}</span>
+    </div>
+    <h3>${esc(p.title)}</h3>
+    ${p.body ? `<p>${esc(p.body)}</p>` : ""}
+    ${p.event_at ? `<p>🗓️ ${fmtDate(p.event_at)}${p.place ? ` — 📍 ${esc(p.place)}` : ""}</p>` : ""}
+    <div class="actions">
+      <button class="btn btn-small ${myReaction ? "btn-primary" : ""}" data-react="${p.id}">${reactionLabel}${congrats ? ` (${congrats})` : ""}</button>
+      ${p.event_at ? `<button class="btn btn-small ${iAmComing ? "btn-primary" : ""}" data-rsvp="${p.id}">${iAmComing ? "✅ هحضر أكيد" : "هحضر"}</button>` : ""}
+      <button class="btn btn-small" data-comments="${p.id}">💬 تعليقات (${comments.length})</button>
+      ${p.author_id === me.id ? `<button class="btn btn-small btn-danger" data-del-post="${p.id}">مسح</button>` : ""}
+    </div>
+    ${attendees.length ? `<p class="muted">الحاضرين: ${attendees.map((r) => esc(displayName(r.member_id))).join("، ")}</p>` : ""}
+    <div data-comments-box="${p.id}" hidden>
+      ${comments.map((c) => `<div class="row" style="margin:.45rem 0">${avatarHTML(profileById(c.author_id), true)}
+        <div><strong>${esc(displayName(c.author_id))}</strong> <span class="muted">${fmtTime(c.created_at)}</span><div>${esc(c.body)}</div></div></div>`).join("")}
+      <div class="chat-composer"><input data-comment-input="${p.id}" placeholder="اكتب تعليق...">
+      <button class="btn btn-primary btn-small" data-send-comment="${p.id}">ابعت</button></div>
+    </div>
+  </article>`;
+}
+function bindPostCards() {
+  $$("[data-react]").forEach((b) => b.addEventListener("click", async () => {
+    const postId = b.dataset.react;
+    const existing = data.reactions.find((r) => r.post_id === postId && r.member_id === me.id);
+    if (mode === "supabase") {
+      if (existing) await sb.from("reactions").delete().eq("post_id", postId).eq("member_id", me.id);
+      else await sbInsert("reactions", { post_id: postId, member_id: me.id, kind: "congrats" });
+    } else {
+      if (existing) data.reactions = data.reactions.filter((r) => r !== existing);
+      else data.reactions.push({ post_id: postId, member_id: me.id, kind: "congrats" });
+    }
+    refresh();
+  }));
+  $$("[data-rsvp]").forEach((b) => b.addEventListener("click", async () => {
+    const postId = b.dataset.rsvp;
+    const existing = data.rsvps.find((r) => r.post_id === postId && r.member_id === me.id);
+    if (mode === "supabase") {
+      if (existing) await sb.from("rsvps").delete().eq("post_id", postId).eq("member_id", me.id);
+      else await sbInsert("rsvps", { post_id: postId, member_id: me.id, status: "coming" });
+    } else {
+      if (existing) data.rsvps = data.rsvps.filter((r) => r !== existing);
+      else data.rsvps.push({ post_id: postId, member_id: me.id, status: "coming" });
+    }
+    refresh();
+  }));
+  $$("[data-comments]").forEach((b) => b.addEventListener("click", () => {
+    const box = $(`[data-comments-box="${b.dataset.comments}"]`); box.hidden = !box.hidden;
+  }));
+  $$("[data-send-comment]").forEach((b) => b.addEventListener("click", async () => {
+    const postId = b.dataset.sendComment;
+    const input = $(`[data-comment-input="${postId}"]`);
+    if (!input.value.trim()) return;
+    const row = { id: uid(), post_id: postId, author_id: me.id, body: input.value.trim(), created_at: nowISO() };
+    if (mode === "supabase") await sbInsert("comments", { post_id: postId, author_id: me.id, body: row.body });
+    else data.comments.push(row);
+    refresh();
+  }));
+  $$("[data-del-post]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("تمسح المنشور ده؟")) return;
+    if (mode === "supabase") await sbDelete("posts", b.dataset.delPost);
+    else data.posts = data.posts.filter((p) => p.id !== b.dataset.delPost);
+    refresh();
+  }));
+}
+function postForm(groupId) {
+  openModal(groupId ? "منشور جديد في المجموعة" : "انشر خبر أو مناسبة", `
+    <label>نوع الخبر</label>
+    <select id="pf-kind">${Object.entries(NEWS_KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+    <label>العنوان</label><input id="pf-title" placeholder="مثال: فرح أحمد وسارة">
+    <label>التفاصيل</label><textarea id="pf-body" placeholder="اكتب التفاصيل اللي الناس محتاجة تعرفها"></textarea>
+    <label>معاد المناسبة (اختياري)</label><input id="pf-event" type="datetime-local">
+    <label>المكان (اختياري)</label><input id="pf-place" placeholder="مثال: قاعة ... في مالمو">
+    <button class="btn btn-primary" id="pf-save">انشر</button>`);
+  $("#pf-save").addEventListener("click", async () => {
+    const title = $("#pf-title").value.trim();
+    if (!title) { toast("اكتب عنوان الأول"); return; }
+    const row = { id: uid(), author_id: me.id, group_id: groupId, kind: $("#pf-kind").value,
+      title, body: $("#pf-body").value.trim(),
+      event_at: $("#pf-event").value ? new Date($("#pf-event").value).toISOString() : null,
+      place: $("#pf-place").value.trim(), created_at: nowISO() };
+    if (mode === "supabase") {
+      const { id, created_at, ...insertRow } = row;
+      await sbInsert("posts", insertRow);
+    } else {
+      data.posts.unshift(row);
+      notifyGroupMembers(groupId, title, row.body);
+    }
+    closeModal(); toast("اتنشر، والكل هيعرف"); refresh();
+  });
+}
+function notifyGroupMembers(groupId, title, body) {
+  if (!groupId) return;
+  data.groupMembers.filter((g) => g.group_id === groupId && g.member_id !== me.id)
+    .forEach((g) => data.notifications.unshift({ id: uid(), member_id: g.member_id, kind: "group_post",
+      title, body: (body || "").slice(0, 140), read_at: null, created_at: nowISO() }));
+}
+
+/* ---------- الشات (مجموعات / خاص / سري) ---------- */
+function messageBubble(m, senderProfile, senderLabel) {
+  const mine = m.sender_id === me.id;
+  let content = "";
+  if (m.kind === "image" && m.media_url) content = `<img class="chat-img" src="${esc(m.media_url)}" alt="صورة">`;
+  else if (m.kind === "gif") content = `<span class="big-emoji">${esc(m.body)}</span>`;
+  else if (m.kind === "sticker") content = `<span class="sticker">${esc(m.body)}</span>`;
+  else if (m.kind === "emoji") content = `<span class="big-emoji">${esc(m.body)}</span>`;
+  else content = esc(m.body);
+  return `<div class="msg ${mine ? "mine" : ""}">
+    ${avatarHTML(senderProfile, true)}
+    <div class="bubble">
+      <div class="sender">${mine ? "إنت" : esc(senderLabel)} · ${fmtTime(m.created_at)}</div>
+      <div>${content}</div>
+    </div></div>`;
+}
+// مكوّن شات عام: onSend(kind, body, mediaUrl)
+function chatHTML(messages, labelFor) {
+  return `<div class="chat-box" id="chatBox">
+      ${messages.length ? messages.map((m) => messageBubble(m, profileById(m.sender_id), labelFor(m))).join("")
+        : `<p class="muted" style="text-align:center">لسه مفيش رسايل. ابعت أول رسالة 👋</p>`}
+    </div>
+    <div id="mediaPanel" class="media-panel" hidden>
+      <div class="chips">
+        <button class="chip active" data-media-tab="emoji">😀 إيموجي</button>
+        <button class="chip" data-media-tab="sticker">🏷️ استيكرات</button>
+        <button class="chip" data-media-tab="gif">🎞️ GIF</button>
+        <button class="chip" data-media-tab="image">🖼️ صورة</button>
+      </div>
+      <div data-media-pane="emoji"><div class="emoji-grid">${EMOJIS.map((e) => `<button data-emoji="${e}">${e}</button>`).join("")}</div></div>
+      <div data-media-pane="sticker" hidden><div class="sticker-grid">${STICKERS.map((s) => `<button class="sticker" data-sticker="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>
+      <div data-media-pane="gif" hidden>
+        <div class="gif-grid">${GIFS.map((g) => `<button class="gif-tile" data-gif="${g.e}">${g.e}<small>${g.label}</small></button>`).join("")}</div>
+        <label class="btn btn-small" style="margin-top:.6rem">ارفع GIF من موبايلك<input type="file" accept="image/gif" data-gif-upload hidden></label>
+      </div>
+      <div data-media-pane="image" hidden>
+        <label class="btn btn-small">اختار صورة من موبايلك<input type="file" accept="image/*" data-image-upload hidden></label>
+      </div>
+    </div>
+    <div class="chat-composer">
+      <button class="icon-btn" id="mediaToggle" type="button" aria-label="إيموجي واستيكرات">😀</button>
+      <input id="chatInput" placeholder="اكتب رسالة...">
+      <button class="btn btn-primary btn-small" id="chatSend">ابعت</button>
+    </div>`;
+}
+function bindChat(onSend) {
+  const box = $("#chatBox"); if (box) box.scrollTop = box.scrollHeight;
+  const sendText = () => {
+    const input = $("#chatInput");
+    if (!input.value.trim()) return;
+    const onlyEmoji = /^[\p{Emoji}\s]+$/u.test(input.value.trim());
+    onSend(onlyEmoji ? "emoji" : "text", input.value.trim(), null);
+    input.value = "";
+  };
+  $("#chatSend").addEventListener("click", sendText);
+  $("#chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendText(); });
+  $("#mediaToggle").addEventListener("click", () => { $("#mediaPanel").hidden = !$("#mediaPanel").hidden; });
+  $$("[data-media-tab]").forEach((tab) => tab.addEventListener("click", () => {
+    $$("[data-media-tab]").forEach((t) => t.classList.toggle("active", t === tab));
+    $$("[data-media-pane]").forEach((p) => { p.hidden = p.dataset.mediaPane !== tab.dataset.mediaTab; });
+  }));
+  $$("[data-emoji]").forEach((b) => b.addEventListener("click", () => { $("#chatInput").value += b.dataset.emoji; $("#chatInput").focus(); }));
+  $$("[data-sticker]").forEach((b) => b.addEventListener("click", () => onSend("sticker", b.dataset.sticker, null)));
+  $$("[data-gif]").forEach((b) => b.addEventListener("click", () => onSend("gif", b.dataset.gif, null)));
+  const gifUpload = $("[data-gif-upload]");
+  if (gifUpload) gifUpload.addEventListener("change", () => readImageFile(gifUpload.files[0], (url) => onSend("image", "", url)));
+  const imgUpload = $("[data-image-upload]");
+  if (imgUpload) imgUpload.addEventListener("change", () => readImageFile(imgUpload.files[0], (url) => onSend("image", "", url)));
+}
+
+/* ---------- المجموعات ---------- */
+const isGroupMember = (gid) => data.groupMembers.some((g) => g.group_id === gid && g.member_id === me.id);
+const groupMemberCount = (gid) => data.groupMembers.filter((g) => g.group_id === gid).length;
+
+function viewGroups() {
+  return `${sectionHead("👥 مجموعات الجالية", `<button class="btn btn-primary btn-small" id="newGroupBtn">+ مجموعة جديدة</button>`)}
+  <p class="muted">كل مجموعة لها منشوراتها وشاتها. انضم للمجموعات اللي تهمك عشان توصلك تنبيهاتها.</p>
+  ${data.groups.map((g) => `<div class="card row-between">
+    <div class="row"><span style="font-size:1.8rem">${esc(g.icon || "👥")}</span>
+      <div><strong>${esc(g.name)}</strong><div class="muted">${esc(g.description || "")}</div>
+      <small class="muted">${groupMemberCount(g.id)} عضو</small></div></div>
+    <div class="actions">
+      <button class="btn btn-small" data-open-group="${g.id}">افتح</button>
+      <button class="btn btn-small ${isGroupMember(g.id) ? "" : "btn-primary"}" data-join-group="${g.id}">${isGroupMember(g.id) ? "اخرج" : "انضم"}</button>
+    </div></div>`).join("")}`;
+}
+function afterGroups() {
+  $$("[data-open-group]").forEach((b) => b.addEventListener("click", () => go("group", { id: b.dataset.openGroup, tab: "posts" })));
+  $$("[data-join-group]").forEach((b) => b.addEventListener("click", () => toggleGroup(b.dataset.joinGroup)));
+  $("#newGroupBtn").addEventListener("click", () => {
+    openModal("مجموعة جديدة", `
+      <label>اسم المجموعة</label><input id="ng-name" placeholder="مثال: مصريين مالمو">
+      <label>وصف بسيط</label><input id="ng-desc">
+      <label>أيقونة (إيموجي)</label><input id="ng-icon" value="👥" maxlength="4">
+      <button class="btn btn-primary" id="ng-save">اعمل المجموعة</button>`);
+    $("#ng-save").addEventListener("click", async () => {
+      const name = $("#ng-name").value.trim(); if (!name) { toast("اكتب اسم المجموعة"); return; }
+      const row = { id: uid(), name, description: $("#ng-desc").value.trim(), icon: $("#ng-icon").value.trim() || "👥", created_by: me.id };
+      if (mode === "supabase") {
+        const created = await sbInsert("groups", { name: row.name, description: row.description, icon: row.icon, created_by: me.id });
+        await sbInsert("group_members", { group_id: created.id, member_id: me.id });
+      } else {
+        data.groups.push(row);
+        data.groupMembers.push({ group_id: row.id, member_id: me.id });
+      }
+      closeModal(); refresh();
+    });
+  });
+}
+async function toggleGroup(gid) {
+  if (mode === "supabase") {
+    if (isGroupMember(gid)) await sb.from("group_members").delete().eq("group_id", gid).eq("member_id", me.id);
+    else await sbInsert("group_members", { group_id: gid, member_id: me.id });
+  } else {
+    if (isGroupMember(gid)) data.groupMembers = data.groupMembers.filter((g) => !(g.group_id === gid && g.member_id === me.id));
+    else data.groupMembers.push({ group_id: gid, member_id: me.id });
+  }
+  refresh();
+}
+
+function viewGroup() {
+  const g = data.groups.find((x) => x.id === view.params.id);
+  if (!g) return emptyBox("المجموعة دي مش موجودة.");
+  const tab = view.params.tab || "posts";
+  const member = isGroupMember(g.id);
+  const posts = data.posts.filter((p) => p.group_id === g.id);
+  const messages = data.chat.filter((m) => m.group_id === g.id).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  const members = data.groupMembers.filter((x) => x.group_id === g.id);
+  let body = "";
+  if (tab === "posts") body = (member ? `<button class="btn btn-primary" id="groupPostBtn">+ منشور جديد</button>` : "")
+    + (posts.length ? posts.map(postCard).join("") : emptyBox("لسه مفيش منشورات في المجموعة دي."));
+  else if (tab === "chat") body = member ? chatHTML(messages, (m) => displayName(m.sender_id))
+    : emptyBox("انضم للمجموعة الأول عشان تشارك في الشات.");
+  else body = members.length ? members.map((m) => `<div class="card row">${avatarHTML(profileById(m.member_id))}
+      <div><strong>${esc(displayName(m.member_id))}</strong><div class="muted">${esc((profileById(m.member_id) || {}).city || "")}</div></div>
+      ${m.member_id !== me.id ? `<button class="btn btn-small" style="margin-inline-start:auto" data-dm="${m.member_id}">رسالة خاصة</button>` : ""}</div>`).join("")
+    : emptyBox("لسه مفيش أعضاء. كن أول واحد ينضم.");
+  return `<button class="btn btn-small" id="backGroups">→ كل المجموعات</button>
+  <div class="card"><div class="row"><span style="font-size:2.2rem">${esc(g.icon || "👥")}</span>
+    <div><h2 style="margin:0">${esc(g.name)}</h2><div class="muted">${esc(g.description || "")} · ${members.length} عضو</div></div>
+    <button class="btn btn-small ${member ? "" : "btn-primary"}" id="joinBtn" style="margin-inline-start:auto">${member ? "اخرج من المجموعة" : "انضم"}</button></div></div>
+  <div class="chips">
+    <button class="chip ${tab === "posts" ? "active" : ""}" data-tab="posts">المنشورات</button>
+    <button class="chip ${tab === "chat" ? "active" : ""}" data-tab="chat">الشات</button>
+    <button class="chip ${tab === "members" ? "active" : ""}" data-tab="members">الأعضاء</button>
+  </div>${body}`;
+}
+function afterGroup() {
+  const gid = view.params.id;
+  $("#backGroups").addEventListener("click", () => go("groups"));
+  $("#joinBtn").addEventListener("click", () => toggleGroup(gid));
+  $$("[data-tab]").forEach((b) => b.addEventListener("click", () => go("group", { id: gid, tab: b.dataset.tab })));
+  const postBtn = $("#groupPostBtn");
+  if (postBtn) postBtn.addEventListener("click", () => postForm(gid));
+  bindPostCards();
+  $$("[data-dm]").forEach((b) => b.addEventListener("click", () => go("dm", { id: b.dataset.dm })));
+  if ((view.params.tab || "posts") === "chat" && isGroupMember(gid)) {
+    bindChat(async (kind, body, mediaUrl) => {
+      const row = { id: uid(), group_id: gid, sender_id: me.id, kind, body, media_url: mediaUrl, created_at: nowISO() };
+      if (mode === "supabase") await sbInsert("chat_messages", { group_id: gid, sender_id: me.id, kind, body, media_url: mediaUrl });
+      else data.chat.push(row);
+      refresh();
+    });
+  }
+}
+
+/* ---------- الناس والعائلات ---------- */
+let peopleTab = "people", peopleCity = "all", peopleSearch = "";
+function viewPeople() {
+  let body = "";
+  if (peopleTab === "people") {
+    let list = data.profiles.slice();
+    if (peopleCity !== "all") list = list.filter((p) => p.city === peopleCity);
+    if (peopleSearch) list = list.filter((p) => (p.display_name + " " + p.city + " " + p.job).includes(peopleSearch));
+    body = `<input id="peopleSearch" placeholder="🔎 دور بالاسم أو المدينة أو الشغل" value="${esc(peopleSearch)}">
+    <div class="chips">
+      <button class="chip ${peopleCity === "all" ? "active" : ""}" data-city="all">كل المدن</button>
+      ${myProfile().city ? `<button class="chip ${peopleCity === myProfile().city ? "active" : ""}" data-city="${esc(myProfile().city)}">📍 مدينتي: ${esc(myProfile().city)}</button>` : ""}
+      ${cities().map((c) => `<button class="chip ${peopleCity === c ? "active" : ""}" data-city="${esc(c)}">${esc(c)} (${data.profiles.filter((p) => p.city === c).length})</button>`).join("")}
+    </div>
+    <p class="muted">${list.length} عضو</p>
+    ${list.length ? list.map((p) => `<div class="card row">${avatarHTML(p)}
+      <div><strong>${esc(p.display_name || "عضو جديد")}</strong>
+      <div class="muted">${[p.city, p.job, p.age ? p.age + " سنة" : ""].filter(Boolean).map(esc).join(" · ")}</div></div>
+      <button class="btn btn-small" style="margin-inline-start:auto" data-person="${p.id}">البروفايل</button></div>`).join("")
+      : emptyBox("مفيش أعضاء مطابقين لسه. البرنامج بيبدأ فاضي وبيكبر بأعضائه.")}`;
+  } else {
+    body = `<button class="btn btn-primary" id="newFamilyBtn">+ اعمل عيلة</button>
+    ${data.families.length ? data.families.map((f) => {
+      const members = data.familyMembers.filter((m) => m.family_id === f.id);
+      const joined = members.some((m) => m.member_id === me.id);
+      return `<div class="card"><h3>👨‍👩‍👧‍👦 ${esc(f.name)}</h3>
+        <p class="muted">${esc(f.city || "")}${f.description ? " — " + esc(f.description) : ""}</p>
+        <p>${members.length ? members.map((m) => esc(displayName(m.member_id)) + (m.relation ? ` (${esc(m.relation)})` : "")).join("، ") : "لسه مفيش أعضاء"}</p>
+        <div class="actions"><button class="btn btn-small ${joined ? "" : "btn-primary"}" data-join-family="${f.id}">${joined ? "اخرج من العيلة" : "انضم للعيلة"}</button></div></div>`;
+    }).join("") : emptyBox("لسه مفيش عائلات مسجلة. اعمل عيلتك واربط أفرادها ببعض.")}`;
+  }
+  return `${sectionHead("🧑‍🤝‍🧑 الناس والعائلات")}
+  <div class="chips">
+    <button class="chip ${peopleTab === "people" ? "active" : ""}" data-people-tab="people">الناس</button>
+    <button class="chip ${peopleTab === "families" ? "active" : ""}" data-people-tab="families">العائلات</button>
+  </div>${body}`;
+}
+function afterPeople() {
+  $$("[data-people-tab]").forEach((b) => b.addEventListener("click", () => { peopleTab = b.dataset.peopleTab; render(); }));
+  const search = $("#peopleSearch");
+  if (search) search.addEventListener("input", () => { peopleSearch = search.value; const pos = search.selectionStart; render(); const s = $("#peopleSearch"); s.focus(); s.setSelectionRange(pos, pos); });
+  $$("[data-city]").forEach((b) => b.addEventListener("click", () => { peopleCity = b.dataset.city; render(); }));
+  $$("[data-person]").forEach((b) => b.addEventListener("click", () => go("person", { id: b.dataset.person })));
+  const nf = $("#newFamilyBtn");
+  if (nf) nf.addEventListener("click", () => {
+    openModal("عيلة جديدة", `
+      <label>اسم العيلة</label><input id="fam-name" placeholder="مثال: عيلة حسن">
+      <label>المدينة</label><input id="fam-city">
+      <label>وصف بسيط</label><input id="fam-desc">
+      <button class="btn btn-primary" id="fam-save">اعمل العيلة</button>`);
+    $("#fam-save").addEventListener("click", async () => {
+      const name = $("#fam-name").value.trim(); if (!name) { toast("اكتب اسم العيلة"); return; }
+      const row = { id: uid(), name, city: $("#fam-city").value.trim(), description: $("#fam-desc").value.trim(), created_by: me.id };
+      if (mode === "supabase") {
+        const created = await sbInsert("families", { name: row.name, city: row.city, description: row.description, created_by: me.id });
+        await sbInsert("family_members", { family_id: created.id, member_id: me.id, relation: "" });
+      } else {
+        data.families.push(row);
+        data.familyMembers.push({ family_id: row.id, member_id: me.id, relation: "" });
+      }
+      closeModal(); refresh();
+    });
+  });
+  $$("[data-join-family]").forEach((b) => b.addEventListener("click", async () => {
+    const fid = b.dataset.joinFamily;
+    const joined = data.familyMembers.some((m) => m.family_id === fid && m.member_id === me.id);
+    if (mode === "supabase") {
+      if (joined) await sb.from("family_members").delete().eq("family_id", fid).eq("member_id", me.id);
+      else await sbInsert("family_members", { family_id: fid, member_id: me.id, relation: "" });
+    } else {
+      if (joined) data.familyMembers = data.familyMembers.filter((m) => !(m.family_id === fid && m.member_id === me.id));
+      else data.familyMembers.push({ family_id: fid, member_id: me.id, relation: "" });
+    }
+    refresh();
+  }));
+}
+
+function viewPerson() {
+  const p = profileById(view.params.id);
+  if (!p) return emptyBox("العضو ده مش موجود.");
+  const gallery = data.photos.filter((x) => x.owner_id === p.id);
+  const isMe = p.id === me.id;
+  return `<button class="btn btn-small" id="backPeople">→ الناس</button>
+  <div class="card" style="text-align:center">
+    <div style="display:flex;justify-content:center">${avatarHTML(p)}</div>
+    <h2>${esc(p.display_name || "عضو جديد")}</h2>
+    <p class="muted">${[p.city, p.origin_city ? "من " + p.origin_city : "", p.job].filter(Boolean).map(esc).join(" · ")}</p>
+    <p>${[p.age ? "السن: " + p.age : "", p.height_cm ? "الطول: " + p.height_cm + " سم" : ""].filter(Boolean).join(" · ")}</p>
+    ${p.bio ? `<p>${esc(p.bio)}</p>` : ""}
+    <p>${p.address ? `📍 ${esc(p.address)}` : `<span class="muted">العنوان مخفي باختيار صاحبه</span>`}</p>
+    ${p.whatsapp ? `<p>💬 واتساب: <a href="https://wa.me/${esc(p.whatsapp.replace(/[^0-9]/g, ""))}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a></p>` : ""}
+    ${!isMe ? `<div class="actions" style="justify-content:center">
+      <button class="btn btn-primary btn-small" id="dmBtn">💬 رسالة خاصة</button>
+      <button class="btn btn-small" id="reportBtn">🚩 إبلاغ</button></div>` : ""}
+  </div>
+  ${sectionHead("🖼️ معرض الصور")}
+  ${gallery.length ? `<div class="gallery">${gallery.map((g) => `<img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>`
+    : emptyBox("لسه مفيش صور في المعرض.")}`;
+}
+function afterPerson() {
+  $("#backPeople").addEventListener("click", () => go("people"));
+  const dm = $("#dmBtn"); if (dm) dm.addEventListener("click", () => go("dm", { id: view.params.id }));
+  const rep = $("#reportBtn");
+  if (rep) rep.addEventListener("click", async () => {
+    const reason = prompt("سبب الإبلاغ؟");
+    if (reason === null) return;
+    if (mode === "supabase") await sbInsert("reports", { reporter_id: me.id, target_type: "member", target_id: view.params.id, reason });
+    toast("وصلنا بلاغك، شكراً إنك بتحافظ على المجتمع");
+  });
+  $$("[data-zoom]").forEach((img) => img.addEventListener("click", () =>
+    openModal("صورة", `<img src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
+}
+
+/* ---------- الرسايل الخاصة ---------- */
+function conversations() {
+  const map = new Map();
+  data.dms.filter((m) => m.sender_id === me.id || m.receiver_id === me.id)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .forEach((m) => {
+      const other = m.sender_id === me.id ? m.receiver_id : m.sender_id;
+      if (!map.has(other)) map.set(other, { other, last: m, unread: 0 });
+      if (m.receiver_id === me.id && !m.read_at) map.get(other).unread++;
+    });
+  return [...map.values()];
+}
+const msgPreview = (m) => ({ text: m.body, image: "📷 صورة", gif: "🎞️ GIF", sticker: "🏷️ استيكر", emoji: m.body }[m.kind] || m.body);
+function viewMessages() {
+  const convs = conversations();
+  return `${sectionHead("💬 رسايلي")}
+  ${convs.length ? convs.map((c) => `<div class="card row" data-open-dm="${c.other}" style="cursor:pointer">
+    ${avatarHTML(profileById(c.other))}
+    <div style="flex:1"><strong>${esc(displayName(c.other))}</strong>
+    <div class="muted">${esc(msgPreview(c.last))}</div></div>
+    ${c.unread ? `<span class="tag tag-red">جديد ${c.unread}</span>` : ""}
+    <small class="muted">${fmtTime(c.last.created_at)}</small></div>`).join("")
+    : emptyBox("لسه مفيش محادثات. ادخل بروفايل أي عضو وابعتله رسالة خاصة.")}`;
+}
+function afterMessages() {
+  $$("[data-open-dm]").forEach((el) => el.addEventListener("click", () => go("dm", { id: el.dataset.openDm })));
+}
+function viewDM() {
+  const other = view.params.id;
+  const messages = data.dms.filter((m) =>
+    (m.sender_id === me.id && m.receiver_id === other) || (m.sender_id === other && m.receiver_id === me.id))
+    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  return `<button class="btn btn-small" id="backMsgs">→ رسايلي</button>
+  <div class="card row">${avatarHTML(profileById(other), true)}<strong>${esc(displayName(other))}</strong></div>
+  ${chatHTML(messages, () => displayName(other))}`;
+}
+async function afterDM() {
+  const other = view.params.id;
+  $("#backMsgs").addEventListener("click", () => go("messages"));
+  // تعليم رسايل الطرف التاني كمقروءة
+  const unread = data.dms.filter((m) => m.sender_id === other && m.receiver_id === me.id && !m.read_at);
+  if (unread.length) {
+    if (mode === "supabase") await sb.from("direct_messages").update({ read_at: nowISO() })
+      .eq("sender_id", other).eq("receiver_id", me.id).is("read_at", null);
+    unread.forEach((m) => { m.read_at = nowISO(); });
+    saveLocal();
+  }
+  bindChat(async (kind, body, mediaUrl) => {
+    const row = { id: uid(), sender_id: me.id, receiver_id: other, kind, body, media_url: mediaUrl, read_at: null, created_at: nowISO() };
+    if (mode === "supabase") await sbInsert("direct_messages", { sender_id: me.id, receiver_id: other, kind, body, media_url: mediaUrl });
+    else data.dms.push(row);
+    refresh();
+  });
+}
+
+/* ---------- مساعدة وخدمات ---------- */
+let serviceFilter = { type: "all", cat: "all", city: "all" };
+function viewServices() {
+  let list = data.services.slice();
+  if (serviceFilter.type !== "all") list = list.filter((s) => s.listing_type === serviceFilter.type);
+  if (serviceFilter.cat !== "all") list = list.filter((s) => s.category === serviceFilter.cat);
+  if (serviceFilter.city !== "all") list = list.filter((s) => s.city === serviceFilter.city);
+  return `${sectionHead("🤝 مساعدة وخدمات", `<button class="btn btn-primary btn-small" id="newServiceBtn">+ إعلان جديد</button>`)}
+  <p class="muted">اطلب مساعدة أو اعرض خدمة: ترجمة، توصيلة، شغل، سكن، دروس، تصليح، أكل، أو ورق ومعاملات.</p>
+  <div class="chips">
+    <button class="chip ${serviceFilter.type === "all" ? "active" : ""}" data-svc-type="all">الكل</button>
+    <button class="chip ${serviceFilter.type === "need" ? "active" : ""}" data-svc-type="need">محتاج مساعدة</button>
+    <button class="chip ${serviceFilter.type === "offer" ? "active" : ""}" data-svc-type="offer">بعرض خدمة</button>
+  </div>
+  <div class="chips">
+    <button class="chip ${serviceFilter.cat === "all" ? "active" : ""}" data-svc-cat="all">كل الأنواع</button>
+    ${Object.entries(SERVICE_CATS).map(([k, v]) => `<button class="chip ${serviceFilter.cat === k ? "active" : ""}" data-svc-cat="${k}">${v}</button>`).join("")}
+  </div>
+  <div class="chips">
+    <button class="chip ${serviceFilter.city === "all" ? "active" : ""}" data-svc-city="all">كل المدن</button>
+    ${cities().map((c) => `<button class="chip ${serviceFilter.city === c ? "active" : ""}" data-svc-city="${esc(c)}">${esc(c)}</button>`).join("")}
+  </div>
+  ${list.length ? list.map((s) => {
+    const owner = profileById(s.owner_id);
+    return `<div class="card">
+      <div class="row">${avatarHTML(owner, true)}<div><strong>${esc(displayName(s.owner_id))}</strong>
+      <div class="muted">${esc(s.city || "")} · ${fmtDate(s.created_at)}</div></div>
+      <span class="tag ${s.listing_type === "need" ? "tag-red" : ""}" style="margin-inline-start:auto">${s.listing_type === "need" ? "محتاج" : "بعرض"} · ${SERVICE_CATS[s.category] || s.category}</span></div>
+      <h3>${esc(s.title)}</h3>${s.body ? `<p>${esc(s.body)}</p>` : ""}
+      <div class="actions">
+        ${s.owner_id !== me.id ? `<button class="btn btn-primary btn-small" data-svc-dm="${s.owner_id}">💬 رسالة خاصة</button>` : ""}
+        ${owner && owner.whatsapp ? `<a class="btn btn-small" href="https://wa.me/${esc(owner.whatsapp.replace(/[^0-9]/g, ""))}" target="_blank" rel="noopener">واتساب</a>` : ""}
+        ${s.owner_id === me.id ? `<button class="btn btn-small btn-danger" data-del-service="${s.id}">مسح</button>` : ""}
+      </div></div>`;
+  }).join("") : emptyBox("لسه مفيش إعلانات مطابقة. انشر أول طلب أو عرض.")}`;
+}
+function afterServices() {
+  $$("[data-svc-type]").forEach((b) => b.addEventListener("click", () => { serviceFilter.type = b.dataset.svcType; render(); }));
+  $$("[data-svc-cat]").forEach((b) => b.addEventListener("click", () => { serviceFilter.cat = b.dataset.svcCat; render(); }));
+  $$("[data-svc-city]").forEach((b) => b.addEventListener("click", () => { serviceFilter.city = b.dataset.svcCity; render(); }));
+  $$("[data-svc-dm]").forEach((b) => b.addEventListener("click", () => go("dm", { id: b.dataset.svcDm })));
+  $$("[data-del-service]").forEach((b) => b.addEventListener("click", async () => {
+    if (mode === "supabase") await sbDelete("service_listings", b.dataset.delService);
+    else data.services = data.services.filter((s) => s.id !== b.dataset.delService);
+    refresh();
+  }));
+  $("#newServiceBtn").addEventListener("click", () => {
+    openModal("إعلان مساعدة أو خدمة", `
+      <label>النوع</label>
+      <select id="svc-type"><option value="need">محتاج مساعدة</option><option value="offer">بعرض خدمة</option></select>
+      <label>التصنيف</label>
+      <select id="svc-cat">${Object.entries(SERVICE_CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+      <label>العنوان</label><input id="svc-title" placeholder="مثال: محتاج ترجمة جواب من البلدية">
+      <label>التفاصيل</label><textarea id="svc-body"></textarea>
+      <label>المدينة</label><input id="svc-city" value="${esc(myProfile().city || "")}">
+      <button class="btn btn-primary" id="svc-save">انشر</button>`);
+    $("#svc-save").addEventListener("click", async () => {
+      const title = $("#svc-title").value.trim(); if (!title) { toast("اكتب عنوان الأول"); return; }
+      const row = { id: uid(), owner_id: me.id, listing_type: $("#svc-type").value, category: $("#svc-cat").value,
+        title, body: $("#svc-body").value.trim(), city: $("#svc-city").value.trim(), created_at: nowISO() };
+      if (mode === "supabase") { const { id, created_at, ...r } = row; await sbInsert("service_listings", r); }
+      else data.services.unshift(row);
+      closeModal(); refresh();
+    });
+  });
+}
+
+/* ---------- تقويم المناسبات ---------- */
+let calCursor = new Date(); calCursor.setDate(1);
+function viewCalendar() {
+  const year = calCursor.getFullYear(), month = calCursor.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const events = upcomingEvents();
+  const eventDays = new Set(events.filter((e) => {
+    const d = new Date(e.event_at); return d.getFullYear() === year && d.getMonth() === month;
+  }).map((e) => new Date(e.event_at).getDate()));
+  let cells = ["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"].map((d) => `<div class="dow">${d}</div>`).join("");
+  for (let i = 0; i < firstDay; i++) cells += "<div></div>";
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells += `<div class="day ${eventDays.has(d) ? "has-event" : ""}">${d}${eventDays.has(d) ? '<span class="dot"></span>' : ""}</div>`;
+  }
+  return `${sectionHead("📅 تقويم المناسبات")}
+  <div class="card">
+    <div class="row-between">
+      <button class="btn btn-small" id="calPrev">الشهر اللي فات</button>
+      <strong>${calCursor.toLocaleDateString("ar-EG", { month: "long", year: "numeric" })}</strong>
+      <button class="btn btn-small" id="calNext">الشهر الجاي</button>
+    </div>
+    <div class="calendar-grid" style="margin-top:.7rem">${cells}</div>
+  </div>
+  ${sectionHead("كل اللي جاي")}
+  ${events.length ? events.map(postCard).join("") : emptyBox("لسه مفيش مناسبات جاية بمعاد محدد.")}`;
+}
+function afterCalendar() {
+  $("#calPrev").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() - 1); render(); });
+  $("#calNext").addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth() + 1); render(); });
+  bindPostCards();
+}
+
+/* ---------- التنبيهات ---------- */
+function viewNotifications() {
+  const mine = data.notifications.filter((n) => n.member_id === me.id || mode === "supabase");
+  return `${sectionHead("🔔 التنبيهات", mine.some((n) => !n.read_at) ? `<button class="btn btn-small" id="readAllBtn">علّم الكل مقروء</button>` : "")}
+  ${mine.length ? mine.map((n) => `<div class="card" style="${n.read_at ? "opacity:.65" : ""}">
+    <strong>${esc(n.title)}</strong>${n.read_at ? "" : ' <span class="tag tag-red">جديد</span>'}
+    ${n.body ? `<p>${esc(n.body)}</p>` : ""}<small class="muted">${fmtDate(n.created_at)}</small></div>`).join("")
+    : emptyBox("مفيش تنبيهات. لما ينزل خبر في مجموعة انت فيها أو توصلك رسالة، هيظهر هنا.")}`;
+}
+function afterNotifications() {
+  const btn = $("#readAllBtn");
+  if (btn) btn.addEventListener("click", async () => {
+    if (mode === "supabase") await sb.from("notifications").update({ read_at: nowISO() }).eq("member_id", me.id).is("read_at", null);
+    data.notifications.forEach((n) => { n.read_at = n.read_at || nowISO(); });
+    refresh();
+  });
+}
+
+/* ---------- بروفايلي ---------- */
+function viewProfile() {
+  const p = myProfile();
+  const gallery = data.photos.filter((x) => x.owner_id === me.id);
+  return `${sectionHead("👤 بروفايلي")}
+  <div class="card" style="text-align:center">
+    <div style="display:flex;justify-content:center">${avatarHTML(p)}</div>
+    <h2>${esc(p.display_name || "لسه مكتبتش اسمك")}</h2>
+    <p class="muted">${mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة: بياناتك على جهازك بس"}</p>
+    <div class="actions" style="justify-content:center">
+      <button class="btn btn-small" data-go="services">🤝 مساعدة وخدمات</button>
+      <button class="btn btn-small" data-go="match">💍 ارتباط وزواج</button>
+      <button class="btn btn-small" data-go="calendar">📅 التقويم</button>
+      <button class="btn btn-small" data-go="notifications">🔔 التنبيهات</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>بياناتي</h3>
+    <label>الاسم</label><input id="pr-name" value="${esc(p.display_name || "")}">
+    <label>صورة البروفايل</label>
+    <label class="btn btn-small">اختار صورة<input type="file" accept="image/*" id="pr-photo" hidden></label>
+    <label>السن</label><input id="pr-age" type="number" min="16" max="110" value="${p.age ?? ""}">
+    <label>الطول (سم)</label><input id="pr-height" type="number" min="100" max="230" value="${p.height_cm ?? ""}">
+    <label>المدينة في السويد</label><input id="pr-city" value="${esc(p.city || "")}" placeholder="مثال: مالمو">
+    <label>منين في مصر</label><input id="pr-origin" value="${esc(p.origin_city || "")}" placeholder="مثال: المنصورة">
+    <label>الشغل</label><input id="pr-job" value="${esc(p.job || "")}">
+    <label>نبذة عني</label><textarea id="pr-bio">${esc(p.bio || "")}</textarea>
+    <label>العنوان (اختياري)</label><input id="pr-address" value="${esc(p.address || "")}">
+    <div class="check-row"><input type="checkbox" id="pr-show-address" ${p.show_address ? "checked" : ""}>
+      <label for="pr-show-address" style="margin:0">إظهار العنوان للأعضاء</label></div>
+    <label>رقم الواتساب (اختياري)</label><input id="pr-whatsapp" value="${esc(p.whatsapp || "")}" placeholder="+46...">
+    <div class="check-row"><input type="checkbox" id="pr-show-whatsapp" ${p.show_whatsapp ? "checked" : ""}>
+      <label for="pr-show-whatsapp" style="margin:0">إظهار رقم الواتساب للأعضاء</label></div>
+    <p class="muted">العنوان والرقم مخفيين أصلاً، ومش هيظهروا لحد إلا لو فعّلت الإظهار بنفسك.</p>
+    <button class="btn btn-primary" id="pr-save">احفظ البروفايل</button>
+  </div>
+  <div class="card">
+    <h3>🖼️ معرض صوري (${gallery.length}/12)</h3>
+    ${gallery.length ? `<div class="gallery">${gallery.map((g) => `<span><img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">
+      <button class="btn btn-small btn-danger" data-del-photo="${g.id}">مسح</button></span>`).join("")}</div>`
+      : `<p class="muted">لسه مفيش صور. ضيف صورك عشان الناس تعرفك.</p>`}
+    ${gallery.length < 12 ? `<label class="btn btn-small" style="margin-top:.6rem">+ ضيف صورة<input type="file" accept="image/*" id="gallery-add" hidden></label>` : ""}
+  </div>
+  <button class="btn btn-danger" id="logoutBtn">تسجيل الخروج</button>`;
+}
+function afterProfile() {
+  $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+  let pendingPhoto = null;
+  $("#pr-photo").addEventListener("change", (e) =>
+    readImageFile(e.target.files[0], (url) => { pendingPhoto = url; toast("الصورة جاهزة، دوس احفظ"); }));
+  $("#pr-save").addEventListener("click", async () => {
+    const patch = {
+      display_name: $("#pr-name").value.trim(),
+      age: $("#pr-age").value ? Number($("#pr-age").value) : null,
+      height_cm: $("#pr-height").value ? Number($("#pr-height").value) : null,
+      city: $("#pr-city").value.trim(), origin_city: $("#pr-origin").value.trim(),
+      job: $("#pr-job").value.trim(), bio: $("#pr-bio").value.trim(),
+      show_address: $("#pr-show-address").checked, show_whatsapp: $("#pr-show-whatsapp").checked
+    };
+    if (pendingPhoto) patch.photo_url = pendingPhoto;
+    const address = $("#pr-address").value.trim(), whatsapp = $("#pr-whatsapp").value.trim();
+    if (mode === "supabase") {
+      await sbUpdate("profiles", me.id, patch);
+      await sb.from("profile_private").upsert({ id: me.id, address, whatsapp });
+    } else {
+      Object.assign(myProfile(), patch, { address, whatsapp });
+      me.name = patch.display_name; if (pendingPhoto) me.photo = pendingPhoto;
+    }
+    toast("اتحفظ البروفايل"); refresh();
+  });
+  const add = $("#gallery-add");
+  if (add) add.addEventListener("change", () => readImageFile(add.files[0], async (url) => {
+    const row = { id: uid(), owner_id: me.id, photo_url: url, created_at: nowISO() };
+    if (mode === "supabase") await sbInsert("member_photos", { owner_id: me.id, photo_url: url });
+    else data.photos.push(row);
+    refresh();
+  }));
+  $$("[data-del-photo]").forEach((b) => b.addEventListener("click", async () => {
+    if (mode === "supabase") await sbDelete("member_photos", b.dataset.delPhoto);
+    else data.photos = data.photos.filter((x) => x.id !== b.dataset.delPhoto);
+    refresh();
+  }));
+  $$("[data-zoom]").forEach((img) => img.addEventListener("click", () =>
+    openModal("صورة", `<img src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
+  $("#logoutBtn").addEventListener("click", async () => {
+    if (mode === "supabase" && sb) await sb.auth.signOut();
+    location.reload();
+  });
+}
+
+/* ---------- ارتباط وزواج ---------- */
+let matchFilter = { seeking: "all", city: "all" };
+function myMatchAd() {
+  // في وضع Supabase الإعلان الخاص بيتقرا من الجدول لصاحبه بس عند فتح القسم
+  return data._myMatchAd || null;
+}
+function viewMatch() {
+  let ads = data.matchAds.slice();
+  if (matchFilter.seeking !== "all") ads = ads.filter((a) => a.seeking === matchFilter.seeking);
+  if (matchFilter.city !== "all") ads = ads.filter((a) => a.city === matchFilter.city);
+  const mine = myMatchAd();
+  const myConvs = data.matchConvs.filter((c) => c.owner_id === me.id || c.interested_id === me.id);
+  return `${sectionHead("💍 ارتباط وزواج", `<button class="btn btn-primary btn-small" id="newMatchBtn">${mine ? "عدّل إعلاني" : "+ اعمل إعلان"}</button>`)}
+  <p class="muted">ارتباط جاد وباحترام. صاحب الإعلان هو اللي بيختار: ينزله مجهول من غير اسم ولا صورة ولا رقم، أو ببروفايله. والتواصل في محادثة سرية، والهوية ما تتكشفش إلا بموافقة الطرفين.</p>
+  <div class="chips">
+    <button class="chip ${matchFilter.seeking === "all" ? "active" : ""}" data-match-seeking="all">الكل</button>
+    <button class="chip ${matchFilter.seeking === "wife" ? "active" : ""}" data-match-seeking="wife">بيدور على زوجة</button>
+    <button class="chip ${matchFilter.seeking === "husband" ? "active" : ""}" data-match-seeking="husband">بتدور على زوج</button>
+  </div>
+  <div class="chips">
+    <button class="chip ${matchFilter.city === "all" ? "active" : ""}" data-match-city="all">كل المدن</button>
+    ${[...new Set(data.matchAds.map((a) => a.city).filter(Boolean))].map((c) =>
+      `<button class="chip ${matchFilter.city === c ? "active" : ""}" data-match-city="${esc(c)}">${esc(c)}</button>`).join("")}
+  </div>
+  ${mine ? `<div class="card"><span class="tag">إعلانك</span>
+    <p>${mine.anonymous ? "🕶️ إعلانك مجهول الهوية" : "👤 إعلانك ظاهر ببروفايلك"}${mine.paused ? " — ومخفي حالياً" : ""}</p>
+    <div class="actions">
+      <button class="btn btn-small" id="togglePauseBtn">${mine.paused ? "إظهار الإعلان" : "إخفاء الإعلان"}</button>
+      <button class="btn btn-small btn-danger" id="deleteMatchBtn">مسح الإعلان</button>
+    </div></div>` : ""}
+  ${myConvs.length ? sectionHead("🔒 محادثاتي السرية") + myConvs.map((c) => {
+    const ad = data.matchAds.find((a) => a.id === c.match_id);
+    const revealed = c.owner_revealed && c.interested_revealed;
+    return `<div class="card row-between"><div>
+      <strong>${ad ? (ad.anonymous ? "إعلان مجهول" : esc(ad.display_name || "إعلان")) : "إعلان"}</strong>
+      <div class="muted">${revealed ? "الهوية اتكشفت بموافقة الطرفين" : "محادثة سرية، الهوية لسه مخفية"}</div></div>
+      <button class="btn btn-small btn-primary" data-open-conv="${c.id}">افتح المحادثة</button></div>`;
+  }).join("") : ""}
+  ${sectionHead("الإعلانات")}
+  ${ads.length ? ads.map((a, i) => {
+    const gallery = a.anonymous ? [] : data.matchPhotos.filter((x) => x.match_id === a.id);
+    const ownerGallery = (!a.anonymous && a.owner_id) ? data.photos.filter((x) => x.owner_id === a.owner_id) : [];
+    const isMine = mine && mine.id === a.id;
+    return `<div class="card">
+      <div class="row">
+        ${a.anonymous ? `<span class="avatar">🕶️</span>` : avatarHTML({ display_name: a.display_name, photo_url: a.photo_url })}
+        <div><strong>${a.anonymous ? `إعلان رقم ${i + 1} (مجهول)` : esc(a.display_name || "عضو")}</strong>
+        <div class="muted">${[a.age ? a.age + " سنة" : "", a.city, a.job].filter(Boolean).map(esc).join(" · ")}</div></div>
+        <span class="tag tag-gold" style="margin-inline-start:auto">${a.seeking === "wife" ? "بيدور على زوجة" : "بتدور على زوج"}</span>
+      </div>
+      ${a.about ? `<p><strong>عن نفسه:</strong> ${esc(a.about)}</p>` : ""}
+      ${a.partner_criteria ? `<p><strong>مواصفات شريك الحياة:</strong> ${esc(a.partner_criteria)}</p>` : ""}
+      ${(gallery.length || ownerGallery.length) ? `<div class="gallery">${[...gallery, ...ownerGallery].map((g) => `<img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>` : ""}
+      ${a.phone ? `<p>📞 ${esc(a.phone)}</p>` : ""}
+      <div class="actions">
+        ${isMine ? `<span class="muted">ده إعلانك</span>` : `
+          <button class="btn btn-primary btn-small" data-interest="${a.id}">أنا مهتم</button>
+          ${!a.anonymous && a.owner_id ? `<button class="btn btn-small" data-match-dm="${a.owner_id}">💬 رسالة خاصة</button>` : ""}`}
+      </div></div>`;
+  }).join("") : emptyBox("لسه مفيش إعلانات. القسم بيبدأ فاضي، وأول إعلان هيظهر هنا.")}`;
+}
+async function loadMyMatchAd() {
+  if (mode === "supabase") {
+    const { data: row } = await sb.from("match_profiles").select("*").eq("owner_id", me.id).maybeSingle();
+    data._myMatchAd = row || null;
+  } else {
+    data._myMatchAd = data.matchAds.find((a) => a._owner === me.id) || null;
+  }
+}
+function afterMatch() {
+  $$("[data-match-seeking]").forEach((b) => b.addEventListener("click", () => { matchFilter.seeking = b.dataset.matchSeeking; render(); }));
+  $$("[data-match-city]").forEach((b) => b.addEventListener("click", () => { matchFilter.city = b.dataset.matchCity; render(); }));
+  $$("[data-match-dm]").forEach((b) => b.addEventListener("click", () => go("dm", { id: b.dataset.matchDm })));
+  $$("[data-zoom]").forEach((img) => img.addEventListener("click", () =>
+    openModal("صورة", `<img src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
+  $("#newMatchBtn").addEventListener("click", matchForm);
+  const pauseBtn = $("#togglePauseBtn");
+  if (pauseBtn) pauseBtn.addEventListener("click", async () => {
+    const mine = myMatchAd();
+    if (mode === "supabase") await sbUpdate("match_profiles", mine.id, { paused: !mine.paused });
+    else { mine.paused = !mine.paused; syncPreviewMatchAd(mine); }
+    await loadMyMatchAd(); refresh();
+  });
+  const delBtn = $("#deleteMatchBtn");
+  if (delBtn) delBtn.addEventListener("click", async () => {
+    if (!confirm("تمسح إعلانك نهائياً؟")) return;
+    const mine = myMatchAd();
+    if (mode === "supabase") await sbDelete("match_profiles", mine.id);
+    else data.matchAds = data.matchAds.filter((a) => a.id !== mine.id);
+    data._myMatchAd = null; refresh();
+  });
+  $$("[data-interest]").forEach((b) => b.addEventListener("click", () => expressInterest(b.dataset.interest)));
+  $$("[data-open-conv]").forEach((b) => b.addEventListener("click", () => openSecretChat(b.dataset.openConv)));
+  loadMyMatchAd().then(() => { if (view.name === "match") render(); });
+}
+// في المعاينة بس: نسخة عامة من الإعلان من غير هوية لو مجهول
+function syncPreviewMatchAd(mine) {
+  const p = myProfile();
+  const pub = { id: mine.id, anonymous: mine.anonymous, seeking: mine.seeking, age: mine.age,
+    city: mine.city, job: mine.job, about: mine.about, partner_criteria: mine.partner_criteria,
+    created_at: mine.created_at, _owner: me.id,
+    owner_id: mine.anonymous ? null : me.id,
+    display_name: mine.anonymous ? null : p.display_name,
+    photo_url: mine.anonymous ? null : p.photo_url,
+    phone: mine.anonymous ? null : (mine.phone || null) };
+  const idx = data.matchAds.findIndex((a) => a.id === mine.id);
+  if (mine.paused) { if (idx >= 0) data.matchAds.splice(idx, 1); }
+  else if (idx >= 0) data.matchAds[idx] = pub; else data.matchAds.unshift(pub);
+  data._myMatchAd = mine;
+}
+function matchForm() {
+  const mine = myMatchAd() || { anonymous: true, seeking: "wife", age: "", city: myProfile().city || "", job: "", about: "", partner_criteria: "", phone: "" };
+  let anonymous = mine.anonymous !== false;
+  openModal(mine.id ? "تعديل إعلان الارتباط" : "إعلان ارتباط جديد", `
+    <label>تنزّل الإعلان إزاي؟ إنت اللي تختار</label>
+    <div class="radio-cards">
+      <button type="button" class="radio-card ${anonymous ? "active" : ""}" data-anon="1">🕶️ مجهول الهوية<br><small>من غير اسم ولا صورة ولا رقم</small></button>
+      <button type="button" class="radio-card ${anonymous ? "" : "active"}" data-anon="0">👤 ببروفايلي<br><small>اسمي وصورتي ومعرضي ظاهرين</small></button>
+    </div>
+    <label>بدور على</label>
+    <select id="mf-seeking">
+      <option value="wife" ${mine.seeking === "wife" ? "selected" : ""}>زوجة</option>
+      <option value="husband" ${mine.seeking === "husband" ? "selected" : ""}>زوج</option>
+    </select>
+    <label>السن</label><input id="mf-age" type="number" min="18" max="90" value="${mine.age ?? ""}">
+    <label>المدينة</label><input id="mf-city" value="${esc(mine.city || "")}">
+    <label>الشغل</label><input id="mf-job" value="${esc(mine.job || "")}">
+    <label>عن نفسك</label><textarea id="mf-about">${esc(mine.about || "")}</textarea>
+    <label>مواصفات شريك الحياة</label><textarea id="mf-criteria">${esc(mine.partner_criteria || "")}</textarea>
+    <div id="mf-phone-row" ${anonymous ? "hidden" : ""}>
+      <label>رقم التليفون (اختياري، بيظهر في الإعلان العلني بس)</label>
+      <input id="mf-phone" value="${esc(mine.phone || "")}">
+    </div>
+    <button class="btn btn-primary" id="mf-save">احفظ الإعلان</button>`);
+  $$("[data-anon]").forEach((b) => b.addEventListener("click", () => {
+    anonymous = b.dataset.anon === "1";
+    $$("[data-anon]").forEach((x) => x.classList.toggle("active", x === b));
+    $("#mf-phone-row").hidden = anonymous;
+  }));
+  $("#mf-save").addEventListener("click", async () => {
+    const row = { anonymous, seeking: $("#mf-seeking").value,
+      age: $("#mf-age").value ? Number($("#mf-age").value) : null,
+      city: $("#mf-city").value.trim(), job: $("#mf-job").value.trim(),
+      about: $("#mf-about").value.trim(), partner_criteria: $("#mf-criteria").value.trim(),
+      phone: anonymous ? "" : $("#mf-phone").value.trim(), paused: false };
+    if (mode === "supabase") {
+      if (mine.id) await sbUpdate("match_profiles", mine.id, row);
+      else await sbInsert("match_profiles", { ...row, owner_id: me.id });
+      // التحويل لمجهول بيمسح صور الإعلان
+      if (anonymous && mine.id) await sb.from("match_photos").delete().eq("match_id", mine.id);
+    } else {
+      const full = { ...mine, ...row, id: mine.id || uid(), created_at: mine.created_at || nowISO() };
+      syncPreviewMatchAd(full);
+    }
+    closeModal(); toast(anonymous ? "إعلانك نزل مجهول، من غير أي هوية" : "إعلانك نزل ببروفايلك");
+    await loadMyMatchAd(); refresh();
+  });
+}
+async function expressInterest(adId) {
+  const ad = data.matchAds.find((a) => a.id === adId);
+  if (!ad) return;
+  if (mode === "supabase") {
+    // المحادثة السرية بتتنشأ من ناحية السيرفر عشان هوية صاحب
+    // الإعلان المجهول ما تتكشفش للمهتم أبداً
+    const { data: convId, error } = await sb.rpc("start_match_conversation", { ad_id: adId });
+    if (error) { toast("حصلت مشكلة: " + error.message); return; }
+    await refresh();
+    if (convId) openSecretChat(convId);
+  } else {
+    toast("في وضع المعاينة مفيش أعضاء تانيين، الاهتمام والمحادثة السرية بيشتغلوا في النسخة المربوطة بحسابات حقيقية.");
+  }
+}
+function openSecretChat(convId) {
+  const conv = data.matchConvs.find((c) => c.id === convId);
+  if (!conv) { toast("المحادثة مش موجودة"); return; }
+  const iAmOwner = conv.owner_id === me.id;
+  const myReveal = iAmOwner ? conv.owner_revealed : conv.interested_revealed;
+  const bothRevealed = conv.owner_revealed && conv.interested_revealed;
+  const messages = data.matchMsgs.filter((m) => m.conversation_id === convId)
+    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  openModal("🔒 محادثة سرية", `
+    <p class="muted">${bothRevealed
+      ? "الهوية اتكشفت بموافقة الطرفين، وتقدروا تكملوا في رسايلي."
+      : "إنتوا الاتنين مجهولين لبعض هنا. الهوية ما تتكشفش إلا لما الاتنين يوافقوا."}</p>
+    ${chatHTML(messages, () => "الطرف التاني")}
+    ${bothRevealed ? "" : `<button class="btn ${myReveal ? "" : "btn-primary"}" id="revealBtn" ${myReveal ? "disabled" : ""}>
+      ${myReveal ? "إنت وافقت تكشف هويتك، مستني موافقة الطرف التاني" : "أوافق أكشف هويتي"}</button>`}`);
+  bindChat(async (kind, body, mediaUrl) => {
+    const row = { id: uid(), conversation_id: convId, sender_id: me.id, kind, body, media_url: mediaUrl, created_at: nowISO() };
+    if (mode === "supabase") await sbInsert("match_messages", { conversation_id: convId, sender_id: me.id, kind, body, media_url: mediaUrl });
+    else data.matchMsgs.push(row);
+    await refresh(); openSecretChat(convId);
+  });
+  const revealBtn = $("#revealBtn");
+  if (revealBtn && !myReveal) revealBtn.addEventListener("click", async () => {
+    const patch = iAmOwner ? { owner_revealed: true } : { interested_revealed: true };
+    if (mode === "supabase") await sbUpdate("match_conversations", convId, patch);
+    else Object.assign(conv, patch);
+    await refresh(); openSecretChat(convId);
+  });
+}
+
+/* ---------- الدخول والتشغيل ---------- */
+function enterApp() {
+  $("#loginScreen").hidden = true;
+  $("#app").hidden = false;
+  $("#modeLabel").textContent = mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة على جهازك";
+  render();
+}
+async function oauthLogin(provider) {
+  if (!CONFIGURED) {
+    toast("الدخول لسه بيجهز: اربط مشروع Supabase الأول زي ما هو مشروح في README");
+    return;
+  }
+  const { error } = await sb.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: location.origin + location.pathname }
+  });
+  if (error) toast("معرفناش نبدأ الدخول: " + error.message);
+}
+$("#googleLoginBtn").addEventListener("click", () => oauthLogin("google"));
+$("#facebookLoginBtn").addEventListener("click", () => oauthLogin("facebook"));
+$("#previewBtn").addEventListener("click", async () => {
+  mode = "preview";
+  if (!loadLocal()) seedPreview();
+  saveLocal();
+  enterApp();
+  if (!myProfile().display_name) toast("ابدأ بعمل بروفايلك من قسم بروفايلي");
+});
+
+async function boot() {
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  if (!CONFIGURED) {
+    $("#setupNotice").hidden = false;
+    return;
+  }
+  if (!window.supabase) { $("#setupNotice").hidden = false; return; }
+  sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+  const { data: sessionData } = await sb.auth.getSession();
+  const session = sessionData && sessionData.session;
+  if (session && session.user) {
+    mode = "supabase";
+    me = { id: session.user.id, name: "", photo: null };
+    await loadSupabaseData();
+    enterApp();
+  }
+  sb.auth.onAuthStateChange(async (event, newSession) => {
+    if (event === "SIGNED_IN" && newSession && mode !== "supabase") {
+      mode = "supabase";
+      me = { id: newSession.user.id, name: "", photo: null };
+      await loadSupabaseData();
+      enterApp();
+    }
+  });
+}
+boot();
