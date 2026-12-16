@@ -47,7 +47,7 @@ img{max-width:100%}
 /* الهيكل */
 .app{max-width:760px;margin:0 auto;padding-bottom:92px}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:.6rem 1rem;background:rgba(246,244,238,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--border)}
-.topbar-title{display:flex;align-items:center;gap:.6rem}
+.topbar-title{display:flex;align-items:center;gap:.6rem;margin-inline-end:auto}
 .topbar-title img{width:42px;height:42px;border-radius:12px}
 .topbar-title small{display:block;color:var(--muted)}
 .icon-btn{position:relative;background:#fff;border:1px solid var(--border);border-radius:12px;width:44px;height:44px;font-size:1.2rem}
@@ -148,8 +148,3 @@ html[data-theme="dark"] .nav-item.active{background:#24382f;color:#8fd6b8}
 html[data-theme="dark"] .lang-btn.active{background:#24382f;color:#8fd6b8}
 [dir="ltr"] .login-error,[dir="ltr"] .setup-notice{text-align:left}
 
-/* موسيقى الخلفية */
-.btn-music{background:linear-gradient(135deg,#e7f2ec,#fff8dc);border:2px solid var(--gold);color:#084c36}
-.btn-music.music-on{background:linear-gradient(135deg,#0b6e4f,#084c36);color:#fff;border-color:var(--green-dark)}
-.music-icon{margin-inline-start:auto}
-.music-icon.music-on{background:#e7f2ec;border-color:var(--green)}
