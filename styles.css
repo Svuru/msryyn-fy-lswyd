@@ -19,9 +19,9 @@ img{max-width:100%}
 .login-hero{margin:-1rem -1.1rem 0;position:relative;background:#dff2ff}
 .login-hero img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .login-hero figcaption{position:absolute;inset-inline:1rem;bottom:.8rem;background:rgba(255,253,244,.94);color:#084c36;border:2px solid #fecc00;border-radius:999px;padding:.4rem .8rem;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.login-flags{display:flex;height:10px;border-radius:999px;overflow:hidden;margin:1rem auto .7rem;max-width:280px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.login-flags{direction:ltr;display:flex;height:10px;border-radius:999px;overflow:hidden;margin:1rem auto .7rem;max-width:280px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 .login-flags span{flex:1}
-.flag-eg{background:linear-gradient(180deg,#ce1126 0 33%,#fff 33% 66%,#0b6e4f 66%)}
+.flag-eg{background:linear-gradient(180deg,#ce1126 0 33.34%,#ffffff 33.34% 66.67%,#000000 66.67% 100%)}
 .flag-se{background:linear-gradient(90deg,transparent 0 34%,#fecc00 34% 48%,transparent 48%),linear-gradient(180deg,transparent 0 40%,#fecc00 40% 60%,transparent 60%),#006aa7}
 .login-card h1{color:#084c36;font-size:clamp(1.65rem,7vw,2.25rem);line-height:1.35;margin-bottom:.15rem}
 .login-brand{color:#b3261e;font-size:1.25rem;font-weight:900;margin:.1rem 0}

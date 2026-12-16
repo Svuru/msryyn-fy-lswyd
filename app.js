@@ -101,6 +101,16 @@ function friendlyError(error) {
     return "معرفناش نرفع الصورة دلوقتي. جرّب صورة أصغر أو استنى شوية.";
   if (/too large|payload/i.test(msg))
     return "الملف كبير قوي. اختار صورة أصغر من ٥ ميجا.";
+  if (/access_denied|user denied|consent/i.test(msg))
+    return "الدخول ما كملش عشان الموافقة اتلغت في صفحة جوجل. دوّس دخول بجوجل ووافق عشان تدخل.";
+  if (/unable to exchange external code|exchange.*code|invalid_client|client secret/i.test(msg))
+    return "جوجل وافق على دخولك، بس الربط بين البرنامج وجوجل وقف في آخر خطوة. دي مش غلطتك؛ جرّب مرة كمان، ولو فضلت كده قولي وأنا أراجع مفاتيح الربط.";
+  if (/database error saving new user|error creating identity|unexpected_failure|server_error/i.test(msg))
+    return "جوجل وافق على دخولك، بس إنشاء حسابك في البرنامج وقف من عندنا. دي مش غلطتك؛ جرّب مرة كمان، ولو فضلت كده قولي وأنا أصلحها من جوه.";
+  if (/error getting user email|email.*not verified|no email/i.test(msg))
+    return "جوجل ما بعتش إيميل حسابك للبرنامج، فالدخول وقف. جرّب حساب جوجل تاني إيميله مفعّل، أو قولي وأنا أراجع الإعدادات.";
+  if (/code verifier|both auth code/i.test(msg))
+    return "رابط الدخول اتفتح في متصفح غير اللي بدأت منه. افتح البرنامج هنا ودوّس دخول بجوجل من نفس المكان.";
   return "حصلت مشكلة ومكملتش الخطوة. جرّب تاني، ولو فضلت تحصل قولي عملت إيه بالظبط.";
 }
 function toast(msg) {
@@ -1121,6 +1131,7 @@ function openSecretChat(convId) {
 /* ---------- الدخول والتشغيل ---------- */
 function enterApp() {
   $("#loginScreen").hidden = true;
+  const errBox = $("#loginError"); if (errBox) errBox.hidden = true;
   $("#app").hidden = false;
   $("#modeLabel").textContent = mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة على جهازك";
   render();
@@ -1151,12 +1162,19 @@ function showOAuthReturnError() {
   const err = params.get("error") || hash.get("error");
   const desc = params.get("error_description") || hash.get("error_description");
   if (!code && !err) return false;
+  // نحتفظ بالسبب الحقيقي على الجهاز للتشخيص، ونعرض لميرو معناه بالمصري بس.
+  // ما ننضفش الرابط هنا: التنضيف بعد ما نتأكد إن مفيش جلسة، عشان ما نمسحش
+  // أي توكن راجع مع الخطأ قبل ما مكتبة الدخول تقراه.
+  try {
+    localStorage.setItem("msryyn-last-auth-error",
+      JSON.stringify({ at: new Date().toISOString(), code, err, desc }));
+  } catch (e) { /* تجاهل */ }
+  console.warn("oauth return error", code, err, desc);
   const box = $("#loginError");
   if (box) {
     box.textContent = friendlyError({ message: `${code || ""} ${err || ""} ${desc || ""}` });
     box.hidden = false;
   }
-  history.replaceState(null, "", location.pathname);
   return true;
 }
 $("#googleLoginBtn").addEventListener("click", () => oauthLogin("google"));
@@ -1206,12 +1224,21 @@ async function startSupabaseSession(user) {
 
 async function boot() {
   const hadReturnError = showOAuthReturnError();
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    // كسر كاش النسخ القديمة: تحديث فوري وإعادة تحميل مرة واحدة بس
-    // لما نسخة جديدة تسيطر، عشان ما تفضلش شاشة قديمة ثابتة.
+  const params = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const isOAuthReturn = !!(params.get("code") || hash.get("access_token") || hadReturnError);
+  if (isOAuthReturn && !hadReturnError) {
+    const box = $("#loginError");
+    if (box) { box.textContent = "رجعنا من جوجل، بنكمّل دخولك…"; box.hidden = false; }
+  }
+  // تسجيل الـservice worker بعد ما الدخول يستقر، وممنوع إعادة تحميل أثناء
+  // رجوع OAuth عشان ما تضيعش الجلسة وهي بتتحفظ.
+  const registerSW = () => {
+    if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) return;
     let reloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (reloading || sessionStorage.getItem("msryyn-sw-reloaded")) return;
+      if (/[?#].*(code|access_token|error)=/.test(location.href)) return;
       reloading = true;
       sessionStorage.setItem("msryyn-sw-reloaded", "1");
       location.reload();
@@ -1219,9 +1246,10 @@ async function boot() {
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => {});
-  }
+  };
   if (!CONFIGURED) {
     $("#setupNotice").hidden = false;
+    registerSW();
     return;
   }
   if (!window.supabase) {
@@ -1230,46 +1258,45 @@ async function boot() {
       box.textContent = "معرفناش نحمّل خدمة الدخول. اتأكد من النت وحدّث الصفحة، أو جرّب البرنامج من غير حساب.";
       box.hidden = false;
     }
+    registerSW();
     return;
   }
+  // PKCE صريح: الكود الراجع بيتبدل بجلسة جوه المكتبة نفسها مرة واحدة بس،
+  // ومفيش تبادل يدوي تاني ينافسه على نفس الكود.
   sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
-    auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+    auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
   });
-  // نسجل المستمع قبل getSession عشان رجوع OAuth ما يفوتش،
-  // ونأجل أي شغل Supabase بره الكولباك نفسه (setTimeout) عشان
-  // قفل الجلسة الداخلي ما يعلّقش جلب البيانات.
+  let sessionSeen = false;
   sb.auth.onAuthStateChange((event, newSession) => {
     if (newSession && newSession.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) {
+      sessionSeen = true;
       setTimeout(() => startSupabaseSession(newSession.user), 0);
     }
   });
-  // رجوع صريح من OAuth: كود PKCE أو توكن في الهاش
-  const params = new URLSearchParams(location.search);
-  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
   try {
-    if (params.get("code") && sb.auth.exchangeCodeForSession) {
-      const { data: exchanged, error } = await sb.auth.exchangeCodeForSession(params.get("code"));
-      if (!error && exchanged && exchanged.session) {
-        await startSupabaseSession(exchanged.session.user);
-        return;
-      }
-      if (error && !hadReturnError) console.warn("exchangeCodeForSession", error.message);
+    // ندي المكتبة وقتها تكمل تبادل الكود وحفظ الجلسة، ونعيد المحاولة
+    // كام مرة قبل ما نقول إن الدخول ما كملش.
+    let session = null;
+    for (let attempt = 0; attempt < 4 && !session; attempt++) {
+      const { data: sessionData } = await Promise.race([
+        sb.auth.getSession(),
+        new Promise((resolve) => setTimeout(() => resolve({ data: { session: null } }), 8000))
+      ]);
+      session = sessionData && sessionData.session;
+      if (!session && isOAuthReturn && !hadReturnError) {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+      } else if (!session) break;
     }
-    const { data: sessionData } = await Promise.race([
-      sb.auth.getSession(),
-      new Promise((resolve) => setTimeout(() => resolve({ data: { session: null } }), 8000))
-    ]);
-    const session = sessionData && sessionData.session;
     if (session && session.user) {
       await startSupabaseSession(session.user);
-    } else if ((params.get("code") || hash.get("access_token")) && !hadReturnError) {
+    } else if (isOAuthReturn && !hadReturnError && !sessionSeen) {
       const box = $("#loginError");
       if (box) {
-        box.textContent = "رجعنا من جوجل بس الدخول ما كملش. دوّس دخول بجوجل مرة واحدة تانية.";
+        box.textContent = "رجعنا من جوجل بس الدخول ما كملش. دوّس دخول بجوجل مرة واحدة تانية من نفس المتصفح ده.";
         box.hidden = false;
       }
-      history.replaceState(null, "", location.pathname);
     }
+    if (isOAuthReturn && !session) history.replaceState(null, "", location.pathname);
   } catch (e) {
     console.warn("boot session", e && e.message);
     const box = $("#loginError");
@@ -1277,6 +1304,8 @@ async function boot() {
       box.textContent = friendlyError(e);
       box.hidden = false;
     }
+  } finally {
+    registerSW();
   }
 }
 boot();
