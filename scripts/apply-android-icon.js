@@ -21,3 +21,9 @@ fs.mkdirSync(values, { recursive: true });
 fs.writeFileSync(path.join(values, "ic_launcher_background.xml"),
   '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#F7C948</color>\n</resources>\n');
 console.log("أيقونة أندرويد اتحدثت");
+// الأيقونة التكيفية (أندرويد 8+) لازم تشاور على صورتنا مش رسم Capacitor الافتراضي
+const adaptiveDir = path.join(res, "mipmap-anydpi-v26");
+fs.mkdirSync(adaptiveDir, { recursive: true });
+const adaptive = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n';
+fs.writeFileSync(path.join(adaptiveDir, "ic_launcher.xml"), adaptive);
+fs.writeFileSync(path.join(adaptiveDir, "ic_launcher_round.xml"), adaptive);
