@@ -182,3 +182,7 @@ html[data-theme="dark"] .home-hero{border-color:rgba(254,204,0,.45);box-shadow:0
 .read-tick{font-size:.72rem;color:var(--muted);margin-inline-start:.35rem;white-space:nowrap}
 .read-tick.seen{color:#1a7f4b;font-weight:700}
 html[data-theme="dark"] .read-tick.seen{color:#5fd598}
+/* اسم/صورة قابلة للدوس لفتح البروفايل */
+.profile-link{cursor:pointer}
+.profile-link:hover{text-decoration:underline}
+span.avatar.profile-link:hover{text-decoration:none;outline:2px solid var(--gold)}

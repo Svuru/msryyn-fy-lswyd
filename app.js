@@ -152,12 +152,29 @@ function closeModal() {
 }
 document.addEventListener("click", (e) => { if (e.target.closest("[data-close-modal]")) closeModal(); });
 
-function avatarHTML(profile, small) {
+function avatarHTML(profile, small, linkId) {
   const cls = "avatar" + (small ? " avatar-sm" : "");
-  if (profile && profile.photo_url) return `<span class="${cls}"><img src="${esc(profile.photo_url)}" alt=""></span>`;
+  const id = linkId || (profile && profile.id);
+  const link = id ? ` data-profile="${esc(id)}" title="افتح البروفايل" role="button"` : "";
+  if (profile && profile.photo_url) return `<span class="${cls}${id ? " profile-link" : ""}"${link}><img src="${esc(profile.photo_url)}" alt=""></span>`;
   const initial = profile && profile.display_name ? esc(profile.display_name.trim().charAt(0)) : "👤";
-  return `<span class="${cls}">${initial}</span>`;
+  return `<span class="${cls}${id ? " profile-link" : ""}"${link}>${initial}</span>`;
 }
+// اسم قابل للدوس يفتح بروفايل صاحبه (ما يتعملش للمجهول أبداً)
+const nameLink = (id, label) => id
+  ? `<span class="profile-link" data-profile="${esc(id)}" title="افتح البروفايل" role="button">${esc(label ?? displayName(id))}</span>`
+  : esc(label ?? "");
+// دوسة على اسم/صورة أي حد تفتح بروفايله، من أي مكان في البرنامج
+document.addEventListener("click", (e) => {
+  const el = e.target.closest ? e.target.closest("[data-profile]") : null;
+  if (!el || !me) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = el.dataset.profile;
+  if (id === me.id) { closeModal(); go("profile"); return; }
+  if (!profileById(id)) return;
+  closeModal();
+  go("person", { id });
+}, true);
 const profileById = (id) => data.profiles.find((p) => p.id === id);
 const myProfile = () => profileById(me.id) || { id: me.id, display_name: me.name || "", photo_url: me.photo };
 const displayName = (id) => { const p = profileById(id); return (p && p.display_name) || "عضو"; };
@@ -547,7 +564,7 @@ function postCard(p) {
   const reactionLabel = p.kind === "condolence" ? "🕊️ البقاء لله" : "🎉 ألف مبروك";
   return `<article class="card" data-post="${p.id}">
     <div class="row">${avatarHTML(author, true)}
-      <div><strong>${esc(displayName(p.author_id))}</strong>
+      <div><strong>${nameLink(p.author_id)}</strong>
       <div class="muted">${fmtDate(p.created_at)}</div></div>
       <span class="tag ${p.kind === "condolence" ? "tag-red" : "tag-gold"}" style="margin-inline-start:auto">${NEWS_KINDS[p.kind] || NEWS_KINDS.other}</span>
     </div>
@@ -561,10 +578,10 @@ function postCard(p) {
       ${(p.author_id === me.id || isAdmin()) ? `<button class="btn btn-small" data-edit-post="${p.id}">✏️ تعديل</button>` : ""}
       ${p.author_id === me.id ? `<button class="btn btn-small btn-danger" data-del-post="${p.id}">مسح</button>` : ""}
     </div>
-    ${attendees.length ? `<p class="muted">الحاضرين: ${attendees.map((r) => esc(displayName(r.member_id))).join("، ")}</p>` : ""}
+    ${attendees.length ? `<p class="muted">الحاضرين: ${attendees.map((r) => nameLink(r.member_id)).join("، ")}</p>` : ""}
     <div data-comments-box="${p.id}" hidden>
       ${comments.map((c) => `<div class="row" style="margin:.45rem 0">${avatarHTML(profileById(c.author_id), true)}
-        <div><strong>${esc(displayName(c.author_id))}</strong> <span class="muted">${fmtTime(c.created_at)}</span><div>${esc(c.body)}</div></div></div>`).join("")}
+        <div><strong>${nameLink(c.author_id)}</strong> <span class="muted">${fmtTime(c.created_at)}</span><div>${esc(c.body)}</div></div></div>`).join("")}
       <div class="chat-composer"><input data-comment-input="${p.id}" placeholder="اكتب تعليق...">
       <button class="btn btn-primary btn-small" data-send-comment="${p.id}">ابعت</button></div>
     </div>
@@ -677,7 +694,7 @@ function messageBubble(m, senderProfile, senderLabel, anonymous) {
   return `<div class="msg ${mine ? "mine" : ""}">
     ${anonymous && !mine ? `<span class="avatar avatar-sm">🕶️</span>` : avatarHTML(senderProfile, true)}
     <div class="bubble">
-      <div class="sender">${mine ? "إنت" : esc(senderLabel)} · ${fmtTime(m.created_at)}${mine && "read_at" in m
+      <div class="sender">${mine ? nameLink(me.id, "إنت") : (anonymous ? esc(senderLabel) : nameLink(m.sender_id, senderLabel))} · ${fmtTime(m.created_at)}${mine && "read_at" in m
         ? (m.read_at ? '<span class="read-tick seen">✓✓ اتقرت</span>' : '<span class="read-tick">✓ اتبعتت</span>') : ""}</div>
       <div>${content}</div>
     </div></div>`;
@@ -812,7 +829,7 @@ function viewGroup() {
   else if (tab === "chat") body = member ? chatHTML(messages, (m) => displayName(m.sender_id))
     : emptyBox("انضم للمجموعة الأول عشان تشارك في الشات.");
   else body = members.length ? members.map((m) => `<div class="card row">${avatarHTML(profileById(m.member_id))}
-      <div><strong>${esc(displayName(m.member_id))}</strong><div class="muted">${esc((profileById(m.member_id) || {}).city || "")}</div></div>
+      <div><strong>${nameLink(m.member_id)}</strong><div class="muted">${esc((profileById(m.member_id) || {}).city || "")}</div></div>
       ${m.member_id !== me.id ? `<button class="btn btn-small" style="margin-inline-start:auto" data-dm="${m.member_id}">رسالة خاصة</button>` : ""}</div>`).join("")
     : emptyBox("لسه مفيش أعضاء. كن أول واحد ينضم.");
   return `<button class="btn btn-small" id="backGroups">→ كل المجموعات</button>
@@ -868,7 +885,7 @@ function viewPeople() {
     </div>
     <p class="muted">${list.length} عضو</p>
     ${list.length ? list.map((p) => `<div class="card row">${avatarHTML(p)}
-      <div><strong>${esc(p.display_name || "عضو جديد")}</strong>
+      <div><strong>${nameLink(p.id, p.display_name || "عضو جديد")}</strong>
       <div class="muted">${[p.city, p.job, p.age ? p.age + " سنة" : ""].filter(Boolean).map(esc).join(" · ")}</div></div>
       <button class="btn btn-small" style="margin-inline-start:auto" data-person="${p.id}">البروفايل</button></div>`).join("")
       : emptyBox("مفيش أعضاء مطابقين لسه. البرنامج بيبدأ فاضي وبيكبر بأعضائه.")}`;
@@ -879,7 +896,7 @@ function viewPeople() {
       const joined = members.some((m) => m.member_id === me.id);
       return `<div class="card"><h3>👨‍👩‍👧‍👦 ${esc(f.name)}</h3>
         <p class="muted">${esc(f.city || "")}${f.description ? " — " + esc(f.description) : ""}</p>
-        <p>${members.length ? members.map((m) => esc(displayName(m.member_id)) + (m.relation ? ` (${esc(m.relation)})` : "")).join("، ") : "لسه مفيش أعضاء"}</p>
+        <p>${members.length ? members.map((m) => nameLink(m.member_id) + (m.relation ? ` (${esc(m.relation)})` : "")).join("، ") : "لسه مفيش أعضاء"}</p>
         <div class="actions"><button class="btn btn-small ${joined ? "" : "btn-primary"}" data-join-family="${f.id}">${joined ? "اخرج من العيلة" : "انضم للعيلة"}</button></div></div>`;
     }).join("") : emptyBox("لسه مفيش عائلات مسجلة. اعمل عيلتك واربط أفرادها ببعض.")}`;
   }
@@ -986,7 +1003,7 @@ function viewMessages() {
   return `${sectionHead("💬 رسايلي")}
   ${convs.length ? convs.map((c) => `<div class="card row" data-open-dm="${c.other}" style="cursor:pointer">
     ${avatarHTML(profileById(c.other))}
-    <div style="flex:1"><strong>${esc(displayName(c.other))}</strong>
+    <div style="flex:1"><strong>${nameLink(c.other)}</strong>
     <div class="muted">${esc(msgPreview(c.last))}</div></div>
     ${c.unread ? `<span class="tag tag-red">جديد ${c.unread}</span>` : ""}
     <small class="muted">${fmtTime(c.last.created_at)}</small></div>`).join("")
@@ -1001,7 +1018,7 @@ function viewDM() {
     (m.sender_id === me.id && m.receiver_id === other) || (m.sender_id === other && m.receiver_id === me.id))
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   return `<button class="btn btn-small" id="backMsgs">→ رسايلي</button>
-  <div class="card row">${avatarHTML(profileById(other), true)}<strong>${esc(displayName(other))}</strong></div>
+  <div class="card row">${avatarHTML(profileById(other), true)}<strong>${nameLink(other)}</strong></div>
   ${chatHTML(messages, () => displayName(other))}`;
 }
 async function afterDM() {
@@ -1051,7 +1068,7 @@ function viewServices() {
   ${list.length ? list.map((s) => {
     const owner = profileById(s.owner_id);
     return `<div class="card">
-      <div class="row">${avatarHTML(owner, true)}<div><strong>${esc(displayName(s.owner_id))}</strong>
+      <div class="row">${avatarHTML(owner, true)}<div><strong>${nameLink(s.owner_id)}</strong>
       <div class="muted">${esc(s.city || "")} · ${fmtDate(s.created_at)}</div></div>
       <span class="tag ${s.listing_type === "need" ? "tag-red" : ""}" style="margin-inline-start:auto">${s.listing_type === "need" ? "محتاج" : "بعرض"} · ${SERVICE_CATS[s.category] || s.category}</span></div>
       <h3>${esc(s.title)}</h3>${s.body ? `<p>${esc(s.body)}</p>` : ""}
@@ -1293,8 +1310,8 @@ function viewMatch() {
     const isMine = mine && mine.id === a.id;
     return `<div class="card">
       <div class="row">
-        ${a.anonymous ? `<span class="avatar">🕶️</span>` : avatarHTML({ display_name: a.display_name, photo_url: a.photo_url })}
-        <div><strong>${a.anonymous ? `إعلان رقم ${i + 1} (مجهول)` : esc(a.display_name || "عضو")}</strong>
+        ${a.anonymous ? `<span class="avatar">🕶️</span>` : avatarHTML({ display_name: a.display_name, photo_url: a.photo_url }, false, a.owner_id)}
+        <div><strong>${a.anonymous ? `إعلان رقم ${i + 1} (مجهول)` : nameLink(a.owner_id, a.display_name || "عضو")}</strong>
         <div class="muted">${[a.age ? a.age + " سنة" : "", a.city, a.job].filter(Boolean).map(esc).join(" · ")}</div></div>
         <span class="tag tag-gold" style="margin-inline-start:auto">${a.seeking === "wife" ? "بيدور على زوجة" : "بتدور على زوج"}</span>
       </div>
