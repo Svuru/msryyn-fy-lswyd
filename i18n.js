@@ -26,6 +26,7 @@
   // أفعال requireAccount
   const ACTIONS = {
     "تنشر خبر": { en: "post news", sv: "publicera nyheter", da: "slå nyheder op" },
+    "تعدّل البوست": { en: "edit the post", sv: "redigera inlägget", da: "redigere opslaget" },
     "تعمل مجموعة": { en: "create a group", sv: "skapa en grupp", da: "oprette en gruppe" },
     "تنضم للمجموعات": { en: "join groups", sv: "gå med i grupper", da: "blive medlem af grupper" },
     "تعمل عيلة": { en: "create a family", sv: "skapa en familj", da: "oprette en familie" },

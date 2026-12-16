@@ -368,6 +368,7 @@ function postCard(p) {
       <button class="btn btn-small ${myReaction ? "btn-primary" : ""}" data-react="${p.id}">${reactionLabel}${congrats ? ` (${congrats})` : ""}</button>
       ${p.event_at ? `<button class="btn btn-small ${iAmComing ? "btn-primary" : ""}" data-rsvp="${p.id}">${iAmComing ? "✅ هحضر أكيد" : "هحضر"}</button>` : ""}
       <button class="btn btn-small" data-comments="${p.id}">💬 تعليقات (${comments.length})</button>
+      ${(p.author_id === me.id || isAdmin()) ? `<button class="btn btn-small" data-edit-post="${p.id}">✏️ تعديل</button>` : ""}
       ${p.author_id === me.id ? `<button class="btn btn-small btn-danger" data-del-post="${p.id}">مسح</button>` : ""}
     </div>
     ${attendees.length ? `<p class="muted">الحاضرين: ${attendees.map((r) => esc(displayName(r.member_id))).join("، ")}</p>` : ""}
@@ -417,6 +418,12 @@ function bindPostCards() {
     await sbInsert("comments", { post_id: postId, author_id: me.id, body: input.value.trim() });
     refresh();
   }));
+  $$("[data-edit-post]").forEach((b) => b.addEventListener("click", () => {
+    const post = data.posts.find((x) => x.id === b.dataset.editPost);
+    if (!post) return;
+    if (post.author_id !== me.id && !isAdmin()) { toast("تعديل البوست لصاحبه أو الأدمن بس"); return; }
+    postForm(post.group_id || null, post);
+  }));
   $$("[data-del-post]").forEach((b) => b.addEventListener("click", async () => {
     if (!confirm("تمسح المنشور ده؟")) return;
     if (mode === "supabase") await sbDelete("posts", b.dataset.delPost);
@@ -424,28 +431,41 @@ function bindPostCards() {
     refresh();
   }));
 }
-function postForm(groupId) {
-  if (!requireAccount("تنشر خبر")) return;
-  openModal(groupId ? "منشور جديد في المجموعة" : "انشر خبر أو مناسبة", `
+function postForm(groupId, existing = null) {
+  if (!requireAccount(existing ? "تعدّل البوست" : "تنشر خبر")) return;
+  if (existing && existing.author_id !== me.id && !isAdmin()) { toast("تعديل البوست لصاحبه أو الأدمن بس"); return; }
+  const localValue = (iso) => {
+    if (!iso) return "";
+    const d = new Date(iso); if (isNaN(d)) return "";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  openModal(existing ? "تعديل البوست" : (groupId ? "منشور جديد في المجموعة" : "انشر خبر أو مناسبة"), `
     <label>نوع الخبر</label>
-    <select id="pf-kind">${Object.entries(NEWS_KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
-    <label>العنوان</label><input id="pf-title" placeholder="مثال: فرح أحمد وسارة">
-    <label>التفاصيل</label><textarea id="pf-body" placeholder="اكتب التفاصيل اللي الناس محتاجة تعرفها"></textarea>
-    <label>معاد المناسبة (اختياري)</label><input id="pf-event" type="datetime-local">
-    <label>المكان (اختياري)</label><input id="pf-place" placeholder="مثال: قاعة ... في مالمو">
-    <button class="btn btn-primary" id="pf-save">انشر</button>`);
+    <select id="pf-kind">${Object.entries(NEWS_KINDS).map(([k, v]) => `<option value="${k}"${existing && existing.kind === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+    <label>العنوان</label><input id="pf-title" placeholder="مثال: فرح أحمد وسارة" value="${existing ? esc(existing.title || "") : ""}">
+    <label>التفاصيل</label><textarea id="pf-body" placeholder="اكتب التفاصيل اللي الناس محتاجة تعرفها">${existing ? esc(existing.body || "") : ""}</textarea>
+    <label>معاد المناسبة (اختياري)</label><input id="pf-event" type="datetime-local" value="${existing ? localValue(existing.event_at) : ""}">
+    <label>المكان (اختياري)</label><input id="pf-place" placeholder="مثال: قاعة ... في مالمو" value="${existing ? esc(existing.place || "") : ""}">
+    <button class="btn btn-primary" id="pf-save">${existing ? "احفظ التعديل" : "انشر"}</button>`);
   $("#pf-save").addEventListener("click", async () => {
     const title = $("#pf-title").value.trim();
     if (!title) { toast("اكتب عنوان الأول"); return; }
-    const row = { id: uid(), author_id: me.id, group_id: groupId, kind: $("#pf-kind").value,
-      title, body: $("#pf-body").value.trim(),
+    const fields = { kind: $("#pf-kind").value, title, body: $("#pf-body").value.trim(),
       event_at: $("#pf-event").value ? new Date($("#pf-event").value).toISOString() : null,
-      place: $("#pf-place").value.trim(), created_at: nowISO() };
+      place: $("#pf-place").value.trim() };
     try {
-      const { id, created_at, ...insertRow } = row;
-      await sbInsert("posts", insertRow);
-    } catch (e) { return; } // رسالة الخطأ ظهرت، والنافذة تفضل مفتوحة
-    closeModal(); toast("اتنشر، والكل هيعرف"); refresh();
+      if (existing) {
+        if (mode === "supabase") {
+          const { data: updated, error } = await sb.from("posts").update(fields).eq("id", existing.id).select();
+          if (error) { toast(friendlyError(error)); return; }
+          if (!updated || !updated.length) { toast("تعديل البوست لصاحبه أو الأدمن بس"); return; }
+        } else Object.assign(existing, fields);
+      } else {
+        await sbInsert("posts", { author_id: me.id, group_id: groupId, ...fields });
+      }
+    } catch (e) { return; }
+    closeModal(); toast(existing ? "اتحفظ التعديل" : "اتنشر، والكل هيعرف"); refresh();
   });
 }
 function notifyGroupMembers(groupId, title, body) {
