@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="مصريين في السويد">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -21,7 +21,12 @@
   <div class="login-card">
     <img class="login-logo" src="icons/icon.svg" alt="شعار مصريين في السويد">
     <h1>مصريين في السويد</h1>
-    <p class="login-sub">مكان واحد يجمع المصريين اللي عايشين في السويد: أخبار الجالية والمناسبات، مجموعات لكل موضوع، عائلات، مساعدة وخدمات، وارتباط وزواج بخصوصية محفوظة.</p>
+    <p class="login-sub">مكان واحد يجمع المصريين اللي عايشين في السويد، ويربطهم ببعض في الفرح والعزاء والمناسبات.</p>
+    <div class="login-sections" aria-label="أقسام البرنامج">
+      <span>📰 أخبار الجالية</span><span>👥 مجموعات وشات</span><span>🧑‍🤝‍🧑 ناس وعائلات</span>
+      <span>🤝 مساعدة وخدمات</span><span class="login-section-match">💍 ارتباط وزواج</span><span>📅 تقويم مناسبات</span>
+    </div>
+    <div id="loginError" class="login-error" role="alert" hidden></div>
     <div id="setupNotice" class="setup-notice" hidden>
       <strong>الإعداد لسه بيجهز.</strong>
       الدخول بجوجل وفيسبوك هيشتغل أول ما يتربط البرنامج بمشروع Supabase. لحد ما ده يحصل، تقدر تعاين الواجهة وتجرب كل حاجة على جهازك، وبيانات المعاينة بتفضل على جهازك بس.
@@ -32,8 +37,8 @@
     <button id="facebookLoginBtn" class="btn btn-facebook" type="button">
       <span class="btn-icon" aria-hidden="true">f</span> الدخول بحساب فيسبوك
     </button>
-    <button id="previewBtn" class="btn btn-ghost" type="button">معاينة الواجهة على جهازي</button>
-    <p class="login-note">الدخول مجاني. عنوانك ورقمك اختياريين، وتقدر تخفيهم في أي وقت.</p>
+    <button id="previewBtn" class="btn btn-ghost" type="button">جرّب البرنامج من غير حساب</button>
+    <p class="login-note">الدخول مجاني. عنوانك ورقمك اختياريين، وتقدر تخفيهم في أي وقت. وإعلان الارتباط تقدر تنزّله مجهول أو ببروفايلك، إنت اللي تختار.</p>
   </div>
 </section>
 
@@ -58,6 +63,7 @@
     <button type="button" data-nav="home" class="nav-item active"><span>🏠</span>الرئيسية</button>
     <button type="button" data-nav="groups" class="nav-item"><span>👥</span>المجموعات</button>
     <button type="button" data-nav="people" class="nav-item"><span>🧑‍🤝‍🧑</span>الناس</button>
+    <button type="button" data-nav="match" class="nav-item"><span>💍</span>ارتباط</button>
     <button type="button" data-nav="messages" class="nav-item"><span>💬</span>رسايلي</button>
     <button type="button" data-nav="profile" class="nav-item"><span>👤</span>بروفايلي</button>
   </nav>
@@ -79,6 +85,6 @@
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -82,6 +82,27 @@ function seedPreview() {
 }
 
 /* ---------- أدوات واجهة ---------- */
+// رسايل خطأ بالمصري البسيط بدل الرسايل التقنية
+function friendlyError(error) {
+  const msg = String((error && error.message) || error || "");
+  if (/provider is not enabled|Unsupported provider/i.test(msg))
+    return "طريقة الدخول دي لسه مش مفعّلة. جرّب الدخول بجوجل، أو استنى لما تتفعل.";
+  if (/redirect/i.test(msg))
+    return "الدخول وقف عشان إعداد رابط الرجوع لسه بيجهز. استنى دقايق وجرّب تاني.";
+  if (/state parameter missing|bad_oauth|invalid_request/i.test(msg))
+    return "رابط الدخول ده قديم أو اتفتح مرتين. افتح البرنامج من جديد ودوّس دخول مرة واحدة.";
+  if (/network|fetch|Failed to fetch/i.test(msg))
+    return "الاتصال بالإنترنت وقع. اتأكد من النت وجرّب تاني.";
+  if (/duplicate|already exists|unique/i.test(msg))
+    return "الحاجة دي موجودة أصلاً، فمش محتاجة تتضاف تاني.";
+  if (/permission|row-level security|not authorized|42501/i.test(msg))
+    return "معندكش صلاحية تعمل الخطوة دي. اتأكد إنك داخل بحسابك وجرّب تاني.";
+  if (/bucket|storage/i.test(msg))
+    return "معرفناش نرفع الصورة دلوقتي. جرّب صورة أصغر أو استنى شوية.";
+  if (/too large|payload/i.test(msg))
+    return "الملف كبير قوي. اختار صورة أصغر من ٥ ميجا.";
+  return "حصلت مشكلة ومكملتش الخطوة. جرّب تاني، ولو فضلت تحصل قولي عملت إيه بالظبط.";
+}
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.hidden = false;
   clearTimeout(t._timer); t._timer = setTimeout(() => { t.hidden = true; }, 3200);
@@ -155,16 +176,16 @@ async function loadSupabaseData() {
 
 async function sbInsert(table, row) {
   const { data: inserted, error } = await sb.from(table).insert(row).select().single();
-  if (error) { toast("حصلت مشكلة: " + error.message); throw error; }
+  if (error) { toast(friendlyError(error)); throw error; }
   return inserted;
 }
 async function sbUpdate(table, id, patch, idCol = "id") {
   const { error } = await sb.from(table).update(patch).eq(idCol, id);
-  if (error) { toast("حصلت مشكلة: " + error.message); throw error; }
+  if (error) { toast(friendlyError(error)); throw error; }
 }
 async function sbDelete(table, id, idCol = "id") {
   const { error } = await sb.from(table).delete().eq(idCol, id);
-  if (error) { toast("حصلت مشكلة: " + error.message); throw error; }
+  if (error) { toast(friendlyError(error)); throw error; }
 }
 async function refresh() {
   if (mode === "supabase") await loadSupabaseData();
@@ -173,16 +194,20 @@ async function refresh() {
 }
 
 /* ---------- التنقل ---------- */
-function go(name, params = {}) { view = { name, params }; render(); window.scrollTo(0, 0); }
+function go(name, params = {}) {
+  view = { name, params };
+  if (name === "match") data._myMatchAdLoaded = false;
+  render(); window.scrollTo(0, 0);
+}
 $$(".nav-item").forEach((btn) => btn.addEventListener("click", () => go(btn.dataset.nav)));
 $("#notifBtn").addEventListener("click", () => go("notifications"));
 
 function render() {
-  const navName = ["home", "groups", "people", "messages", "profile"].includes(view.name)
+  const navName = ["home", "groups", "people", "match", "messages", "profile"].includes(view.name)
     ? view.name
-    : ({ group: "groups", person: "people", dm: "messages", services: "home", match: "home", calendar: "home", notifications: "home" }[view.name] || "home");
+    : ({ group: "groups", person: "people", dm: "messages", services: "home", calendar: "home", notifications: "home" }[view.name] || "home");
   $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.nav === navName));
-  const unread = data.notifications.filter((n) => !n.read_at).length;
+  const unread = data.notifications.filter((n) => n.member_id === me.id && !n.read_at).length;
   const badge = $("#notifBadge");
   badge.hidden = unread === 0; badge.textContent = unread;
   const views = { home: viewHome, groups: viewGroups, group: viewGroup, people: viewPeople,
@@ -212,7 +237,7 @@ function viewHome() {
     <button class="quick" data-go="groups"><span>👥</span>المجموعات<small>${data.groups.length} مجموعة</small></button>
     <button class="quick" data-go="people"><span>🧑‍🤝‍🧑</span>الناس والعائلات<small>${data.profiles.length} عضو</small></button>
     <button class="quick" data-go="services"><span>🤝</span>مساعدة وخدمات<small>${data.services.length} إعلان</small></button>
-    <button class="quick" data-go="match"><span>💍</span>ارتباط وزواج<small>بخصوصية محفوظة</small></button>
+    <button class="quick quick-match" data-go="match"><span>💍</span>ارتباط وزواج<small>بيدور على زوجة · بتدور على زوج</small></button>
     <button class="quick" data-go="calendar"><span>📅</span>تقويم المناسبات<small>${upcomingEvents().length} مناسبة جاية</small></button>
     <button class="quick" data-go="messages"><span>💬</span>رسايلي<small>محادثاتك الخاصة</small></button>
   </div>
@@ -342,7 +367,7 @@ function notifyGroupMembers(groupId, title, body) {
 }
 
 /* ---------- الشات (مجموعات / خاص / سري) ---------- */
-function messageBubble(m, senderProfile, senderLabel) {
+function messageBubble(m, senderProfile, senderLabel, anonymous) {
   const mine = m.sender_id === me.id;
   let content = "";
   if (m.kind === "image" && m.media_url) content = `<img class="chat-img" src="${esc(m.media_url)}" alt="صورة">`;
@@ -351,16 +376,17 @@ function messageBubble(m, senderProfile, senderLabel) {
   else if (m.kind === "emoji") content = `<span class="big-emoji">${esc(m.body)}</span>`;
   else content = esc(m.body);
   return `<div class="msg ${mine ? "mine" : ""}">
-    ${avatarHTML(senderProfile, true)}
+    ${anonymous && !mine ? `<span class="avatar avatar-sm">🕶️</span>` : avatarHTML(senderProfile, true)}
     <div class="bubble">
       <div class="sender">${mine ? "إنت" : esc(senderLabel)} · ${fmtTime(m.created_at)}</div>
       <div>${content}</div>
     </div></div>`;
 }
 // مكوّن شات عام: onSend(kind, body, mediaUrl)
-function chatHTML(messages, labelFor) {
+// anonymous=true للمحادثة السرية: صورة الطرف التاني ما تظهرش أبداً
+function chatHTML(messages, labelFor, anonymous) {
   return `<div class="chat-box" id="chatBox">
-      ${messages.length ? messages.map((m) => messageBubble(m, profileById(m.sender_id), labelFor(m))).join("")
+      ${messages.length ? messages.map((m) => messageBubble(m, anonymous ? null : profileById(m.sender_id), labelFor(m), anonymous)).join("")
         : `<p class="muted" style="text-align:center">لسه مفيش رسايل. ابعت أول رسالة 👋</p>`}
     </div>
     <div id="mediaPanel" class="media-panel" hidden>
@@ -514,7 +540,8 @@ function viewPeople() {
   if (peopleTab === "people") {
     let list = data.profiles.slice();
     if (peopleCity !== "all") list = list.filter((p) => p.city === peopleCity);
-    if (peopleSearch) list = list.filter((p) => (p.display_name + " " + p.city + " " + p.job).includes(peopleSearch));
+    if (peopleSearch) list = list.filter((p) =>
+      [p.display_name, p.city, p.job].filter(Boolean).join(" ").includes(peopleSearch));
     body = `<input id="peopleSearch" placeholder="🔎 دور بالاسم أو المدينة أو الشغل" value="${esc(peopleSearch)}">
     <div class="chips">
       <button class="chip ${peopleCity === "all" ? "active" : ""}" data-city="all">كل المدن</button>
@@ -777,7 +804,7 @@ function afterCalendar() {
 
 /* ---------- التنبيهات ---------- */
 function viewNotifications() {
-  const mine = data.notifications.filter((n) => n.member_id === me.id || mode === "supabase");
+  const mine = data.notifications.filter((n) => n.member_id === me.id);
   return `${sectionHead("🔔 التنبيهات", mine.some((n) => !n.read_at) ? `<button class="btn btn-small" id="readAllBtn">علّم الكل مقروء</button>` : "")}
   ${mine.length ? mine.map((n) => `<div class="card" style="${n.read_at ? "opacity:.65" : ""}">
     <strong>${esc(n.title)}</strong>${n.read_at ? "" : ' <span class="tag tag-red">جديد</span>'}
@@ -976,7 +1003,11 @@ function afterMatch() {
   });
   $$("[data-interest]").forEach((b) => b.addEventListener("click", () => expressInterest(b.dataset.interest)));
   $$("[data-open-conv]").forEach((b) => b.addEventListener("click", () => openSecretChat(b.dataset.openConv)));
-  loadMyMatchAd().then(() => { if (view.name === "match") render(); });
+  // تحميل إعلاني مرة واحدة عند دخول القسم، من غير حلقة إعادة رسم
+  if (!data._myMatchAdLoaded) {
+    data._myMatchAdLoaded = true;
+    loadMyMatchAd().then(() => { if (view.name === "match") render(); });
+  }
 }
 // في المعاينة بس: نسخة عامة من الإعلان من غير هوية لو مجهول
 function syncPreviewMatchAd(mine) {
@@ -1048,7 +1079,7 @@ async function expressInterest(adId) {
     // المحادثة السرية بتتنشأ من ناحية السيرفر عشان هوية صاحب
     // الإعلان المجهول ما تتكشفش للمهتم أبداً
     const { data: convId, error } = await sb.rpc("start_match_conversation", { ad_id: adId });
-    if (error) { toast("حصلت مشكلة: " + error.message); return; }
+    if (error) { toast(friendlyError(error)); return; }
     await refresh();
     if (convId) openSecretChat(convId);
   } else {
@@ -1067,7 +1098,7 @@ function openSecretChat(convId) {
     <p class="muted">${bothRevealed
       ? "الهوية اتكشفت بموافقة الطرفين، وتقدروا تكملوا في رسايلي."
       : "إنتوا الاتنين مجهولين لبعض هنا. الهوية ما تتكشفش إلا لما الاتنين يوافقوا."}</p>
-    ${chatHTML(messages, () => "الطرف التاني")}
+    ${chatHTML(messages, () => "الطرف التاني", !bothRevealed)}
     ${bothRevealed ? "" : `<button class="btn ${myReveal ? "" : "btn-primary"}" id="revealBtn" ${myReveal ? "disabled" : ""}>
       ${myReveal ? "إنت وافقت تكشف هويتك، مستني موافقة الطرف التاني" : "أوافق أكشف هويتي"}</button>`}`);
   bindChat(async (kind, body, mediaUrl) => {
@@ -1094,14 +1125,37 @@ function enterApp() {
 }
 async function oauthLogin(provider) {
   if (!CONFIGURED) {
-    toast("الدخول لسه بيجهز: اربط مشروع Supabase الأول زي ما هو مشروح في README");
+    toast("الدخول لسه بيجهز. تقدر تجرب البرنامج من غير حساب لحد ما يتفعل.");
     return;
   }
-  const { error } = await sb.auth.signInWithOAuth({
-    provider,
-    options: { redirectTo: location.origin + location.pathname }
-  });
-  if (error) toast("معرفناش نبدأ الدخول: " + error.message);
+  const btns = [$("#googleLoginBtn"), $("#facebookLoginBtn")];
+  btns.forEach((b) => { b.disabled = true; });
+  try {
+    const { error } = await sb.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: location.origin + location.pathname }
+    });
+    if (error) { toast(friendlyError(error)); btns.forEach((b) => { b.disabled = false; }); }
+  } catch (e) {
+    toast(friendlyError(e));
+    btns.forEach((b) => { b.disabled = false; });
+  }
+}
+// لو الدخول رجع بخطأ في الرابط، نعرضه بالمصري وننضف الرابط
+function showOAuthReturnError() {
+  const params = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const code = params.get("error_code") || hash.get("error_code");
+  const err = params.get("error") || hash.get("error");
+  const desc = params.get("error_description") || hash.get("error_description");
+  if (!code && !err) return false;
+  const box = $("#loginError");
+  if (box) {
+    box.textContent = friendlyError({ message: `${code || ""} ${err || ""} ${desc || ""}` });
+    box.hidden = false;
+  }
+  history.replaceState(null, "", location.pathname);
+  return true;
 }
 $("#googleLoginBtn").addEventListener("click", () => oauthLogin("google"));
 $("#facebookLoginBtn").addEventListener("click", () => oauthLogin("facebook"));
@@ -1114,6 +1168,7 @@ $("#previewBtn").addEventListener("click", async () => {
 });
 
 async function boot() {
+  showOAuthReturnError();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
@@ -1121,10 +1176,20 @@ async function boot() {
     $("#setupNotice").hidden = false;
     return;
   }
-  if (!window.supabase) { $("#setupNotice").hidden = false; return; }
+  if (!window.supabase) {
+    const box = $("#loginError");
+    if (box && box.hidden) {
+      box.textContent = "معرفناش نحمّل خدمة الدخول. اتأكد من النت وحدّث الصفحة، أو جرّب البرنامج من غير حساب.";
+      box.hidden = false;
+    }
+    return;
+  }
   sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
-  const { data: sessionData } = await sb.auth.getSession();
-  const session = sessionData && sessionData.session;
+  let session = null;
+  try {
+    const { data: sessionData } = await sb.auth.getSession();
+    session = sessionData && sessionData.session;
+  } catch (e) { /* نكمل لشاشة الدخول */ }
   if (session && session.user) {
     mode = "supabase";
     me = { id: session.user.id, name: "", photo: null };
