@@ -14,7 +14,8 @@
   "private": true,
   "scripts": {
     "cap:sync": "npm run prepare-www && npx cap sync android",
-    "prepare-www": "node scripts/prepare-www.js"
+    "prepare-www": "node scripts/prepare-www.js",
+    "capacitor:sync:after": "node scripts/apply-android-icon.js"
   },
   "version": "1.0.0"
 }
