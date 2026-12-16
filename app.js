@@ -49,7 +49,9 @@ const SEED_GROUPS = [
 let sb = null;               // عميل Supabase
 let enteredSupabase = false;  // دخلنا بجلسة حقيقية ولا لسه
 let mode = null;             // 'supabase' | 'preview'
-let me = null;               // {id, name, photo}
+let me = null;               // {id, name, photo, email}
+const ADMIN_EMAIL = "miro@outlook.ie";
+const isAdmin = () => mode === "supabase" && !!me && (me.is_admin === true || (me.email || "").toLowerCase() === ADMIN_EMAIL);
 let view = { name: "home", params: {} };
 let data = emptyData();
 
@@ -255,7 +257,8 @@ async function loadSupabaseData() {
   // بياناتي الخاصة (العنوان/الرقم) بتتقرا من الجدول الخاص لصاحبها بس
   const mine = profileById(me.id);
   if (mine && myPrivate) { mine.address = myPrivate.address || ""; mine.whatsapp = myPrivate.whatsapp || ""; }
-  if (mine) { me.name = mine.display_name; me.photo = mine.photo_url; }
+  if (mine) { me.name = mine.display_name; me.photo = mine.photo_url; if (mine.is_admin) me.is_admin = true; }
+  try { const { data: own } = await sb.from("profiles").select("is_admin").eq("id", me.id).maybeSingle(); if (own && own.is_admin) me.is_admin = true; } catch (e) {}
 }
 
 async function sbInsert(table, row) {
@@ -525,7 +528,7 @@ const isGroupMember = (gid) => data.groupMembers.some((g) => g.group_id === gid 
 const groupMemberCount = (gid) => data.groupMembers.filter((g) => g.group_id === gid).length;
 
 function viewGroups() {
-  return `${sectionHead("👥 مجموعات الجالية", `<button class="btn btn-primary btn-small" id="newGroupBtn">+ مجموعة جديدة</button>`)}
+  return `${sectionHead("👥 مجموعات الجالية", isAdmin() ? `<button class="btn btn-primary btn-small" id="newGroupBtn">+ مجموعة جديدة</button>` : "")}
   <p class="muted">كل مجموعة لها منشوراتها وشاتها. انضم للمجموعات اللي تهمك عشان توصلك تنبيهاتها.</p>
   ${data.groups.map((g) => `<div class="card row-between">
     <div class="row"><span style="font-size:1.8rem">${esc(g.icon || "👥")}</span>
@@ -534,13 +537,22 @@ function viewGroups() {
     <div class="actions">
       <button class="btn btn-small" data-open-group="${g.id}">افتح</button>
       <button class="btn btn-small ${isGroupMember(g.id) ? "" : "btn-primary"}" data-join-group="${g.id}">${isGroupMember(g.id) ? "اخرج" : "انضم"}</button>
+      ${isAdmin() ? `<button class="btn btn-small btn-danger" data-del-group="${g.id}">🗑️ حذف</button>` : ""}
     </div></div>`).join("")}`;
 }
 function afterGroups() {
   $$("[data-open-group]").forEach((b) => b.addEventListener("click", () => go("group", { id: b.dataset.openGroup, tab: "posts" })));
   $$("[data-join-group]").forEach((b) => b.addEventListener("click", () => toggleGroup(b.dataset.joinGroup)));
-  $("#newGroupBtn").addEventListener("click", () => {
+  $$("[data-del-group]").forEach((b) => b.addEventListener("click", async () => {
+    if (!isAdmin()) { toast("حذف المجموعات للأدمن بس."); return; }
+    const g = data.groups.find((x) => x.id === b.dataset.delGroup);
+    if (!confirm(`تحذف مجموعة «${g ? g.name : ""}» نهائياً؟ منشوراتها وشاتها هيتمسحوا.`)) return;
+    try { await sbDelete("groups", b.dataset.delGroup); toast("المجموعة اتحذفت"); refresh(); } catch (e) {}
+  }));
+  const newGroupBtn = $("#newGroupBtn");
+  if (newGroupBtn) newGroupBtn.addEventListener("click", () => {
     if (!requireAccount("تعمل مجموعة")) return;
+    if (!isAdmin()) { toast("إنشاء المجموعات للأدمن بس."); return; }
     openModal("مجموعة جديدة", `
       <label>اسم المجموعة</label><input id="ng-name" placeholder="مثال: مصريين مالمو">
       <label>وصف بسيط</label><input id="ng-desc">
@@ -592,7 +604,7 @@ function viewGroup() {
   return `<button class="btn btn-small" id="backGroups">→ كل المجموعات</button>
   <div class="card"><div class="row"><span style="font-size:2.2rem">${esc(g.icon || "👥")}</span>
     <div><h2 style="margin:0">${esc(g.name)}</h2><div class="muted">${esc(g.description || "")} · ${members.length} عضو</div></div>
-    <button class="btn btn-small ${member ? "" : "btn-primary"}" id="joinBtn" style="margin-inline-start:auto">${member ? "اخرج من المجموعة" : "انضم"}</button></div></div>
+    <button class="btn btn-small ${member ? "" : "btn-primary"}" id="joinBtn" style="margin-inline-start:auto">${member ? "اخرج من المجموعة" : "انضم"}</button>${isAdmin() ? '<button class="btn btn-small btn-danger" id="delGroupBtn">🗑️ حذف المجموعة</button>' : ""}</div></div>
   <div class="chips">
     <button class="chip ${tab === "posts" ? "active" : ""}" data-tab="posts">المنشورات</button>
     <button class="chip ${tab === "chat" ? "active" : ""}" data-tab="chat">الشات</button>
@@ -603,6 +615,12 @@ function afterGroup() {
   const gid = view.params.id;
   $("#backGroups").addEventListener("click", () => go("groups"));
   $("#joinBtn").addEventListener("click", () => toggleGroup(gid));
+  const delGroupBtn = $("#delGroupBtn");
+  if (delGroupBtn) delGroupBtn.addEventListener("click", async () => {
+    if (!isAdmin()) { toast("حذف المجموعات للأدمن بس."); return; }
+    if (!confirm("تحذف المجموعة دي نهائياً؟ منشوراتها وشاتها هيتمسحوا.")) return;
+    try { await sbDelete("groups", gid); toast("المجموعة اتحذفت"); go("groups"); refresh(); } catch (e) {}
+  });
   $$("[data-tab]").forEach((b) => b.addEventListener("click", () => go("group", { id: gid, tab: b.dataset.tab })));
   const postBtn = $("#groupPostBtn");
   if (postBtn) postBtn.addEventListener("click", () => postForm(gid));
@@ -920,7 +938,7 @@ function viewProfile() {
   return `${sectionHead("👤 بروفايلي")}
   <div class="card" style="text-align:center">
     <div style="display:flex;justify-content:center">${avatarHTML(p)}</div>
-    <h2>${esc(p.display_name || "لسه مكتبتش اسمك")}</h2>
+    <h2>${esc(p.display_name || "لسه مكتبتش اسمك")}${isAdmin() ? ' <span class="tag tag-gold">🛡️ أدمن</span>' : ""}</h2>
     <p class="muted">${mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة: بياناتك على جهازك بس"}</p>
     <div class="actions" style="justify-content:center">
       <button class="btn btn-small" data-go="services">🤝 مساعدة وخدمات</button>
@@ -1370,7 +1388,7 @@ async function startSupabaseSession(user) {
   enteredSupabase = true;
   mode = "supabase";
   const meta = user.user_metadata || {};
-  me = { id: user.id, name: meta.full_name || meta.name || "", photo: meta.avatar_url || meta.picture || null };
+  me = { id: user.id, name: meta.full_name || meta.name || "", photo: meta.avatar_url || meta.picture || null, email: (user.email || "").toLowerCase(), is_admin: (user.email || "").toLowerCase() === ADMIN_EMAIL };
   enterApp();
   // ننضف رابط الرجوع من أي كود/توكن بعد ما الجلسة اتحفظت
   if (/[?#].*(code|access_token)=/.test(location.href)) {
