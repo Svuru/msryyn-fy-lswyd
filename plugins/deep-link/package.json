@@ -1,0 +1,10 @@
+{
+  "name": "msryyn-deeplink",
+  "version": "1.0.0",
+  "description": "رابط رجوع دخول جوجل لتطبيق مصريين في السويد",
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  }
+}

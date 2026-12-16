@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- رابط رجوع دخول جوجل: org.egycloud.msryyn://login-callback -->
+        <activity-alias
+            android:name="org.egycloud.msryyn.DeepLinkAlias"
+            android:exported="true"
+            android:targetActivity="org.egycloud.msryyn.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="login-callback"
+                    android:scheme="org.egycloud.msryyn" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

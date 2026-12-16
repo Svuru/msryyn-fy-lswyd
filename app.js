@@ -1136,6 +1136,13 @@ function enterApp() {
   $("#modeLabel").textContent = mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة على جهازك";
   render();
 }
+const NATIVE_REDIRECT = "org.egycloud.msryyn://login-callback";
+function isNativeApp() {
+  return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+function capPlugin(name) {
+  return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
+}
 async function oauthLogin(provider) {
   if (!CONFIGURED) {
     toast("الدخول لسه بيجهز. تقدر تجرب البرنامج من غير حساب لحد ما يتفعل.");
@@ -1144,6 +1151,24 @@ async function oauthLogin(provider) {
   const btns = [$("#googleLoginBtn"), $("#facebookLoginBtn")];
   btns.forEach((b) => { b.disabled = true; });
   try {
+    if (isNativeApp()) {
+      // جوه التطبيق: الدخول يفتح في متصفح الجهاز والرجوع ييجي على رابط
+      // خاص بالتطبيق، عشان الجلسة تتكمل هنا مش على الموقع.
+      const { data, error } = await sb.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: NATIVE_REDIRECT, skipBrowserRedirect: true }
+      });
+      if (error || !data || !data.url) {
+        toast(friendlyError(error || new Error("oauth url missing")));
+        btns.forEach((b) => { b.disabled = false; });
+        return;
+      }
+      const browser = capPlugin("Browser");
+      if (browser && browser.open) await browser.open({ url: data.url });
+      else window.open(data.url, "_system");
+      btns.forEach((b) => { b.disabled = false; });
+      return;
+    }
     const { error } = await sb.auth.signInWithOAuth({
       provider,
       options: { redirectTo: location.origin + location.pathname }
@@ -1153,6 +1178,42 @@ async function oauthLogin(provider) {
     toast(friendlyError(e));
     btns.forEach((b) => { b.disabled = false; });
   }
+}
+// استقبال رجوع الدخول على رابط التطبيق وتبديل الكود بجلسة هنا
+let deepLinkHandled = "";
+async function handleDeepLink(url) {
+  if (!url || !url.startsWith(NATIVE_REDIRECT) || url === deepLinkHandled) return;
+  deepLinkHandled = url;
+  const browser = capPlugin("Browser");
+  if (browser && browser.close) { try { await browser.close(); } catch (e) { /* تجاهل */ } }
+  let params;
+  try { params = new URL(url).searchParams; } catch (e) { params = new URLSearchParams(); }
+  const hashParams = new URLSearchParams((url.split("#")[1] || ""));
+  const code = params.get("code");
+  const errDesc = params.get("error_description") || hashParams.get("error_description");
+  const err = params.get("error") || hashParams.get("error");
+  const box = $("#loginError");
+  if (err || errDesc) {
+    if (box) { box.textContent = friendlyError({ message: `${err || ""} ${errDesc || ""}` }); box.hidden = false; }
+    return;
+  }
+  if (!code || !sb) return;
+  if (box) { box.textContent = "رجعنا من جوجل، بنكمّل دخولك…"; box.hidden = false; }
+  try {
+    const { data, error } = await sb.auth.exchangeCodeForSession(code);
+    if (error) throw error;
+    if (data && data.session && data.session.user) await startSupabaseSession(data.session.user);
+  } catch (e) {
+    console.warn("deep link exchange", e && e.message);
+    if (box) { box.textContent = friendlyError(e); box.hidden = false; }
+  }
+}
+function registerDeepLink() {
+  if (!isNativeApp()) return;
+  const app = capPlugin("App");
+  if (!app) return;
+  if (app.addListener) app.addListener("appUrlOpen", (event) => handleDeepLink(event && event.url));
+  if (app.getLaunchUrl) app.getLaunchUrl().then((res) => handleDeepLink(res && res.url)).catch(() => {});
 }
 // لو الدخول رجع بخطأ في الرابط، نعرضه بالمصري وننضف الرابط
 function showOAuthReturnError() {
@@ -1266,6 +1327,7 @@ async function boot() {
   sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
     auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
   });
+  registerDeepLink();
   let sessionSeen = false;
   sb.auth.onAuthStateChange((event, newSession) => {
     if (newSession && newSession.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) {

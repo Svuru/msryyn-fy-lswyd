@@ -1,1 +1,20 @@
-{"dependencies":{"@capacitor/android":"^6.0.0","@capacitor/core":"^6.0.0"},"description":"مصريين في السويد - نسخة الويب العامة وغلاف الأندرويد","devDependencies":{"@capacitor/cli":"^6.0.0"},"name":"msryyn-public","private":true,"scripts":{"cap:sync":"npm run prepare-www && npx cap sync android","prepare-www":"node scripts/prepare-www.js"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/browser": "^6.0.0",
+    "msryyn-deeplink": "file:plugins/deep-link"
+  },
+  "description": "مصريين في السويد - نسخة الويب العامة وغلاف الأندرويد",
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  },
+  "name": "msryyn-public",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npm run prepare-www && npx cap sync android",
+    "prepare-www": "node scripts/prepare-www.js"
+  },
+  "version": "1.0.0"
+}
