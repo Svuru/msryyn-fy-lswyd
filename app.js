@@ -323,6 +323,7 @@ function viewHome() {
   let news = data.posts.filter((p) => !p.group_id);
   if (homeFilter !== "all") news = news.filter((p) => p.kind === homeFilter);
   return `
+  ${window.LOGIN_HERO_IMAGE ? `<figure class="home-hero"><img src="${window.LOGIN_HERO_IMAGE}" alt="رسم كرتوني مبهج لتجمع مصريين وعائلاتهم في السويد وسط أجواء فرح"><figcaption>🇪🇬 من قلب مصر… لبيوتنا في السويد 🇸🇪</figcaption></figure>` : ""}
   <div class="quick-grid">
     <button class="quick" data-go="groups"><span>👥</span>المجموعات<small>${data.groups.length} مجموعة</small></button>
     <button class="quick" data-go="people"><span>🧑‍🤝‍🧑</span>الناس والعائلات<small>${data.profiles.length} عضو</small></button>
