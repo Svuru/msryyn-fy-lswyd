@@ -126,3 +126,10 @@ img{max-width:100%}
 .radio-card{border:1.5px solid var(--border);border-radius:14px;padding:.8rem;text-align:center;font-weight:700;background:#fff}
 .radio-card.active{border-color:var(--green);background:#e7f2ec}
 @media (min-width:700px){.modal{align-items:center}.modal-card{border-radius:22px}}
+
+/* موسيقى الخلفية */
+.btn-music{background:linear-gradient(135deg,#e7f2ec,#fff8dc);border:2px solid var(--gold);color:#084c36}
+.btn-music.music-on{background:linear-gradient(135deg,#0b6e4f,#084c36);color:#fff;border-color:var(--green-dark)}
+.music-icon{margin-inline-start:auto}
+.music-icon.music-on{background:#e7f2ec;border-color:var(--green)}
+.topbar .icon-btn{flex:0 0 auto}

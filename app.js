@@ -1257,6 +1257,7 @@ function enterApp() {
   window.scrollTo(0, 0);
 }
 function exitToLogin() {
+  if (window.MSRYYN_MUSIC) window.MSRYYN_MUSIC.stop(false); // الموسيقى تهدى وتقف عند الخروج، واختياره يفضل محفوظ
   closeModal();
   $("#app").hidden = true;
   $("#loginScreen").hidden = false;
