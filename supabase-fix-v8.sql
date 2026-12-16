@@ -1,5 +1,8 @@
 -- ============================================================
--- مصريين في السويد — إصلاح قاعدة البيانات v8 (مصحح على المخطط الحي)
+-- مصريين في السويد — إصلاح قاعدة البيانات v8.1 (مصحح على المخطط الحي)
+-- علامة النسخة: v8.1-2026-12-16 — لو الخطأ رجع برقم سطر صغير
+-- (زي 134) يبقى اللي اتشغل نسخة قديمة أو جزء من الملف، لأن
+-- الـview في النسخة دي بعد سطر 300. شغّل الملف كله من أوله لآخره.
 -- شغّله مرة واحدة في Supabase SQL Editor لمشروع msryyn-fy-lswyd.
 --
 -- ليه النسخة دي مختلفة؟ المخطط الحي اتفحص فعلياً يوم 2026-12-16
@@ -18,6 +21,13 @@
 -- ============================================================
 
 -- gen_random_uuid() مدمجة في Postgres نفسه، مش محتاجين إضافات.
+
+do $$ begin raise notice 'supabase-fix v8.1-2026-12-16 بدأ'; end $$;
+
+-- الـviews القديمة (لو موجودة بأسماء أعمدة قديمة) بتتشال الأول
+-- وبتتعمل من جديد تحت، عشان ما تعطلش إعادة التسمية.
+drop view if exists public.public_match_ads;
+drop view if exists public.public_profiles;
 
 -- ---------- 1) إعادة تسمية الأعمدة الحية لأسماء الكود ----------
 -- بتتنفذ بس لو الاسم القديم موجود والجديد مش موجود.
@@ -56,12 +66,16 @@ begin
       ('match_messages',    'content',         'body')
     ) as t(tbl, old_col, new_col)
   loop
-    if exists (select 1 from information_schema.columns
-               where table_schema = 'public' and table_name = r.tbl
-                 and column_name = r.old_col)
-       and not exists (select 1 from information_schema.columns
-               where table_schema = 'public' and table_name = r.tbl
-                 and column_name = r.new_col) then
+    if exists (select 1 from pg_attribute a
+               join pg_class c on c.oid = a.attrelid
+               join pg_namespace n on n.oid = c.relnamespace
+               where n.nspname = 'public' and c.relname = r.tbl
+                 and a.attname = r.old_col and a.attnum > 0 and not a.attisdropped)
+       and not exists (select 1 from pg_attribute a
+               join pg_class c on c.oid = a.attrelid
+               join pg_namespace n on n.oid = c.relnamespace
+               where n.nspname = 'public' and c.relname = r.tbl
+                 and a.attname = r.new_col and a.attnum > 0 and not a.attisdropped) then
       execute format('alter table public.%I rename column %I to %I',
                      r.tbl, r.old_col, r.new_col);
     end if;
@@ -91,20 +105,53 @@ begin
       ('match_conversations','profile_b','interested_id'), ('match_messages','content','body')
     ) as t(tbl, old_col, new_col)
   loop
-    if exists (select 1 from information_schema.columns c1
-               join information_schema.columns c2
-                 on c2.table_schema = c1.table_schema and c2.table_name = c1.table_name
-                and c2.column_name = r.new_col and c2.data_type = c1.data_type
-               where c1.table_schema = 'public' and c1.table_name = r.tbl
-                 and c1.column_name = r.old_col) then
-      execute format(
-        'update public.%I set %I = %I where %I is null and %I is not null',
-        r.tbl, r.new_col, r.old_col, r.new_col, r.old_col);
+    if exists (select 1 from pg_attribute a
+               join pg_class c on c.oid = a.attrelid
+               join pg_namespace n on n.oid = c.relnamespace
+               where n.nspname = 'public' and c.relname = r.tbl
+                 and a.attname in (r.old_col, r.new_col)
+                 and a.attnum > 0 and not a.attisdropped
+               having count(distinct a.attname) = 2) then
+      begin
+        execute format(
+          'update public.%I set %I = %I::text::%s where %I is null and %I is not null',
+          r.tbl, r.new_col, r.old_col,
+          (select format_type(a.atttypid, a.atttypmod) from pg_attribute a
+           join pg_class c on c.oid = a.attrelid
+           join pg_namespace n on n.oid = c.relnamespace
+           where n.nspname = 'public' and c.relname = r.tbl and a.attname = r.new_col),
+          r.new_col, r.old_col);
+      exception when others then
+        raise notice 'تخطي نسخ %.% إلى %: %', r.tbl, r.old_col, r.new_col, sqlerrm;
+      end;
     end if;
   end loop;
 end $$;
 
 -- ---------- 2) أعمدة الكود الناقصة في الحي ----------
+-- حتى الأعمدة اللي مفروض موجودة أصلاً (display_name/name/...)
+-- بنضيفها لو ناقصة، عشان ولا view ولا policy يقع على عمود مفقود.
+alter table public.profiles add column if not exists display_name text not null default '';
+alter table public.profiles add column if not exists city text not null default '';
+alter table public.profiles add column if not exists bio text not null default '';
+alter table public.profiles add column if not exists created_at timestamptz not null default now();
+alter table public.families add column if not exists name text not null default '';
+alter table public.families add column if not exists city text not null default '';
+alter table public.families add column if not exists description text not null default '';
+alter table public.family_members add column if not exists family_id uuid;
+alter table public.groups add column if not exists name text not null default '';
+alter table public.group_members add column if not exists group_id uuid;
+alter table public.comments add column if not exists post_id uuid;
+alter table public.reactions add column if not exists post_id uuid;
+alter table public.rsvps add column if not exists post_id uuid;
+alter table public.chat_messages add column if not exists group_id uuid;
+alter table public.direct_messages add column if not exists sender_id uuid;
+alter table public.direct_messages add column if not exists receiver_id uuid;
+alter table public.match_profiles add column if not exists created_at timestamptz not null default now();
+alter table public.match_messages add column if not exists conversation_id uuid;
+alter table public.reports add column if not exists reporter_id uuid;
+alter table public.blocks add column if not exists blocker_id uuid;
+alter table public.blocks add column if not exists blocked_id uuid;
 alter table public.profiles add column if not exists photo_url text;
 alter table public.profiles add column if not exists age int;
 alter table public.profiles add column if not exists height_cm int;
@@ -303,6 +350,147 @@ do $$ begin
   create unique index if not exists match_interests_match_member_uidx
     on public.match_interests (match_id, member_id);
 exception when others then null; end $$;
+
+-- ---------- 3.5) ضمان أخير قبل الـviews والسياسات ----------
+-- مهما كان اسم العمود في الحي، ومهما حصل في الخطوات اللي فوق،
+-- هنا بنتأكد عمود عمود إن كل اللي الـviews والسياسات والدوال
+-- هتستخدمه موجود باسم الكود: لو القديم بس موجود بيتنسخ منه،
+-- ولو الاتنين موجودين بنملا الفاضي، ولو ولا واحد بيتضاف.
+do $$
+declare
+  r record;
+  has_old boolean;
+  has_new boolean;
+begin
+  for r in
+    select * from (values
+      ('profiles','photo_url','avatar_url','text'),
+      ('profiles','display_name',null,'text'), ('profiles','age',null,'int'),
+      ('profiles','height_cm',null,'int'), ('profiles','city',null,'text'),
+      ('profiles','origin_city',null,'text'), ('profiles','job',null,'text'),
+      ('profiles','bio',null,'text'), ('profiles','show_address',null,'boolean'),
+      ('profiles','show_whatsapp',null,'boolean'),
+      ('profiles','created_at',null,'timestamptz'),
+      ('profile_private','address',null,'text'),
+      ('profile_private','whatsapp',null,'text'),
+      ('member_photos','owner_id','user_id','uuid'),
+      ('member_photos','photo_url','url','text'),
+      ('families','created_by','owner_id','uuid'), ('families','name',null,'text'),
+      ('family_members','family_id',null,'uuid'),
+      ('family_members','member_id','user_id','uuid'),
+      ('groups','created_by','owner_id','uuid'), ('groups','name',null,'text'),
+      ('groups','description',null,'text'), ('groups','icon',null,'text'),
+      ('group_members','group_id',null,'uuid'),
+      ('group_members','member_id','user_id','uuid'),
+      ('posts','author_id',null,'uuid'), ('posts','group_id',null,'uuid'),
+      ('posts','title',null,'text'), ('posts','body','content','text'),
+      ('comments','post_id',null,'uuid'), ('comments','author_id',null,'uuid'),
+      ('comments','body','content','text'),
+      ('reactions','post_id',null,'uuid'), ('reactions','member_id','user_id','uuid'),
+      ('rsvps','post_id',null,'uuid'), ('rsvps','member_id','user_id','uuid'),
+      ('chat_messages','group_id',null,'uuid'),
+      ('chat_messages','sender_id','author_id','uuid'),
+      ('chat_messages','body','content','text'),
+      ('direct_messages','sender_id',null,'uuid'),
+      ('direct_messages','receiver_id',null,'uuid'),
+      ('direct_messages','body','content','text'),
+      ('direct_messages','kind',null,'text'),
+      ('service_listings','owner_id',null,'uuid'),
+      ('service_listings','title','name','text'),
+      ('service_listings','body','description','text'),
+      ('notifications','member_id','user_id','uuid'),
+      ('notifications','kind',null,'text'), ('notifications','title',null,'text'),
+      ('notifications','body',null,'text'),
+      ('notifications','link_type',null,'text'),
+      ('notifications','link_id',null,'uuid'),
+      ('match_profiles','owner_id','user_id','uuid'),
+      ('match_profiles','anonymous',null,'boolean'),
+      ('match_profiles','seeking','looking_for','text'),
+      ('match_profiles','age',null,'int'), ('match_profiles','city',null,'text'),
+      ('match_profiles','job',null,'text'),
+      ('match_profiles','about','bio','text'),
+      ('match_profiles','partner_criteria',null,'text'),
+      ('match_profiles','phone',null,'text'),
+      ('match_profiles','paused',null,'boolean'),
+      ('match_profiles','created_at',null,'timestamptz'),
+      ('match_photos','match_id','match_profile_id','uuid'),
+      ('match_photos','photo_url','url','text'),
+      ('match_interests','match_id',null,'uuid'),
+      ('match_interests','member_id',null,'uuid'),
+      ('match_conversations','match_id',null,'uuid'),
+      ('match_conversations','owner_id','profile_a','uuid'),
+      ('match_conversations','interested_id','profile_b','uuid'),
+      ('match_conversations','owner_revealed',null,'boolean'),
+      ('match_conversations','interested_revealed',null,'boolean'),
+      ('match_messages','conversation_id',null,'uuid'),
+      ('match_messages','sender_id',null,'uuid'),
+      ('match_messages','body','content','text'),
+      ('reports','reporter_id',null,'uuid'),
+      ('blocks','blocker_id',null,'uuid'), ('blocks','blocked_id',null,'uuid')
+    ) as t(tbl, new_col, old_col, col_type)
+  loop
+    select exists (select 1 from pg_attribute a
+                   join pg_class c on c.oid = a.attrelid
+                   join pg_namespace n on n.oid = c.relnamespace
+                   where n.nspname = 'public' and c.relname = r.tbl
+                     and a.attname = r.new_col and a.attnum > 0 and not a.attisdropped)
+      into has_new;
+    has_old := r.old_col is not null and exists (
+      select 1 from pg_attribute a
+      join pg_class c on c.oid = a.attrelid
+      join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relname = r.tbl
+        and a.attname = r.old_col and a.attnum > 0 and not a.attisdropped);
+    if not has_new then
+      execute format('alter table public.%I add column %I %s', r.tbl, r.new_col, r.col_type);
+    else
+      -- لو العمود موجود بنوع غلط (زي seeking رقم) نحوّله لنوع الكود
+      if (select format_type(a.atttypid, a.atttypmod) from pg_attribute a
+          join pg_class c on c.oid = a.attrelid
+          join pg_namespace n on n.oid = c.relnamespace
+          where n.nspname = 'public' and c.relname = r.tbl and a.attname = r.new_col)
+         is distinct from (case r.col_type when 'int' then 'integer'
+                                when 'timestamptz' then 'timestamp with time zone'
+                                else r.col_type end) then
+        begin
+          execute format('alter table public.%I alter column %I type %s using %I::text::%s',
+                         r.tbl, r.new_col, r.col_type, r.new_col, r.col_type);
+        exception when others then
+          raise notice 'تخطي تحويل نوع %.%: %', r.tbl, r.new_col, sqlerrm;
+        end;
+      end if;
+    end if;
+    if has_old then
+      begin
+        execute format(
+          'update public.%I set %I = %I::text::%s where %I is null and %I is not null',
+          r.tbl, r.new_col, r.old_col, r.col_type, r.new_col, r.old_col);
+      exception when others then
+        raise notice 'تخطي نسخ %.% إلى %: %', r.tbl, r.old_col, r.new_col, sqlerrm;
+      end;
+    end if;
+  end loop;
+
+  update public.match_profiles set paused = coalesce(paused, false),
+    anonymous = coalesce(anonymous, true), seeking = coalesce(nullif(seeking, ''), 'wife');
+  update public.profiles set show_address = coalesce(show_address, false),
+    show_whatsapp = coalesce(show_whatsapp, false);
+
+  -- تأكيد صريح: لو أي عمود لسه ناقص نقف برسالة واضحة بدل خطأ view
+  if exists (
+    select 1 from (values
+      ('match_profiles','seeking'), ('match_profiles','about'),
+      ('match_profiles','owner_id'), ('profiles','photo_url')
+    ) as t(tbl, col)
+    where not exists (select 1 from pg_attribute a
+                      join pg_class c on c.oid = a.attrelid
+                      join pg_namespace n on n.oid = c.relnamespace
+                      where n.nspname = 'public' and c.relname = t.tbl
+                        and a.attname = t.col and a.attnum > 0 and not a.attisdropped)
+  ) then
+    raise exception 'عمود أساسي لسه ناقص بعد الضمان — راجع أسماء جداول public';
+  end if;
+end $$;
 
 -- ---------- 4) views آمنة (كانت مفقودة) ----------
 create or replace view public.public_profiles as
