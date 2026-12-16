@@ -147,3 +147,9 @@ html[data-theme="dark"] .login-sub{color:var(--muted)}
 html[data-theme="dark"] .nav-item.active{background:#24382f;color:#8fd6b8}
 html[data-theme="dark"] .lang-btn.active{background:#24382f;color:#8fd6b8}
 [dir="ltr"] .login-error,[dir="ltr"] .setup-notice{text-align:left}
+
+/* موسيقى الخلفية */
+.btn-music{background:linear-gradient(135deg,#e7f2ec,#fff8dc);border:2px solid var(--gold);color:#084c36}
+.btn-music.music-on{background:linear-gradient(135deg,#0b6e4f,#084c36);color:#fff;border-color:var(--green-dark)}
+.music-icon{margin-inline-start:auto}
+.music-icon.music-on{background:#e7f2ec;border-color:var(--green)}
