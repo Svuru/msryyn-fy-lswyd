@@ -11,6 +11,6 @@
 // الأسرار دي بتتحط جوه Supabase بس ومش في الكود ولا في الشات.
 // ============================================================
 window.APP_CONFIG = {
-  SUPABASE_URL: "https://PLACEHOLDER.supabase.co",
-  SUPABASE_ANON_KEY: "PLACEHOLDER_ANON_KEY"
+  SUPABASE_URL: "https://coojxzucfzvtciripkss.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_m6S2nfv_Dv2z9qsJjl7kRg_Ed_lX1ft"
 };
