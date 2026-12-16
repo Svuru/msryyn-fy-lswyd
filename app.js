@@ -280,6 +280,57 @@ async function refresh() {
   render();
 }
 
+/* ---------- اسحب لتحت للتحديث ---------- */
+(function pullToRefresh() {
+  const THRESHOLD = 72;
+  let startY = null, pulling = false, refreshing = false;
+  const indicator = () => $("#pullRefresh");
+  const label = () => $("#pullRefreshText");
+  function setPull(px, text) {
+    const el = indicator(); if (!el) return;
+    el.style.transform = `translate(-50%, ${Math.min(px, 96) - 64}px)`;
+    el.classList.toggle("ready", px >= THRESHOLD);
+    if (text && label()) label().textContent = text;
+    const main = $("#main");
+    if (main) main.style.transform = px > 0 ? `translateY(${Math.min(px * 0.45, 44)}px)` : "";
+  }
+  function reset() {
+    startY = null; pulling = false;
+    const el = indicator();
+    if (el) { el.classList.remove("ready", "refreshing"); el.style.transform = "translate(-50%, -64px)"; }
+    const main = $("#main"); if (main) main.style.transform = "";
+  }
+  document.addEventListener("touchstart", (e) => {
+    if (refreshing || e.touches.length !== 1) return;
+    if ($("#app").hidden || !$("#modal").hidden) return;
+    if (window.scrollY > 0) return;
+    startY = e.touches[0].clientY; pulling = false;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (startY === null || refreshing || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy <= 0) { if (pulling) reset(); return; }
+    if (window.scrollY > 0) { reset(); return; }
+    pulling = true;
+    if (dy > 8 && e.cancelable) e.preventDefault();
+    setPull(dy, dy >= THRESHOLD ? "سيب عشان تحدّث" : "اسحب للتحديث");
+  }, { passive: false });
+  document.addEventListener("touchend", async (e) => {
+    if (startY === null || refreshing) return;
+    const dy = (e.changedTouches[0] ? e.changedTouches[0].clientY : startY) - startY;
+    if (!pulling || dy < THRESHOLD) { reset(); return; }
+    refreshing = true; startY = null; pulling = false;
+    const el = indicator();
+    if (el) { el.classList.add("refreshing"); el.classList.remove("ready"); el.style.transform = "translate(-50%, 8px)"; }
+    if (label()) label().textContent = "بيحدّث دلوقتي...";
+    const main = $("#main"); if (main) main.style.transform = "";
+    try { await refresh(); }
+    catch (err) { toast("معرفناش نحدّث دلوقتي، جرّب تاني"); }
+    refreshing = false; reset();
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => { if (!refreshing) reset(); }, { passive: true });
+})();
+
 /* ---------- التنقل ---------- */
 function go(name, params = {}) {
   view = { name, params };
@@ -320,6 +371,7 @@ function upcomingEvents() {
 }
 function viewHome() {
   const events = upcomingEvents().slice(0, 3);
+  const publishBtn = `<button class="btn btn-primary btn-small" id="newPostBtn">${mode === "supabase" ? "+ انشر خبر أو مناسبة" : "سجّل دخولك عشان تنشر خبر"}</button>`;
   let news = data.posts.filter((p) => !p.group_id);
   if (homeFilter !== "all") news = news.filter((p) => p.kind === homeFilter);
   return `
@@ -332,9 +384,9 @@ function viewHome() {
     <button class="quick" data-go="calendar"><span>📅</span>تقويم المناسبات<small>${upcomingEvents().length} مناسبة جاية</small></button>
     <button class="quick" data-go="messages"><span>💬</span>رسايلي<small>محادثاتك الخاصة</small></button>
   </div>
-  ${sectionHead("📅 مناسبات جاية", `<button class="btn btn-primary btn-small" id="newPostBtn">${mode === "supabase" ? "+ انشر خبر أو مناسبة" : "سجّل دخولك عشان تنشر خبر"}</button>`)}
-  ${events.length ? events.map(postCard).join("") : emptyBox("لسه مفيش مناسبات جاية. أول فرح أو تجمع هيظهر هنا.")}
-  ${sectionHead("📰 آخر أخبار الجالية")}
+  ${isAdmin() ? `${sectionHead("📅 مناسبات جاية", publishBtn)}
+  ${events.length ? events.map(postCard).join("") : emptyBox("لسه مفيش مناسبات جاية. أول فرح أو تجمع هيظهر هنا.")}` : ""}
+  ${sectionHead("📰 آخر أخبار الجالية", isAdmin() ? "" : publishBtn)}
   <div class="chips">
     <button class="chip ${homeFilter === "all" ? "active" : ""}" data-filter="all">الكل</button>
     ${Object.entries(NEWS_KINDS).map(([k, v]) => `<button class="chip ${homeFilter === k ? "active" : ""}" data-filter="${k}">${v}</button>`).join("")}

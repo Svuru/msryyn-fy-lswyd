@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="مصريين في السويد">
-<link rel="stylesheet" href="styles.css?v=18">
+<link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
 
@@ -64,6 +64,8 @@
     </button>
   </header>
 
+  <div id="pullRefresh" class="pull-refresh" role="status" aria-live="polite"><span class="pull-spinner" aria-hidden="true">↻</span><span id="pullRefreshText">اسحب للتحديث</span></div>
+
   <main id="main" class="main"></main>
 
   <nav class="bottom-nav" aria-label="أقسام البرنامج">
@@ -92,10 +94,10 @@
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="hero-image.js?v=18"></script>
+<script src="hero-image.js?v=19"></script>
 <script>if (window.LOGIN_HERO_IMAGE) document.getElementById("loginHero").src = window.LOGIN_HERO_IMAGE;</script>
-<script src="i18n-dict.js?v=18"></script>
-<script src="i18n.js?v=18"></script>
-<script src="app.js?v=18"></script>
+<script src="i18n-dict.js?v=19"></script>
+<script src="i18n.js?v=19"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
