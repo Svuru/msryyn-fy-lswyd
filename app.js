@@ -98,7 +98,7 @@ function seedPreview() {
   data = emptyData();
   data.groups = SEED_GROUPS.map(([name, description, icon]) => ({ id: uid(), name, description, icon, created_by: null }));
   me = { id: uid(), name: "", photo: null };
-  data.profiles = [{ id: me.id, display_name: "", photo_url: null, age: null, height_cm: null, city: "", origin_city: "", job: "", bio: "", address: "", whatsapp: "", show_address: false, show_whatsapp: false }];
+  data.profiles = [{ id: me.id, display_name: "", photo_url: null, age: null, height_cm: null, city: "", origin_city: "", job: "", bio: "", address: "", phone: "", whatsapp: "", show_address: false, show_phone: false, show_whatsapp: false }];
 }
 
 /* ---------- أدوات واجهة ---------- */
@@ -293,18 +293,30 @@ async function loadSupabaseData() {
   if (!profileById(me.id)) {
     data.profiles.push({ id: me.id, display_name: me.name || "", photo_url: me.photo || null,
       age: null, height_cm: null, city: "", origin_city: "", job: "", bio: "",
-      address: "", whatsapp: "", show_address: false, show_whatsapp: false });
+      address: "", phone: "", whatsapp: "", show_address: false, show_phone: false, show_whatsapp: false });
   }
   // بياناتي الخاصة (العنوان/الرقم) بتتقرا من الجدول الخاص لصاحبها بس
   const mine = profileById(me.id);
-  if (mine && myPrivate) { mine.address = myPrivate.address || ""; mine.whatsapp = myPrivate.whatsapp || ""; }
+  if (mine && myPrivate) { mine.address = myPrivate.address || ""; mine.phone = myPrivate.phone || ""; mine.whatsapp = myPrivate.whatsapp || ""; }
   if (mine) { me.name = mine.display_name; me.photo = mine.photo_url; if (mine.is_admin) me.is_admin = true; if (mine.is_moderator) me.is_moderator = true; me.account_status = mine.account_status || "active"; }
   try {
-    let { data: own, error } = await sb.from("profiles").select("is_admin,is_moderator,account_status").eq("id", me.id).maybeSingle();
-    if (error) ({ data: own } = await sb.from("profiles").select("is_admin").eq("id", me.id).maybeSingle());
+    // اختيارات الخصوصية بتتقرا من حساب صاحبها مباشرة، مش من العرض العام،
+    // عشان تفضل متعلمة بعد قفل البرنامج وفتحه حتى لو العرض العام ناقص أعمدة.
+    let { data: own, error } = await sb.from("profiles")
+      .select("is_admin,is_moderator,account_status,show_address,show_phone,show_whatsapp")
+      .eq("id", me.id).maybeSingle();
+    if (error) ({ data: own } = await sb.from("profiles")
+      .select("is_admin,is_moderator,account_status,show_address,show_whatsapp")
+      .eq("id", me.id).maybeSingle());
+    if (!own) ({ data: own } = await sb.from("profiles").select("is_admin").eq("id", me.id).maybeSingle());
     if (own && own.is_admin) me.is_admin = true;
     if (own && own.is_moderator) me.is_moderator = true;
     if (own && own.account_status) me.account_status = own.account_status;
+    if (mine && own) {
+      if ("show_address" in own) mine.show_address = own.show_address === true;
+      if ("show_phone" in own) mine.show_phone = own.show_phone === true;
+      if ("show_whatsapp" in own) mine.show_whatsapp = own.show_whatsapp === true;
+    }
   } catch (e) {}
 }
 
@@ -1077,7 +1089,13 @@ function viewPerson() {
     <p>${[p.age ? "السن: " + p.age : "", p.height_cm ? "الطول: " + p.height_cm + " سم" : ""].filter(Boolean).join(" · ")}</p>
     ${p.bio ? `<p>${esc(p.bio)}</p>` : ""}
     <p>${p.address ? `📍 ${esc(p.address)}` : `<span class="muted">العنوان مخفي باختيار صاحبه</span>`}</p>
+    ${p.phone ? `<p>📞 تليفون: <a href="tel:${esc(p.phone.replace(/[^+0-9]/g, ""))}">${esc(p.phone)}</a></p>` : ""}
     ${p.whatsapp ? `<p>💬 واتساب: <a href="https://wa.me/${esc(p.whatsapp.replace(/[^0-9]/g, ""))}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a></p>` : ""}
+    ${!isMe && isMainAdmin() ? `<div class="admin-private-box">
+      <p class="muted">🔐 بيانات خاصة للاطلاع الإداري عند الطوارئ — للأدمن الرئيسي بس، ومش باينة للأعضاء أو مساعدين الأدمن.</p>
+      <button class="btn btn-small" id="adminPrivateBtn" type="button">عرض العنوان والأرقام</button>
+      <div id="adminPrivateData" role="status"></div>
+    </div>` : ""}
     ${!isMe ? `<div class="actions" style="justify-content:center">
       <button class="btn btn-primary btn-small" id="dmBtn">💬 رسالة خاصة</button>
       <button class="btn btn-small" id="reportBtn">🚩 إبلاغ</button>
@@ -1090,6 +1108,25 @@ function viewPerson() {
 }
 function afterPerson() {
   bindToggleModerator(); bindAccountStatus();
+  const adminPrivateBtn = $("#adminPrivateBtn");
+  if (adminPrivateBtn) adminPrivateBtn.addEventListener("click", async () => {
+    const box = $("#adminPrivateData");
+    if (!isMainAdmin() || !sb) return;
+    adminPrivateBtn.disabled = true;
+    if (box) box.innerHTML = `<p class="muted">بنجهز البيانات الخاصة…</p>`;
+    try {
+      const { data: priv, error } = await sb.rpc("admin_member_private", { member_id: view.params.id });
+      if (error || !priv) throw error || new Error("no private data");
+      const line = (label, value, shown) => `<p>${label}: <strong>${value ? esc(value) : "مش مكتوب"}</strong> <span class="muted">(${shown ? "باين للأعضاء" : "مخفي عن الأعضاء"})</span></p>`;
+      if (box) box.innerHTML =
+        line("📍 العنوان", priv.address, priv.show_address) +
+        line("📞 التليفون", priv.phone, priv.show_phone) +
+        line("💬 واتساب", priv.whatsapp, priv.show_whatsapp);
+    } catch (e) {
+      if (box) box.innerHTML = `<p class="muted">الاطلاع الإداري لسه بيجهز، هيشتغل أول ما يتفعّل في قاعدة البيانات.</p>`;
+    }
+    adminPrivateBtn.disabled = false;
+  });
   $("#backPeople").addEventListener("click", () => go("people"));
   const dm = $("#dmBtn"); if (dm) dm.addEventListener("click", () => go("dm", { id: view.params.id }));
   const rep = $("#reportBtn");
@@ -1311,10 +1348,13 @@ function viewProfile() {
     <label>العنوان (اختياري)</label><input id="pr-address" value="${esc(p.address || "")}">
     <div class="check-row"><input type="checkbox" id="pr-show-address" ${p.show_address ? "checked" : ""}>
       <label for="pr-show-address" style="margin:0">إظهار العنوان للأعضاء</label></div>
+    <label>رقم التليفون (اختياري)</label><input id="pr-phone" value="${esc(p.phone || "")}" placeholder="+46...">
+    <div class="check-row"><input type="checkbox" id="pr-show-phone" ${p.show_phone ? "checked" : ""}>
+      <label for="pr-show-phone" style="margin:0">إظهار رقم التليفون للأعضاء</label></div>
     <label>رقم الواتساب (اختياري)</label><input id="pr-whatsapp" value="${esc(p.whatsapp || "")}" placeholder="+46...">
     <div class="check-row"><input type="checkbox" id="pr-show-whatsapp" ${p.show_whatsapp ? "checked" : ""}>
       <label for="pr-show-whatsapp" style="margin:0">إظهار رقم الواتساب للأعضاء</label></div>
-    <p class="muted">العنوان والرقم مخفيين أصلاً، ومش هيظهروا لحد إلا لو فعّلت الإظهار بنفسك.</p>
+    <p class="muted">العنوان والأرقام مخفيين أصلاً، ومش هيظهروا للأعضاء إلا لو فعّلت إظهار كل واحد بنفسك. الأدمن الرئيسي وحده يقدر يطّلع عليهم عند الطوارئ لحماية المجتمع، ومساعدين الأدمن والأعضاء ما يشوفوش المخفي.</p>
     <button class="btn btn-primary" id="pr-save">احفظ البروفايل</button>
   </div>
   <div class="card">
@@ -1338,27 +1378,28 @@ function afterProfile() {
       height_cm: $("#pr-height").value ? Number($("#pr-height").value) : null,
       city: $("#pr-city").value.trim(), origin_city: $("#pr-origin").value.trim(),
       job: $("#pr-job").value.trim(), bio: $("#pr-bio").value.trim(),
-      show_address: $("#pr-show-address").checked, show_whatsapp: $("#pr-show-whatsapp").checked
+      show_address: $("#pr-show-address").checked, show_phone: $("#pr-show-phone").checked, show_whatsapp: $("#pr-show-whatsapp").checked
     };
     if (pendingPhoto) patch.photo_url = pendingPhoto;
-    const address = $("#pr-address").value.trim(), whatsapp = $("#pr-whatsapp").value.trim();
+    const address = $("#pr-address").value.trim(), phone = $("#pr-phone").value.trim(), whatsapp = $("#pr-whatsapp").value.trim();
     if (mode === "supabase") {
       try {
         await sbUpdate("profiles", me.id, patch);
       } catch (e) {
         // لو قاعدة البيانات لسه ناقصها أعمدة، نحفظ الأساسي بدل ما يضيع الكل
         if (/column|schema cache/i.test(String(e && e.message))) {
-          await sbUpdate("profiles", me.id, {
-            display_name: patch.display_name, city: patch.city, bio: patch.bio,
-            ...(pendingPhoto ? { photo_url: pendingPhoto } : {})
-          });
-          toast("اتحفظ الأساسي، وباقي البيانات هتتفعل بعد تحديث قاعدة البيانات");
+          const { show_phone, ...withoutPhoneFlag } = patch;
+          await sbUpdate("profiles", me.id, withoutPhoneFlag);
+          toast("اتحفظ البروفايل، وإظهار التليفون هيتفعل بعد تحديث قاعدة البيانات");
         } else return;
       }
-      const { error: privErr } = await sb.from("profile_private").upsert({ id: me.id, address, whatsapp });
+      let { error: privErr } = await sb.from("profile_private").upsert({ id: me.id, address, phone, whatsapp });
+      if (privErr && /phone|column|schema cache/i.test(String(privErr.message || ""))) {
+        ({ error: privErr } = await sb.from("profile_private").upsert({ id: me.id, address, whatsapp }));
+      }
       if (privErr) console.warn("profile_private", privErr.message);
     } else {
-      Object.assign(myProfile(), patch, { address, whatsapp });
+      Object.assign(myProfile(), patch, { address, phone, whatsapp });
       me.name = patch.display_name; if (pendingPhoto) me.photo = pendingPhoto;
     }
     toast("اتحفظ البروفايل"); refresh();
@@ -1649,9 +1690,11 @@ function settingsHTML(inApp) {
   <div class="card"><h3>🔒 الخصوصية</h3>
     <div class="check-row"><input type="checkbox" id="set-show-address" ${p.show_address?"checked":""}>
       <label for="set-show-address" style="margin:0">إظهار العنوان للأعضاء</label></div>
+    <div class="check-row"><input type="checkbox" id="set-show-phone" ${p.show_phone?"checked":""}>
+      <label for="set-show-phone" style="margin:0">إظهار رقم التليفون للأعضاء</label></div>
     <div class="check-row"><input type="checkbox" id="set-show-whatsapp" ${p.show_whatsapp?"checked":""}>
       <label for="set-show-whatsapp" style="margin:0">إظهار رقم الواتساب للأعضاء</label></div>
-    <p class="muted">العنوان والرقم مخفيين أصلاً، ومش هيظهروا لحد إلا لو فعّلت الإظهار بنفسك.</p>
+    <p class="muted">العنوان والأرقام مخفيين أصلاً، ومش هيظهروا للأعضاء إلا لو فعّلت إظهار كل واحد بنفسك. الأدمن الرئيسي وحده يقدر يطّلع عليهم عند الطوارئ لحماية المجتمع، ومساعدين الأدمن والأعضاء ما يشوفوش المخفي.</p>
   </div>
   <div class="card"><h3>🔔 التنبيهات</h3>
     <div class="check-row"><input type="checkbox" id="set-notif" ${SET.get("notif","on")!=="off"?"checked":""}>
@@ -1748,11 +1791,25 @@ function bindSettings(root, inApp) {
   loadStorageStats(root);
   if (!inApp) return;
   const savePrivacy = async () => {
-    const patch = { show_address: $("#set-show-address", root).checked, show_whatsapp: $("#set-show-whatsapp", root).checked };
-    if (mode === "supabase") { try { await sbUpdate("profiles", me.id, patch); } catch (e) { return; } }
+    const patch = { show_address: $("#set-show-address", root).checked,
+      show_phone: $("#set-show-phone", root).checked,
+      show_whatsapp: $("#set-show-whatsapp", root).checked };
+    if (mode === "supabase") {
+      try { await sbUpdate("profiles", me.id, patch); }
+      catch (e) {
+        if (/show_phone|column|schema cache/i.test(String(e && e.message))) {
+          const { show_phone, ...withoutPhoneFlag } = patch;
+          try { await sbUpdate("profiles", me.id, withoutPhoneFlag); } catch (e2) { return; }
+          Object.assign(myProfile(), withoutPhoneFlag);
+          toast("اتحفظت الخصوصية، وإظهار التليفون هيتفعل بعد تحديث قاعدة البيانات");
+          return;
+        }
+        return;
+      }
+    }
     Object.assign(myProfile(), patch); saveLocal(); toast("اتحفظت إعدادات الخصوصية");
   };
-  ["#set-show-address", "#set-show-whatsapp"].forEach((sel) => { const el = $(sel, root); if (el) el.addEventListener("change", savePrivacy); });
+  ["#set-show-address", "#set-show-phone", "#set-show-whatsapp"].forEach((sel) => { const el = $(sel, root); if (el) el.addEventListener("change", savePrivacy); });
   const notif = $("#set-notif", root);
   if (notif) notif.addEventListener("change", () => { SET.set("notif", notif.checked ? "on" : "off"); render(); });
   const logout = $("#set-logout", root);

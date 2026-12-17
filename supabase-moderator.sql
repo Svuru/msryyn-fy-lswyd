@@ -106,12 +106,17 @@ create policy group_members_leave on public.group_members for delete to authenti
   using (member_id = auth.uid() or public.is_moderator());
 
 -- شارة مساعد الأدمن تظهر في البروفايلات العامة
+alter table public.profiles add column if not exists account_status text not null default 'active';
+alter table public.profiles add column if not exists show_phone boolean not null default false;
+alter table public.profile_private add column if not exists phone text not null default '';
 drop view if exists public.public_profiles;
 create view public.public_profiles as
 select p.id, p.display_name, p.photo_url, p.age, p.height_cm, p.city,
        p.origin_city, p.job, p.bio, p.created_at, p.is_admin, p.is_moderator,
-       case when p.show_address then pr.address else null end as address,
-       case when p.show_whatsapp then pr.whatsapp else null end as whatsapp
+       p.account_status, p.show_address, p.show_phone, p.show_whatsapp,
+       case when p.show_address then nullif(pr.address, '') else null end as address,
+       case when p.show_phone then nullif(pr.phone, '') else null end as phone,
+       case when p.show_whatsapp then nullif(pr.whatsapp, '') else null end as whatsapp
 from public.profiles p
 left join public.profile_private pr on pr.id = p.id;
 revoke all on public.public_profiles from anon;

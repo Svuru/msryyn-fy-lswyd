@@ -310,3 +310,6 @@ html[data-theme="dark"] .update-banner,html[data-theme="pharaoh"] .update-banner
 .storage-fill{display:block;height:100%;background:var(--green,#1d7a4f);border-radius:999px;transition:width .4s ease}
 .storage-fill-warn{background:#c0392b}
 .storage-warn{color:#c0392b;font-weight:700}
+
+.admin-private-box{border:1px dashed var(--border,#c9b896);border-radius:14px;padding:.7rem;margin:.7rem 0;background:rgba(247,201,72,.08)}
+.admin-private-box p{margin:.35rem 0}

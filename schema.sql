@@ -21,6 +21,7 @@ create table if not exists public.profiles (
   job text not null default '',
   bio text not null default '',
   show_address boolean not null default false,
+  show_phone boolean not null default false,
   show_whatsapp boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -31,6 +32,7 @@ create table if not exists public.profiles (
 create table if not exists public.profile_private (
   id uuid primary key references auth.users(id) on delete cascade,
   address text not null default '',
+  phone text not null default '',
   whatsapp text not null default ''
 );
 
@@ -45,8 +47,10 @@ create table if not exists public.member_photos (
 create or replace view public.public_profiles as
 select p.id, p.display_name, p.photo_url, p.age, p.height_cm, p.city,
        p.origin_city, p.job, p.bio, p.created_at,
-       case when p.show_address then pr.address else null end as address,
-       case when p.show_whatsapp then pr.whatsapp else null end as whatsapp
+       p.show_address, p.show_phone, p.show_whatsapp,
+       case when p.show_address then nullif(pr.address, '') else null end as address,
+       case when p.show_phone then nullif(pr.phone, '') else null end as phone,
+       case when p.show_whatsapp then nullif(pr.whatsapp, '') else null end as whatsapp
 from public.profiles p
 left join public.profile_private pr on pr.id = p.id;
 
