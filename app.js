@@ -58,6 +58,15 @@ const isModerator = () => mode === "supabase" && !!me && me.is_moderator === tru
 const canModerate = () => isAdmin() || isModerator();
 const roleBadge = (p) => !p ? "" : (p.is_admin ? ' <span class="tag tag-gold">🛡️ أدمن</span>'
   : (p.is_moderator ? ' <span class="tag">🛡️ مساعد أدمن</span>' : ""));
+/* حالة الحساب: active / frozen / banned / closed — الأدمن الرئيسي وحده يغيّرها */
+const accountStatus = (prof) => (prof && prof.account_status) || "active";
+const statusBadge = (prof) => ({ frozen: ' <span class="tag tag-red">🧊 مجمد</span>',
+  banned: ' <span class="tag tag-red">🚫 محظور</span>',
+  closed: ' <span class="tag tag-red">🔒 حساب مقفول</span>' }[accountStatus(prof)] || "");
+const myStatus = () => (me && me.account_status) || "active";
+const statusMessage = () => ({ frozen: "حسابك مجمد مؤقتاً من إدارة البرنامج، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل دلوقتي. تقدر تتصفح بس، ولو شايف إن ده غلط تواصل مع الإدارة.",
+  banned: "حسابك محظور من إدارة البرنامج عشان مخالفة التعليمات، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل. تقدر تتصفح بس، ولو شايف إن ده غلط تواصل مع الإدارة.",
+  closed: "حسابك مقفول من إدارة البرنامج، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل. لو شايف إن ده غلط تواصل مع الإدارة." }[myStatus()] || "");
 let view = { name: "home", params: {} };
 let openSecretConvId = null;   // المحادثة السرية المفتوحة دلوقتي (للتحديث اللحظي)
 let livePending = false;       // تحديث لحظي مستني قفل نافذة مفتوحة
@@ -137,7 +146,10 @@ function toast(msg) {
 // النشر والكتابة للمسجلين بس: الزائر والمعاينة يتصفحوا بس،
 // وأي محاولة نشر ترجعهم لشاشة الدخول برسالة واضحة.
 function requireAccount(what = "تنشر") {
-  if (mode === "supabase" && me && me.id) return true;
+  if (mode === "supabase" && me && me.id) {
+    if (myStatus() !== "active" && !isMainAdmin()) { toast(statusMessage()); return false; }
+    return true;
+  }
   toast(`لازم تسجل دخولك بحسابك الأول عشان ${what}.`);
   exitToLogin();
   return false;
@@ -286,12 +298,13 @@ async function loadSupabaseData() {
   // بياناتي الخاصة (العنوان/الرقم) بتتقرا من الجدول الخاص لصاحبها بس
   const mine = profileById(me.id);
   if (mine && myPrivate) { mine.address = myPrivate.address || ""; mine.whatsapp = myPrivate.whatsapp || ""; }
-  if (mine) { me.name = mine.display_name; me.photo = mine.photo_url; if (mine.is_admin) me.is_admin = true; if (mine.is_moderator) me.is_moderator = true; }
+  if (mine) { me.name = mine.display_name; me.photo = mine.photo_url; if (mine.is_admin) me.is_admin = true; if (mine.is_moderator) me.is_moderator = true; me.account_status = mine.account_status || "active"; }
   try {
-    let { data: own, error } = await sb.from("profiles").select("is_admin,is_moderator").eq("id", me.id).maybeSingle();
+    let { data: own, error } = await sb.from("profiles").select("is_admin,is_moderator,account_status").eq("id", me.id).maybeSingle();
     if (error) ({ data: own } = await sb.from("profiles").select("is_admin").eq("id", me.id).maybeSingle());
     if (own && own.is_admin) me.is_admin = true;
     if (own && own.is_moderator) me.is_moderator = true;
+    if (own && own.account_status) me.account_status = own.account_status;
   } catch (e) {}
 }
 
@@ -530,7 +543,9 @@ function render() {
   const views = { home: viewHome, groups: viewGroups, group: viewGroup, people: viewPeople,
     person: viewPerson, messages: viewMessages, dm: viewDM, profile: viewProfile,
     services: viewServices, match: viewMatch, calendar: viewCalendar, notifications: viewNotifications, settings: viewSettings };
-  $("#main").innerHTML = (views[view.name] || viewHome)();
+  const banner = (mode === "supabase" && myStatus() !== "active" && !isMainAdmin())
+    ? `<div class="status-banner" role="alert">${esc(statusMessage())}</div>` : "";
+  $("#main").innerHTML = banner + (views[view.name] || viewHome)();
   const after = { home: afterHome, groups: afterGroups, group: afterGroup, people: afterPeople,
     messages: afterMessages, dm: afterDM, profile: afterProfile, services: afterServices,
     match: afterMatch, calendar: afterCalendar, notifications: afterNotifications, person: afterPerson, settings: afterSettings };
@@ -928,9 +943,9 @@ function viewPeople() {
     </div>
     <p class="muted">${list.length} عضو</p>
     ${list.length ? list.map((p) => `<div class="card row">${avatarHTML(p)}
-      <div><strong>${nameLink(p.id, p.display_name || "عضو جديد")}</strong>${roleBadge(p)}
+      <div><strong>${nameLink(p.id, p.display_name || "عضو جديد")}</strong>${roleBadge(p)}${statusBadge(p)}
       <div class="muted">${[p.city, p.job, p.age ? p.age + " سنة" : ""].filter(Boolean).map(esc).join(" · ")}</div></div>
-      <button class="btn btn-small" style="margin-inline-start:auto" data-person="${p.id}">البروفايل</button>${isMainAdmin() && p.id !== me.id && !p.is_admin ? `<button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل الترقية" : "رقّيه مساعد أدمن"}</button>` : ""}</div>`).join("")
+      <button class="btn btn-small" style="margin-inline-start:auto" data-person="${p.id}">البروفايل</button>${isMainAdmin() && p.id !== me.id && !p.is_admin ? `<button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل الترقية" : "رقّيه مساعد أدمن"}</button>` : ""}${adminStatusButtons(p)}</div>`).join("")
       : emptyBox("مفيش أعضاء مطابقين لسه. البرنامج بيبدأ فاضي وبيكبر بأعضائه.")}`;
   } else {
     body = `<button class="btn btn-primary" id="newFamilyBtn">+ اعمل عيلة</button>
@@ -948,6 +963,34 @@ function viewPeople() {
     <button class="chip ${peopleTab === "people" ? "active" : ""}" data-people-tab="people">الناس</button>
     <button class="chip ${peopleTab === "families" ? "active" : ""}" data-people-tab="families">العائلات</button>
   </div>${body}`;
+}
+/* أزرار تجميد/حظر/إغلاق الحساب — للأدمن الرئيسي فقط */
+function adminStatusButtons(prof) {
+  if (!isMainAdmin() || !prof || prof.id === me.id || prof.is_admin) return "";
+  const st = accountStatus(prof);
+  const btn = (action, label, danger) => `<button class="btn btn-small ${danger ? "btn-danger" : "btn-primary"}" data-account-status="${action}" data-target="${prof.id}">${label}</button>`;
+  return `<span class="admin-status-actions">${st === "frozen" ? btn("active", "فك التجميد") : btn("frozen", "🧊 تجميد الحساب", true)}${st === "banned" ? btn("active", "فك الحظر") : btn("banned", "🚫 حظر الحساب", true)}${st === "closed" ? btn("active", "إعادة فتح الحساب") : btn("closed", "🔒 إغلاق الحساب", true)}</span>`;
+}
+function bindAccountStatus() {
+  $$("[data-account-status]").forEach((b) => b.addEventListener("click", async () => {
+    if (!isMainAdmin()) { toast("إجراءات الحسابات للأدمن الرئيسي بس"); return; }
+    const target = profileById(b.dataset.target);
+    if (!target || target.id === me.id || target.is_admin) return;
+    const next = b.dataset.accountStatus;
+    const asks = { frozen: "تجمّد حساب العضو ده؟ مش هيقدر ينشر أو يعلّق أو يبعت رسايل لحد ما تفك التجميد.",
+      banned: "تحظر حساب العضو ده؟ مش هيقدر ينشر أو يعلّق أو يبعت رسايل لحد ما تفك الحظر.",
+      closed: "تقفل حساب العضو ده نهائياً؟ مش هيقدر يستخدم البرنامج لحد ما تعيد فتحه.",
+      active: "ترجع حساب العضو ده نشط من جديد؟" };
+    if (!confirm(asks[next] || asks.active)) return;
+    try {
+      const { data: updated, error } = await sb.from("profiles")
+        .update({ account_status: next }).eq("id", target.id).select();
+      if (error) { toast(friendlyError(error)); return; }
+      if (!updated || !updated.length) { toast("إجراءات الحسابات للأدمن الرئيسي بس"); return; }
+    } catch (e) { return; }
+    toast({ frozen: "اتجمد الحساب", banned: "اتحظر الحساب", closed: "اتقفل الحساب", active: "رجع الحساب نشط" }[next]);
+    refresh();
+  }));
 }
 function bindToggleModerator() {
   $$("[data-toggle-mod]").forEach((b) => b.addEventListener("click", async () => {
@@ -968,7 +1011,7 @@ function bindToggleModerator() {
   }));
 }
 function afterPeople() {
-  bindToggleModerator();
+  bindToggleModerator(); bindAccountStatus();
   $$("[data-people-tab]").forEach((b) => b.addEventListener("click", () => { peopleTab = b.dataset.peopleTab; render(); }));
   const search = $("#peopleSearch");
   if (search) search.addEventListener("input", () => { peopleSearch = search.value; const pos = search.selectionStart; render(); const s = $("#peopleSearch"); s.focus(); s.setSelectionRange(pos, pos); });
@@ -1023,7 +1066,7 @@ function viewPerson() {
   return `<button class="btn btn-small" id="backPeople">→ الناس</button>
   <div class="card" style="text-align:center">
     <div style="display:flex;justify-content:center">${avatarHTML(p)}</div>
-    <h2>${esc(p.display_name || "عضو جديد")}${roleBadge(p)}</h2>
+    <h2>${esc(p.display_name || "عضو جديد")}${roleBadge(p)}${statusBadge(p)}</h2>
     <p class="muted">${[p.city, p.origin_city ? "من " + p.origin_city : "", p.job].filter(Boolean).map(esc).join(" · ")}</p>
     <p>${[p.age ? "السن: " + p.age : "", p.height_cm ? "الطول: " + p.height_cm + " سم" : ""].filter(Boolean).join(" · ")}</p>
     ${p.bio ? `<p>${esc(p.bio)}</p>` : ""}
@@ -1032,14 +1075,14 @@ function viewPerson() {
     ${!isMe ? `<div class="actions" style="justify-content:center">
       <button class="btn btn-primary btn-small" id="dmBtn">💬 رسالة خاصة</button>
       <button class="btn btn-small" id="reportBtn">🚩 إبلاغ</button>
-      ${isMainAdmin() && !p.is_admin ? `<button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل ترقية مساعد الأدمن" : "رقّيه مساعد أدمن"}</button>` : ""}</div>` : ""}
+      ${isMainAdmin() && !p.is_admin ? `<button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل ترقية مساعد الأدمن" : "رقّيه مساعد أدمن"}</button>` : ""}${adminStatusButtons(p)}</div>` : ""}
   </div>
   ${sectionHead("🖼️ معرض الصور")}
   ${gallery.length ? `<div class="gallery">${gallery.map((g) => `<img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>`
     : emptyBox("لسه مفيش صور في المعرض.")}`;
 }
 function afterPerson() {
-  bindToggleModerator();
+  bindToggleModerator(); bindAccountStatus();
   $("#backPeople").addEventListener("click", () => go("people"));
   const dm = $("#dmBtn"); if (dm) dm.addEventListener("click", () => go("dm", { id: view.params.id }));
   const rep = $("#reportBtn");
@@ -1570,8 +1613,13 @@ const SET = {
   get(k, d) { try { return localStorage.getItem("msryyn-" + k) ?? d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("msryyn-" + k, v); } catch (e) {} }
 };
+const THEMES = [["default", "🇪🇬🇸🇪 مصر والسويد"], ["pharaoh", "𓂀 فرعوني دهبي"], ["dark", "🌙 ليلي"],
+  ["calm", "☀️ نهاري هادي"], ["nile", "🌿 أخضر النيل"]];
 function applyTheme() {
-  document.documentElement.dataset.theme = SET.get("theme", "light");
+  let t = SET.get("theme", "default");
+  if (t === "light") t = "default";
+  if (!THEMES.some(([c]) => c === t)) t = "default";
+  document.documentElement.dataset.theme = t;
 }
 applyTheme();
 function settingsHTML(inApp) {
@@ -1584,9 +1632,11 @@ function settingsHTML(inApp) {
         `<button type="button" class="lang-btn ${lang===c?"active":""}" data-lang="${c}">${n}</button>`).join("")}
     </div>
   </div>
-  <div class="card"><h3>🎨 المظهر</h3>
-    <div class="check-row"><input type="checkbox" id="set-theme" ${SET.get("theme","light")==="dark"?"checked":""}>
-      <label for="set-theme" style="margin:0">الوضع الليلي</label></div>
+  <div class="card"><h3>🎨 الثيمات والمظهر</h3>
+    <p class="muted">اختار ثيم يعجبك، وهيتطبق على طول ويتحفظ على جهازك.</p>
+    <div class="theme-grid">
+      ${THEMES.map(([c, n]) => `<button type="button" class="theme-btn theme-swatch-${c} ${(SET.get("theme","default")==="light"?"default":SET.get("theme","default"))===c?"active":""}" data-theme-choice="${c}"><span class="theme-preview" aria-hidden="true"></span>${n}</button>`).join("")}
+    </div>
   </div>
   ${inApp ? `
   <div class="card"><h3>🔒 الخصوصية</h3>
@@ -1604,8 +1654,17 @@ function settingsHTML(inApp) {
     <p class="muted">${mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة: بياناتك على جهازك بس"}${me && me.email ? " · " + esc(me.email) : ""}</p>
     <button class="btn btn-danger" id="set-logout">تسجيل الخروج</button>
   </div>` : ""}
-  <div class="card"><h3>ℹ️ حول البرنامج</h3>
-    <p class="muted">مصريين في السويد — مكان دافي يجمعنا على الفرح والونس والسند، ونفضل قريبين من بعض في المناسبات والاحتياج وكل أيامنا الحلوة هنا.</p>
+  <div class="card about-pharaoh">
+    <div class="about-glyphs" aria-hidden="true">𓂀 𓆣 𓋹 𓅓 𓆑 𓇋 𓏏 𓊵</div>
+    <div class="about-pyramids" aria-hidden="true"><span class="pyr pyr-big"></span><span class="pyr pyr-small"></span><span class="about-sun"></span></div>
+    <h3>ℹ️ حول البرنامج</h3>
+    <p class="about-app">مصريين في السويد</p>
+    <p>مكان دافي يجمعنا على الفرح والونس والسند، ونفضل قريبين من بعض في المناسبات والاحتياج وكل أيامنا الحلوة هنا.</p>
+    <p class="about-built">اللي بنى البرنامج ده هو</p>
+    <p class="about-name" dir="ltr">Amir Ali</p>
+    <p class="about-brand">تحت اسم <strong dir="ltr">Egy Cloud</strong> ☁️</p>
+    <p class="about-contact">للتواصل: <a href="mailto:egycloud.tech@gmail.com" dir="ltr">egycloud.tech@gmail.com</a></p>
+    <div class="about-glyphs" aria-hidden="true">𓊵 𓏏 𓇋 𓆑 𓅓 𓋹 𓆣 𓂀</div>
   </div>`;
 }
 function bindSettings(root, inApp) {
@@ -1613,8 +1672,11 @@ function bindSettings(root, inApp) {
     if (window.MSRYYN_I18N) MSRYYN_I18N.setLang(b.dataset.lang);
     $$("[data-lang]", root).forEach((x) => x.classList.toggle("active", x === b));
   }));
-  const theme = $("#set-theme", root);
-  if (theme) theme.addEventListener("change", () => { SET.set("theme", theme.checked ? "dark" : "light"); applyTheme(); });
+  $$("[data-theme-choice]", root).forEach((b) => b.addEventListener("click", () => {
+    SET.set("theme", b.dataset.themeChoice); applyTheme();
+    $$("[data-theme-choice]", root).forEach((x) => x.classList.toggle("active", x === b));
+    toast("اتطبق الثيم الجديد");
+  }));
   if (!inApp) return;
   const savePrivacy = async () => {
     const patch = { show_address: $("#set-show-address", root).checked, show_whatsapp: $("#set-show-whatsapp", root).checked };

@@ -186,3 +186,71 @@ html[data-theme="dark"] .read-tick.seen{color:#5fd598}
 .profile-link{cursor:pointer}
 .profile-link:hover{text-decoration:underline}
 span.avatar.profile-link:hover{text-decoration:none;outline:2px solid var(--gold)}
+
+/* ===== الثيمات ===== */
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.theme-btn{display:flex;align-items:center;gap:.55rem;padding:.65rem;border:1.5px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font-weight:700;text-align:start}
+.theme-btn.active{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,39,.45)}
+.theme-preview{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
+.theme-swatch-default .theme-preview{background:conic-gradient(#ce1126 0 25%,#fecc00 25% 50%,#006aa7 50% 75%,#0b6e4f 75% 100%)}
+.theme-swatch-pharaoh .theme-preview{background:conic-gradient(#d4af37 0 40%,#0b1e3a 40% 75%,#8a6d1f 75% 100%)}
+.theme-swatch-dark .theme-preview{background:conic-gradient(#141a17 0 60%,#fecc00 60% 75%,#33413a 75% 100%)}
+.theme-swatch-calm .theme-preview{background:conic-gradient(#fdf6e3 0 50%,#a8c8e8 50% 80%,#f7c948 80% 100%)}
+.theme-swatch-nile .theme-preview{background:conic-gradient(#0b6e4f 0 45%,#2e9e77 45% 75%,#c9a227 75% 100%)}
+
+/* فرعوني دهبي */
+html[data-theme="pharaoh"]{--green:#8a6d1f;--green-dark:#d4af37;--gold:#d4af37;--bg:#0b1e3a;--card:#12294d;--text:#f5e9c9;--muted:#c9b98a;--border:#2c4a7c;--shadow:0 4px 16px rgba(0,0,0,.5)}
+html[data-theme="pharaoh"] body{background:radial-gradient(circle at 85% 0%,rgba(212,175,55,.35),transparent 26rem),radial-gradient(circle at 5% 90%,rgba(212,175,55,.18),transparent 28rem),linear-gradient(170deg,#0b1e3a 0%,#081426 55%,#1a1206 100%);background-attachment:fixed}
+html[data-theme="pharaoh"] .card,html[data-theme="pharaoh"] .quick,html[data-theme="pharaoh"] .empty,html[data-theme="pharaoh"] .chip,html[data-theme="pharaoh"] .btn,html[data-theme="pharaoh"] .modal-card,html[data-theme="pharaoh"] .bottom-nav,html[data-theme="pharaoh"] .icon-btn,html[data-theme="pharaoh"] .media-panel,html[data-theme="pharaoh"] .sticker,html[data-theme="pharaoh"] .calendar-grid .day,html[data-theme="pharaoh"] .radio-card{background:var(--card);color:var(--text)}
+html[data-theme="pharaoh"] input,html[data-theme="pharaoh"] select,html[data-theme="pharaoh"] textarea{background:#0e2242;color:var(--text)}
+html[data-theme="pharaoh"] .topbar{background:rgba(11,30,58,.94)}
+html[data-theme="pharaoh"] .btn-primary{background:linear-gradient(135deg,#d4af37,#8a6d1f);color:#1a1206;border-color:#d4af37}
+html[data-theme="pharaoh"] .chip.active{background:#d4af37;color:#1a1206;border-color:#d4af37}
+html[data-theme="pharaoh"] .nav-item.active{background:#1d3a66;color:#f0d98c}
+html[data-theme="pharaoh"] .chat-box{background:#0e2242}
+html[data-theme="pharaoh"] .msg .bubble{background:#1d3a66}
+html[data-theme="pharaoh"] .msg.mine .bubble{background:#3d3413}
+html[data-theme="pharaoh"] .login-card{background:linear-gradient(180deg,#12294d,#0b1e3a);color:var(--text)}
+html[data-theme="pharaoh"] .login-card h1{color:#f0d98c}
+html[data-theme="pharaoh"] .login-sub{color:var(--muted)}
+
+/* نهاري هادي */
+html[data-theme="calm"]{--green:#3a7ca5;--green-dark:#2c5f7c;--gold:#e0a800;--bg:#fdfaf2;--card:#fffdf7;--text:#33424f;--muted:#7d8b96;--border:#e8e0cc}
+html[data-theme="calm"] body{background:radial-gradient(circle at 90% 0%,rgba(247,201,72,.30),transparent 28rem),radial-gradient(circle at 5% 95%,rgba(168,200,232,.35),transparent 30rem),linear-gradient(170deg,#fffdf4 0%,#fdfaf2 50%,#eef5fb 100%);background-attachment:fixed}
+html[data-theme="calm"] .nav-item.active{background:#e3eff7;color:#2c5f7c}
+html[data-theme="calm"] .chip.active{background:#3a7ca5;border-color:#3a7ca5}
+
+/* أخضر النيل */
+html[data-theme="nile"]{--green:#0b6e4f;--green-dark:#06402e;--gold:#c9a227;--bg:#eef7f1;--card:#fbfffc;--text:#17352a;--muted:#5d7a6c;--border:#cfe5d8}
+html[data-theme="nile"] body{background:radial-gradient(circle at 90% 0%,rgba(201,162,39,.28),transparent 26rem),radial-gradient(circle at 0% 90%,rgba(11,110,79,.28),transparent 30rem),linear-gradient(170deg,#f2faf4 0%,#e6f4ec 55%,#d9efe3 100%);background-attachment:fixed}
+html[data-theme="nile"] .nav-item.active{background:#d3ecdd;color:#06402e}
+
+/* ليلي: عناصر بيضا ثابتة */
+html[data-theme="dark"] .card,html[data-theme="dark"] .quick,html[data-theme="dark"] .empty,html[data-theme="dark"] .chip,html[data-theme="dark"] .modal-card,html[data-theme="dark"] .media-panel,html[data-theme="dark"] .sticker,html[data-theme="dark"] .calendar-grid .day,html[data-theme="dark"] .radio-card{background:var(--card);color:var(--text)}
+html[data-theme="dark"] .chat-box{background:#171f1b}
+html[data-theme="dark"] .msg .bubble{background:#26312b}
+html[data-theme="dark"] .msg.mine .bubble{background:#1e4034}
+
+/* بانر حالة الحساب + أزرار الأدمن */
+.status-banner{background:#fdecea;border:1.5px solid var(--red);color:#7a1a15;border-radius:14px;padding:.8rem 1rem;margin:.6rem 0;font-weight:700}
+html[data-theme="pharaoh"] .status-banner,html[data-theme="dark"] .status-banner{background:#3d1714;color:#f3c1bc}
+.admin-status-actions{display:inline-flex;flex-wrap:wrap;gap:.35rem}
+
+/* ===== حول البرنامج — فرعوني فانتازيا ===== */
+.about-pharaoh{position:relative;overflow:hidden;text-align:center;color:#f5e9c9;border:2px solid #d4af37;background:
+  radial-gradient(circle at 50% -10%,rgba(212,175,55,.55),transparent 55%),
+  radial-gradient(circle at 8% 110%,rgba(212,175,55,.25),transparent 45%),
+  linear-gradient(175deg,#16294d 0%,#0b1e3a 45%,#060f22 78%,#1a1206 100%)}
+.about-pharaoh h3{color:#f0d98c;font-size:1.3rem}
+.about-glyphs{color:rgba(212,175,55,.75);letter-spacing:.35em;font-size:1.05rem;margin:.3rem 0}
+.about-pyramids{position:relative;height:74px;margin:.4rem auto .2rem;max-width:300px}
+.about-pyramids .pyr{position:absolute;bottom:0;width:0;height:0;border-style:solid}
+.pyr-big{inset-inline-start:18%;border-width:0 62px 68px 62px;border-color:transparent transparent #c9a227 transparent;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.pyr-small{inset-inline-end:14%;border-width:0 40px 44px 40px;border-color:transparent transparent #8a6d1f transparent}
+.about-sun{position:absolute;top:0;inset-inline-end:6%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#ffe9a3,#d4af37 65%,rgba(212,175,55,0) 72%);box-shadow:0 0 26px 8px rgba(212,175,55,.55)}
+.about-app{font-size:1.45rem;font-weight:900;color:#fff3cf;margin:.2rem 0}
+.about-built{color:#c9b98a;margin-bottom:0}
+.about-name{font-size:1.9rem;font-weight:900;letter-spacing:.04em;margin:.1rem 0;background:linear-gradient(180deg,#ffe9a3,#d4af37 60%,#8a6d1f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.about-brand{font-size:1.1rem}
+.about-brand strong{color:#f0d98c}
+.about-contact a{color:#ffe9a3;font-weight:800;word-break:break-all}
