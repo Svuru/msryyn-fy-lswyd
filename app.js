@@ -52,6 +52,12 @@ let mode = null;             // 'supabase' | 'preview'
 let me = null;               // {id, name, photo, email}
 const ADMIN_EMAIL = "miro@outlook.ie";
 const isAdmin = () => mode === "supabase" && !!me && (me.is_admin === true || (me.email || "").toLowerCase() === ADMIN_EMAIL);
+/* الأدمن الرئيسي ميرو وحده يرقّي وينزّل مساعدين الأدمن */
+const isMainAdmin = () => mode === "supabase" && !!me && (me.email || "").toLowerCase() === ADMIN_EMAIL;
+const isModerator = () => mode === "supabase" && !!me && me.is_moderator === true && !isAdmin();
+const canModerate = () => isAdmin() || isModerator();
+const roleBadge = (p) => !p ? "" : (p.is_admin ? ' <span class="tag tag-gold">🛡️ أدمن</span>'
+  : (p.is_moderator ? ' <span class="tag">🛡️ مساعد أدمن</span>' : ""));
 let view = { name: "home", params: {} };
 let openSecretConvId = null;   // المحادثة السرية المفتوحة دلوقتي (للتحديث اللحظي)
 let livePending = false;       // تحديث لحظي مستني قفل نافذة مفتوحة
@@ -280,8 +286,13 @@ async function loadSupabaseData() {
   // بياناتي الخاصة (العنوان/الرقم) بتتقرا من الجدول الخاص لصاحبها بس
   const mine = profileById(me.id);
   if (mine && myPrivate) { mine.address = myPrivate.address || ""; mine.whatsapp = myPrivate.whatsapp || ""; }
-  if (mine) { me.name = mine.display_name; me.photo = mine.photo_url; if (mine.is_admin) me.is_admin = true; }
-  try { const { data: own } = await sb.from("profiles").select("is_admin").eq("id", me.id).maybeSingle(); if (own && own.is_admin) me.is_admin = true; } catch (e) {}
+  if (mine) { me.name = mine.display_name; me.photo = mine.photo_url; if (mine.is_admin) me.is_admin = true; if (mine.is_moderator) me.is_moderator = true; }
+  try {
+    let { data: own, error } = await sb.from("profiles").select("is_admin,is_moderator").eq("id", me.id).maybeSingle();
+    if (error) ({ data: own } = await sb.from("profiles").select("is_admin").eq("id", me.id).maybeSingle());
+    if (own && own.is_admin) me.is_admin = true;
+    if (own && own.is_moderator) me.is_moderator = true;
+  } catch (e) {}
 }
 
 async function sbInsert(table, row) {
@@ -296,6 +307,28 @@ async function sbUpdate(table, id, patch, idCol = "id") {
 async function sbDelete(table, id, idCol = "id") {
   const { error } = await sb.from(table).delete().eq(idCol, id);
   if (error) { toast(friendlyError(error)); throw error; }
+}
+/* حذف المحتوى المنشور: صاحب المحتوى يمسح حاجته، والأدمن وحده يمسح حاجة غيره */
+const canDelete = (ownerId) => {
+  if (!me) return false;
+  if (ownerId === me.id) return true;
+  if (!canModerate()) return false;
+  const owner = profileById(ownerId);
+  return !(owner && owner.is_admin) || isMainAdmin();
+};
+async function deleteContent(table, id, ownerId, confirmMsg, localRemove) {
+  if (!canDelete(ownerId)) { toast("مسح حاجة غيرك للأدمن أو مساعد الأدمن بس"); return false; }
+  if (!confirm(confirmMsg)) return false;
+  try {
+    if (mode === "supabase") {
+      const { data: gone, error } = await sb.from(table).delete().eq("id", id).select();
+      if (error) { toast(friendlyError(error)); return false; }
+      if (!gone || !gone.length) { toast("مسح حاجة غيرك للأدمن أو مساعد الأدمن بس"); return false; }
+    } else if (localRemove) localRemove();
+  } catch (e) { return false; }
+  toast("اتمسح");
+  refresh();
+  return true;
 }
 async function refresh() {
   if (mode === "supabase") await loadSupabaseData();
@@ -575,13 +608,13 @@ function postCard(p) {
       <button class="btn btn-small ${myReaction ? "btn-primary" : ""}" data-react="${p.id}">${reactionLabel}${congrats ? ` (${congrats})` : ""}</button>
       ${p.event_at ? `<button class="btn btn-small ${iAmComing ? "btn-primary" : ""}" data-rsvp="${p.id}">${iAmComing ? "✅ هحضر أكيد" : "هحضر"}</button>` : ""}
       <button class="btn btn-small" data-comments="${p.id}">💬 تعليقات (${comments.length})</button>
-      ${(p.author_id === me.id || isAdmin()) ? `<button class="btn btn-small" data-edit-post="${p.id}">✏️ تعديل</button>` : ""}
-      ${p.author_id === me.id ? `<button class="btn btn-small btn-danger" data-del-post="${p.id}">مسح</button>` : ""}
+      ${(p.author_id === me.id || canDelete(p.author_id)) ? `<button class="btn btn-small" data-edit-post="${p.id}">✏️ تعديل</button>` : ""}
+      ${canDelete(p.author_id) ? `<button class="btn btn-small btn-danger" data-del-post="${p.id}">🗑️ مسح</button>` : ""}
     </div>
     ${attendees.length ? `<p class="muted">الحاضرين: ${attendees.map((r) => nameLink(r.member_id)).join("، ")}</p>` : ""}
     <div data-comments-box="${p.id}" hidden>
       ${comments.map((c) => `<div class="row" style="margin:.45rem 0">${avatarHTML(profileById(c.author_id), true)}
-        <div><strong>${nameLink(c.author_id)}</strong> <span class="muted">${fmtTime(c.created_at)}</span><div>${esc(c.body)}</div></div></div>`).join("")}
+        <div><strong>${nameLink(c.author_id)}</strong> <span class="muted">${fmtTime(c.created_at)}</span><div>${esc(c.body)}</div></div>${canDelete(c.author_id) ? `<button class="btn btn-small btn-danger" style="margin-inline-start:auto" data-del-comment="${c.id}">🗑️ مسح</button>` : ""}</div>`).join("")}
       <div class="chat-composer"><input data-comment-input="${p.id}" placeholder="اكتب تعليق...">
       <button class="btn btn-primary btn-small" data-send-comment="${p.id}">ابعت</button></div>
     </div>
@@ -628,19 +661,23 @@ function bindPostCards() {
   $$("[data-edit-post]").forEach((b) => b.addEventListener("click", () => {
     const post = data.posts.find((x) => x.id === b.dataset.editPost);
     if (!post) return;
-    if (post.author_id !== me.id && !isAdmin()) { toast("تعديل البوست لصاحبه أو الأدمن بس"); return; }
+    if (!canDelete(post.author_id)) { toast("تعديل البوست لصاحبه أو الأدمن أو مساعد الأدمن بس"); return; }
     postForm(post.group_id || null, post);
   }));
   $$("[data-del-post]").forEach((b) => b.addEventListener("click", async () => {
-    if (!confirm("تمسح المنشور ده؟")) return;
-    if (mode === "supabase") await sbDelete("posts", b.dataset.delPost);
-    else data.posts = data.posts.filter((p) => p.id !== b.dataset.delPost);
-    refresh();
+    const post = data.posts.find((x) => x.id === b.dataset.delPost);
+    await deleteContent("posts", b.dataset.delPost, post && post.author_id,
+      "تمسح المنشور ده نهائياً؟", () => { data.posts = data.posts.filter((p) => p.id !== b.dataset.delPost); });
+  }));
+  $$("[data-del-comment]").forEach((b) => b.addEventListener("click", async () => {
+    const comment = data.comments.find((x) => x.id === b.dataset.delComment);
+    await deleteContent("comments", b.dataset.delComment, comment && comment.author_id,
+      "تمسح التعليق ده نهائياً؟", () => { data.comments = data.comments.filter((c) => c.id !== b.dataset.delComment); });
   }));
 }
 function postForm(groupId, existing = null) {
   if (!requireAccount(existing ? "تعدّل البوست" : "تنشر خبر")) return;
-  if (existing && existing.author_id !== me.id && !isAdmin()) { toast("تعديل البوست لصاحبه أو الأدمن بس"); return; }
+  if (existing && !canDelete(existing.author_id)) { toast("تعديل البوست لصاحبه أو الأدمن أو مساعد الأدمن بس"); return; }
   const localValue = (iso) => {
     if (!iso) return "";
     const d = new Date(iso); if (isNaN(d)) return "";
@@ -666,7 +703,7 @@ function postForm(groupId, existing = null) {
         if (mode === "supabase") {
           const { data: updated, error } = await sb.from("posts").update(fields).eq("id", existing.id).select();
           if (error) { toast(friendlyError(error)); return; }
-          if (!updated || !updated.length) { toast("تعديل البوست لصاحبه أو الأدمن بس"); return; }
+          if (!updated || !updated.length) { toast("تعديل البوست لصاحبه أو الأدمن أو مساعد الأدمن بس"); return; }
         } else Object.assign(existing, fields);
       } else {
         await sbInsert("posts", { author_id: me.id, group_id: groupId, ...fields });
@@ -683,7 +720,7 @@ function notifyGroupMembers(groupId, title, body) {
 }
 
 /* ---------- الشات (مجموعات / خاص / سري) ---------- */
-function messageBubble(m, senderProfile, senderLabel, anonymous) {
+function messageBubble(m, senderProfile, senderLabel, anonymous, deletable) {
   const mine = m.sender_id === me.id;
   let content = "";
   if (m.kind === "image" && m.media_url) content = `<img class="chat-img" src="${esc(m.media_url)}" alt="صورة">`;
@@ -697,13 +734,14 @@ function messageBubble(m, senderProfile, senderLabel, anonymous) {
       <div class="sender">${mine ? nameLink(me.id, "إنت") : (anonymous ? esc(senderLabel) : nameLink(m.sender_id, senderLabel))} · ${fmtTime(m.created_at)}${mine && "read_at" in m
         ? (m.read_at ? '<span class="read-tick seen">✓✓ اتقرت</span>' : '<span class="read-tick">✓ اتبعتت</span>') : ""}</div>
       <div>${content}</div>
+      ${deletable && canDelete(m.sender_id) ? `<button class="btn btn-small btn-danger" data-del-chat="${m.id}">🗑️ مسح</button>` : ""}
     </div></div>`;
 }
 // مكوّن شات عام: onSend(kind, body, mediaUrl)
 // anonymous=true للمحادثة السرية: صورة الطرف التاني ما تظهرش أبداً
-function chatHTML(messages, labelFor, anonymous) {
+function chatHTML(messages, labelFor, anonymous, deletable) {
   return `<div class="chat-box" id="chatBox">
-      ${messages.length ? messages.map((m) => messageBubble(m, anonymous ? null : profileById(m.sender_id), labelFor(m), anonymous)).join("")
+      ${messages.length ? messages.map((m) => messageBubble(m, anonymous ? null : profileById(m.sender_id), labelFor(m), anonymous, deletable)).join("")
         : `<p class="muted" style="text-align:center">لسه مفيش رسايل. ابعت أول رسالة 👋</p>`}
     </div>
     <div id="mediaPanel" class="media-panel" hidden>
@@ -759,7 +797,7 @@ const isGroupMember = (gid) => data.groupMembers.some((g) => g.group_id === gid 
 const groupMemberCount = (gid) => data.groupMembers.filter((g) => g.group_id === gid).length;
 
 function viewGroups() {
-  return `${sectionHead("👥 مجموعات الجالية", isAdmin() ? `<button class="btn btn-primary btn-small" id="newGroupBtn">+ مجموعة جديدة</button>` : "")}
+  return `${sectionHead("👥 مجموعات الجالية", canModerate() ? `<button class="btn btn-primary btn-small" id="newGroupBtn">+ مجموعة جديدة</button>` : "")}
   <p class="muted">كل مجموعة لها منشوراتها وشاتها. انضم للمجموعات اللي تهمك عشان توصلك تنبيهاتها.</p>
   ${data.groups.map((g) => `<div class="card row-between">
     <div class="row"><span style="font-size:1.8rem">${esc(g.icon || "👥")}</span>
@@ -768,14 +806,14 @@ function viewGroups() {
     <div class="actions">
       <button class="btn btn-small" data-open-group="${g.id}">افتح</button>
       <button class="btn btn-small ${isGroupMember(g.id) ? "" : "btn-primary"}" data-join-group="${g.id}">${isGroupMember(g.id) ? "اخرج" : "انضم"}</button>
-      ${isAdmin() ? `<button class="btn btn-small btn-danger" data-del-group="${g.id}">🗑️ حذف</button>` : ""}
+      ${canModerate() ? `<button class="btn btn-small btn-danger" data-del-group="${g.id}">🗑️ حذف</button>` : ""}
     </div></div>`).join("")}`;
 }
 function afterGroups() {
   $$("[data-open-group]").forEach((b) => b.addEventListener("click", () => go("group", { id: b.dataset.openGroup, tab: "posts" })));
   $$("[data-join-group]").forEach((b) => b.addEventListener("click", () => toggleGroup(b.dataset.joinGroup)));
   $$("[data-del-group]").forEach((b) => b.addEventListener("click", async () => {
-    if (!isAdmin()) { toast("حذف المجموعات للأدمن بس."); return; }
+    if (!canModerate()) { toast("حذف المجموعات للأدمن أو مساعد الأدمن بس."); return; }
     const g = data.groups.find((x) => x.id === b.dataset.delGroup);
     if (!confirm(`تحذف مجموعة «${g ? g.name : ""}» نهائياً؟ منشوراتها وشاتها هيتمسحوا.`)) return;
     try { await sbDelete("groups", b.dataset.delGroup); toast("المجموعة اتحذفت"); refresh(); } catch (e) {}
@@ -783,7 +821,7 @@ function afterGroups() {
   const newGroupBtn = $("#newGroupBtn");
   if (newGroupBtn) newGroupBtn.addEventListener("click", () => {
     if (!requireAccount("تعمل مجموعة")) return;
-    if (!isAdmin()) { toast("إنشاء المجموعات للأدمن بس."); return; }
+    if (!canModerate()) { toast("إنشاء المجموعات للأدمن أو مساعد الأدمن بس."); return; }
     openModal("مجموعة جديدة", `
       <label>اسم المجموعة</label><input id="ng-name" placeholder="مثال: مصريين مالمو">
       <label>وصف بسيط</label><input id="ng-desc">
@@ -826,7 +864,7 @@ function viewGroup() {
   let body = "";
   if (tab === "posts") body = (member ? `<button class="btn btn-primary" id="groupPostBtn">+ منشور جديد</button>` : "")
     + (posts.length ? posts.map(postCard).join("") : emptyBox("لسه مفيش منشورات في المجموعة دي."));
-  else if (tab === "chat") body = member ? chatHTML(messages, (m) => displayName(m.sender_id))
+  else if (tab === "chat") body = member ? chatHTML(messages, (m) => displayName(m.sender_id), false, true)
     : emptyBox("انضم للمجموعة الأول عشان تشارك في الشات.");
   else body = members.length ? members.map((m) => `<div class="card row">${avatarHTML(profileById(m.member_id))}
       <div><strong>${nameLink(m.member_id)}</strong><div class="muted">${esc((profileById(m.member_id) || {}).city || "")}</div></div>
@@ -835,7 +873,7 @@ function viewGroup() {
   return `<button class="btn btn-small" id="backGroups">→ كل المجموعات</button>
   <div class="card"><div class="row"><span style="font-size:2.2rem">${esc(g.icon || "👥")}</span>
     <div><h2 style="margin:0">${esc(g.name)}</h2><div class="muted">${esc(g.description || "")} · ${members.length} عضو</div></div>
-    <button class="btn btn-small ${member ? "" : "btn-primary"}" id="joinBtn" style="margin-inline-start:auto">${member ? "اخرج من المجموعة" : "انضم"}</button>${isAdmin() ? '<button class="btn btn-small btn-danger" id="delGroupBtn">🗑️ حذف المجموعة</button>' : ""}</div></div>
+    <button class="btn btn-small ${member ? "" : "btn-primary"}" id="joinBtn" style="margin-inline-start:auto">${member ? "اخرج من المجموعة" : "انضم"}</button>${canModerate() ? '<button class="btn btn-small btn-danger" id="delGroupBtn">🗑️ حذف المجموعة</button>' : ""}</div></div>
   <div class="chips">
     <button class="chip ${tab === "posts" ? "active" : ""}" data-tab="posts">المنشورات</button>
     <button class="chip ${tab === "chat" ? "active" : ""}" data-tab="chat">الشات</button>
@@ -848,7 +886,7 @@ function afterGroup() {
   $("#joinBtn").addEventListener("click", () => toggleGroup(gid));
   const delGroupBtn = $("#delGroupBtn");
   if (delGroupBtn) delGroupBtn.addEventListener("click", async () => {
-    if (!isAdmin()) { toast("حذف المجموعات للأدمن بس."); return; }
+    if (!canModerate()) { toast("حذف المجموعات للأدمن أو مساعد الأدمن بس."); return; }
     if (!confirm("تحذف المجموعة دي نهائياً؟ منشوراتها وشاتها هيتمسحوا.")) return;
     try { await sbDelete("groups", gid); toast("المجموعة اتحذفت"); go("groups"); refresh(); } catch (e) {}
   });
@@ -858,6 +896,11 @@ function afterGroup() {
   bindPostCards();
   $$("[data-dm]").forEach((b) => b.addEventListener("click", () => go("dm", { id: b.dataset.dm })));
   if ((view.params.tab || "posts") === "chat" && isGroupMember(gid)) {
+    $$("[data-del-chat]").forEach((b) => b.addEventListener("click", async () => {
+      const msg = data.chat.find((x) => x.id === b.dataset.delChat);
+      await deleteContent("chat_messages", b.dataset.delChat, msg && msg.sender_id,
+        "تمسح الرسالة دي نهائياً؟", () => { data.chat = data.chat.filter((x) => x.id !== b.dataset.delChat); });
+    }));
     bindChat(async (kind, body, mediaUrl) => {
       if (!requireAccount("تكتب في الشات")) return;
       const row = { id: uid(), group_id: gid, sender_id: me.id, kind, body, media_url: mediaUrl, created_at: nowISO() };
@@ -885,9 +928,9 @@ function viewPeople() {
     </div>
     <p class="muted">${list.length} عضو</p>
     ${list.length ? list.map((p) => `<div class="card row">${avatarHTML(p)}
-      <div><strong>${nameLink(p.id, p.display_name || "عضو جديد")}</strong>
+      <div><strong>${nameLink(p.id, p.display_name || "عضو جديد")}</strong>${roleBadge(p)}
       <div class="muted">${[p.city, p.job, p.age ? p.age + " سنة" : ""].filter(Boolean).map(esc).join(" · ")}</div></div>
-      <button class="btn btn-small" style="margin-inline-start:auto" data-person="${p.id}">البروفايل</button></div>`).join("")
+      <button class="btn btn-small" style="margin-inline-start:auto" data-person="${p.id}">البروفايل</button>${isMainAdmin() && p.id !== me.id && !p.is_admin ? `<button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل الترقية" : "رقّيه مساعد أدمن"}</button>` : ""}</div>`).join("")
       : emptyBox("مفيش أعضاء مطابقين لسه. البرنامج بيبدأ فاضي وبيكبر بأعضائه.")}`;
   } else {
     body = `<button class="btn btn-primary" id="newFamilyBtn">+ اعمل عيلة</button>
@@ -897,7 +940,7 @@ function viewPeople() {
       return `<div class="card"><h3>👨‍👩‍👧‍👦 ${esc(f.name)}</h3>
         <p class="muted">${esc(f.city || "")}${f.description ? " — " + esc(f.description) : ""}</p>
         <p>${members.length ? members.map((m) => nameLink(m.member_id) + (m.relation ? ` (${esc(m.relation)})` : "")).join("، ") : "لسه مفيش أعضاء"}</p>
-        <div class="actions"><button class="btn btn-small ${joined ? "" : "btn-primary"}" data-join-family="${f.id}">${joined ? "اخرج من العيلة" : "انضم للعيلة"}</button></div></div>`;
+        <div class="actions"><button class="btn btn-small ${joined ? "" : "btn-primary"}" data-join-family="${f.id}">${joined ? "اخرج من العيلة" : "انضم للعيلة"}</button>${canDelete(f.created_by || f.owner_id) ? `<button class="btn btn-small btn-danger" data-del-family="${f.id}">🗑️ مسح</button>` : ""}</div></div>`;
     }).join("") : emptyBox("لسه مفيش عائلات مسجلة. اعمل عيلتك واربط أفرادها ببعض.")}`;
   }
   return `${sectionHead("🧑‍🤝‍🧑 الناس والعائلات")}
@@ -906,7 +949,26 @@ function viewPeople() {
     <button class="chip ${peopleTab === "families" ? "active" : ""}" data-people-tab="families">العائلات</button>
   </div>${body}`;
 }
+function bindToggleModerator() {
+  $$("[data-toggle-mod]").forEach((b) => b.addEventListener("click", async () => {
+    if (!isMainAdmin()) { toast("الترقية للأدمن الرئيسي بس"); return; }
+    const target = profileById(b.dataset.toggleMod);
+    if (!target || target.id === me.id || target.is_admin) return;
+    const promote = !target.is_moderator;
+    if (!confirm(promote ? "ترقّي العضو ده لمساعد أدمن؟ هيقدر يساعد في حذف وتعديل المحتوى وإدارة المجموعات."
+                         : "تشيل ترقية مساعد الأدمن من العضو ده؟")) return;
+    try {
+      const { data: updated, error } = await sb.from("profiles")
+        .update({ is_moderator: promote }).eq("id", target.id).select();
+      if (error) { toast(friendlyError(error)); return; }
+      if (!updated || !updated.length) { toast("الترقية للأدمن الرئيسي بس"); return; }
+    } catch (e) { return; }
+    toast(promote ? "بقى مساعد أدمن" : "اتشالت الترقية");
+    refresh();
+  }));
+}
 function afterPeople() {
+  bindToggleModerator();
   $$("[data-people-tab]").forEach((b) => b.addEventListener("click", () => { peopleTab = b.dataset.peopleTab; render(); }));
   const search = $("#peopleSearch");
   if (search) search.addEventListener("input", () => { peopleSearch = search.value; const pos = search.selectionStart; render(); const s = $("#peopleSearch"); s.focus(); s.setSelectionRange(pos, pos); });
@@ -933,6 +995,11 @@ function afterPeople() {
       closeModal(); refresh();
     });
   });
+  $$("[data-del-family]").forEach((btn) => btn.addEventListener("click", async () => {
+    const fam = data.families.find((x) => x.id === btn.dataset.delFamily);
+    await deleteContent("families", btn.dataset.delFamily, fam && (fam.created_by || fam.owner_id),
+      "تمسح العيلة دي نهائياً؟", () => { data.families = data.families.filter((x) => x.id !== btn.dataset.delFamily); });
+  }));
   $$("[data-join-family]").forEach((b) => b.addEventListener("click", async () => {
     if (!requireAccount("تنضم لعيلة")) return;
     const fid = b.dataset.joinFamily;
@@ -956,7 +1023,7 @@ function viewPerson() {
   return `<button class="btn btn-small" id="backPeople">→ الناس</button>
   <div class="card" style="text-align:center">
     <div style="display:flex;justify-content:center">${avatarHTML(p)}</div>
-    <h2>${esc(p.display_name || "عضو جديد")}</h2>
+    <h2>${esc(p.display_name || "عضو جديد")}${roleBadge(p)}</h2>
     <p class="muted">${[p.city, p.origin_city ? "من " + p.origin_city : "", p.job].filter(Boolean).map(esc).join(" · ")}</p>
     <p>${[p.age ? "السن: " + p.age : "", p.height_cm ? "الطول: " + p.height_cm + " سم" : ""].filter(Boolean).join(" · ")}</p>
     ${p.bio ? `<p>${esc(p.bio)}</p>` : ""}
@@ -964,13 +1031,15 @@ function viewPerson() {
     ${p.whatsapp ? `<p>💬 واتساب: <a href="https://wa.me/${esc(p.whatsapp.replace(/[^0-9]/g, ""))}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a></p>` : ""}
     ${!isMe ? `<div class="actions" style="justify-content:center">
       <button class="btn btn-primary btn-small" id="dmBtn">💬 رسالة خاصة</button>
-      <button class="btn btn-small" id="reportBtn">🚩 إبلاغ</button></div>` : ""}
+      <button class="btn btn-small" id="reportBtn">🚩 إبلاغ</button>
+      ${isMainAdmin() && !p.is_admin ? `<button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل ترقية مساعد الأدمن" : "رقّيه مساعد أدمن"}</button>` : ""}</div>` : ""}
   </div>
   ${sectionHead("🖼️ معرض الصور")}
   ${gallery.length ? `<div class="gallery">${gallery.map((g) => `<img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>`
     : emptyBox("لسه مفيش صور في المعرض.")}`;
 }
 function afterPerson() {
+  bindToggleModerator();
   $("#backPeople").addEventListener("click", () => go("people"));
   const dm = $("#dmBtn"); if (dm) dm.addEventListener("click", () => go("dm", { id: view.params.id }));
   const rep = $("#reportBtn");
@@ -1075,7 +1144,7 @@ function viewServices() {
       <div class="actions">
         ${s.owner_id !== me.id ? `<button class="btn btn-primary btn-small" data-svc-dm="${s.owner_id}">💬 رسالة خاصة</button>` : ""}
         ${owner && owner.whatsapp ? `<a class="btn btn-small" href="https://wa.me/${esc(owner.whatsapp.replace(/[^0-9]/g, ""))}" target="_blank" rel="noopener">واتساب</a>` : ""}
-        ${s.owner_id === me.id ? `<button class="btn btn-small btn-danger" data-del-service="${s.id}">مسح</button>` : ""}
+        ${canDelete(s.owner_id) ? `<button class="btn btn-small btn-danger" data-del-service="${s.id}">🗑️ مسح</button>` : ""}
       </div></div>`;
   }).join("") : emptyBox("لسه مفيش إعلانات مطابقة. انشر أول طلب أو عرض.")}`;
 }
@@ -1085,9 +1154,9 @@ function afterServices() {
   $$("[data-svc-city]").forEach((b) => b.addEventListener("click", () => { serviceFilter.city = b.dataset.svcCity; render(); }));
   $$("[data-svc-dm]").forEach((b) => b.addEventListener("click", () => go("dm", { id: b.dataset.svcDm })));
   $$("[data-del-service]").forEach((b) => b.addEventListener("click", async () => {
-    if (mode === "supabase") await sbDelete("service_listings", b.dataset.delService);
-    else data.services = data.services.filter((s) => s.id !== b.dataset.delService);
-    refresh();
+    const svc = data.services.find((x) => x.id === b.dataset.delService);
+    await deleteContent("service_listings", b.dataset.delService, svc && svc.owner_id,
+      "تمسح الإعلان ده نهائياً؟", () => { data.services = data.services.filter((s) => s.id !== b.dataset.delService); });
   }));
   $("#newServiceBtn").addEventListener("click", () => {
     if (!requireAccount("تنشر إعلان خدمة")) return;
@@ -1169,7 +1238,7 @@ function viewProfile() {
   return `${sectionHead("👤 بروفايلي")}
   <div class="card" style="text-align:center">
     <div style="display:flex;justify-content:center">${avatarHTML(p)}</div>
-    <h2>${esc(p.display_name || "لسه مكتبتش اسمك")}${isAdmin() ? ' <span class="tag tag-gold">🛡️ أدمن</span>' : ""}</h2>
+    <h2>${esc(p.display_name || "لسه مكتبتش اسمك")}${isAdmin() ? ' <span class="tag tag-gold">🛡️ أدمن</span>' : (isModerator() ? ' <span class="tag">🛡️ مساعد أدمن</span>' : "")}</h2>
     <p class="muted">${mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة: بياناتك على جهازك بس"}</p>
     <div class="actions" style="justify-content:center">
       <button class="btn btn-small" data-go="services">🤝 مساعدة وخدمات</button>
@@ -1323,6 +1392,7 @@ function viewMatch() {
         ${isMine ? `<span class="muted">ده إعلانك</span>` : `
           <button class="btn btn-primary btn-small" data-interest="${a.id}">أنا مهتم</button>
           ${!a.anonymous && a.owner_id ? `<button class="btn btn-small" data-match-dm="${a.owner_id}">💬 رسالة خاصة</button>` : ""}`}
+        ${canModerate() && !isMine ? `<button class="btn btn-small btn-danger" data-del-match="${a.id}">🗑️ مسح الإعلان</button>` : ""}
       </div></div>`;
   }).join("") : emptyBox("لسه مفيش إعلانات. القسم بيبدأ فاضي، وأول إعلان هيظهر هنا.")}`;
 }
@@ -1358,6 +1428,11 @@ function afterMatch() {
     else data.matchAds = data.matchAds.filter((a) => a.id !== mine.id);
     data._myMatchAd = null; refresh();
   });
+  $$("[data-del-match]").forEach((b) => b.addEventListener("click", async () => {
+    if (!canModerate()) { toast("مسح حاجة غيرك للأدمن أو مساعد الأدمن بس"); return; }
+    await deleteContent("match_profiles", b.dataset.delMatch, "__admin__",
+      "تمسح إعلان الارتباط ده نهائياً؟", () => { data.matchAds = data.matchAds.filter((a) => a.id !== b.dataset.delMatch); });
+  }));
   $$("[data-interest]").forEach((b) => b.addEventListener("click", () => expressInterest(b.dataset.interest)));
   $$("[data-open-conv]").forEach((b) => b.addEventListener("click", () => openSecretChat(b.dataset.openConv)));
   // تحميل إعلاني مرة واحدة عند دخول القسم، من غير حلقة إعادة رسم
