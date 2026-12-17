@@ -915,18 +915,26 @@ const groupMemberCount = (gid) => data.groupMembers.filter((g) => g.group_id ===
 function viewGroups() {
   return `${sectionHead("👥 مجموعات الجالية", canModerate() ? `<button class="btn btn-primary btn-small" id="newGroupBtn">+ مجموعة جديدة</button>` : "")}
   <p class="muted">كل مجموعة لها منشوراتها وشاتها. انضم للمجموعات اللي تهمك عشان توصلك تنبيهاتها.</p>
-  ${data.groups.map((g) => `<div class="card group-card">
-    <div class="row group-main"><span class="group-icon">${esc(g.icon || "👥")}</span>
-      <div class="person-info"><div class="person-name"><strong>${esc(g.name)}</strong></div><div class="muted person-meta">${esc(g.description || "")}</div>
-      <small class="muted">${groupMemberCount(g.id)} عضو</small></div></div>
-    <div class="actions">
-      <button class="btn btn-small" data-open-group="${g.id}">افتح</button>
+  <div class="groups-circles">
+  ${data.groups.map((g, i) => `<div class="group-circle-wrap">
+    <button class="group-circle gc-${i % 6}${isGroupMember(g.id) ? " joined" : ""}" data-open-group="${g.id}" aria-label="${esc(g.name)}">
+      <span class="group-circle-icon">${esc(g.icon || "👥")}</span>
+      <span class="group-circle-name">${esc(g.name)}</span>
+      <span class="group-circle-count">${groupMemberCount(g.id)} عضو</span>
+    </button>
+    <div class="group-circle-actions">
       <button class="btn btn-small ${isGroupMember(g.id) ? "" : "btn-primary"}" data-join-group="${g.id}">${isGroupMember(g.id) ? "اخرج" : "انضم"}</button>
       ${canModerate() ? `<button class="btn btn-small btn-danger" data-del-group="${g.id}">🗑️ حذف</button>` : ""}
-    </div></div>`).join("")}`;
+    </div></div>`).join("")}
+  </div>`;
 }
 function afterGroups() {
-  $$("[data-open-group]").forEach((b) => b.addEventListener("click", () => go("group", { id: b.dataset.openGroup, tab: "posts" })));
+  $$("[data-open-group]").forEach((b) => b.addEventListener("click", () => {
+    if (b.classList.contains("opening")) return;
+    b.classList.add("opening");
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => go("group", { id: b.dataset.openGroup, tab: "posts" }), reduced ? 0 : 480);
+  }));
   $$("[data-join-group]").forEach((b) => b.addEventListener("click", () => toggleGroup(b.dataset.joinGroup)));
   $$("[data-del-group]").forEach((b) => b.addEventListener("click", async () => {
     if (!canModerate()) { toast("حذف المجموعات للأدمن أو مساعد الأدمن بس."); return; }
@@ -987,9 +995,14 @@ function viewGroup() {
       ${m.member_id !== me.id ? `<button class="btn btn-small person-profile-btn" data-dm="${m.member_id}">رسالة خاصة</button>` : ""}</div></div>`).join("")
     : emptyBox("لسه مفيش أعضاء. كن أول واحد ينضم.");
   return `<button class="btn btn-small" id="backGroups">→ كل المجموعات</button>
-  <div class="card"><div class="row"><span style="font-size:2.2rem">${esc(g.icon || "👥")}</span>
-    <div><h2 style="margin:0">${esc(g.name)}</h2><div class="muted">${esc(g.description || "")} · ${members.length} عضو</div></div>
-    <button class="btn btn-small ${member ? "" : "btn-primary"}" id="joinBtn" style="margin-inline-start:auto">${member ? "اخرج من المجموعة" : "انضم"}</button>${canModerate() ? '<button class="btn btn-small btn-danger" id="delGroupBtn">🗑️ حذف المجموعة</button>' : ""}</div></div>
+  <div class="card group-hero"><div class="group-hero-circle"><span>${esc(g.icon || "👥")}</span></div>
+    <h2 class="group-hero-name">${esc(g.name)}</h2>
+    <div class="muted group-hero-meta">${esc(g.description || "")} · ${members.length} عضو</div>
+    <div class="group-hero-actions">
+      <button class="btn btn-small ${member ? "" : "btn-primary"}" id="joinBtn">${member ? "اخرج من المجموعة" : "انضم"}</button>
+      <button class="btn btn-small btn-primary" data-tab="chat">💬 الشات</button>
+      ${canModerate() ? '<button class="btn btn-small btn-danger" id="delGroupBtn">🗑️ حذف المجموعة</button>' : ""}
+    </div></div>
   <div class="chips">
     <button class="chip ${tab === "posts" ? "active" : ""}" data-tab="posts">المنشورات</button>
     <button class="chip ${tab === "chat" ? "active" : ""}" data-tab="chat">الشات</button>
