@@ -65,7 +65,7 @@ img{max-width:100%}
 .main{padding:1rem}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--border);padding:.35rem .2rem calc(.35rem + env(safe-area-inset-bottom))}
 .nav-item{position:relative;flex:1 1 0;min-width:0;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;color:var(--muted);padding:.35rem .15rem;border-radius:12px;white-space:nowrap}
-.nav-item span{font-size:1.3rem}
+.nav-item>span:first-child{font-size:1.3rem}
 .nav-item.active{color:var(--green-dark);background:#e7f2ec;font-weight:700}
 
 /* عناصر عامة */
@@ -666,3 +666,18 @@ html[data-theme="gov"] .nav-item.active{background:rgba(255,255,255,.26);color:#
 @media (max-width:380px){
   .home-hero figcaption,.login-hero figcaption{font-size:.84rem;padding:.32rem .5rem;inset-inline:.45rem;bottom:.45rem}
 }
+
+/* ===== v37: شريط سفلي بخط صغير متناسق في العربي وكل اللغات =====
+   السبب الحقيقي: قاعدة .nav-item span القديمة كانت بتكبّر كلمة التنقل
+   لحجم الأيقونة وبتغلب مقاس .nav-label. اتصلحت من جذرها فوق، وهنا
+   مقاسات نهائية بمحددات أقوى وخط بيتناسب مع عرض الشاشة. */
+.bottom-nav{align-items:stretch;gap:2px;padding:.3rem .25rem calc(.3rem + env(safe-area-inset-bottom))}
+.bottom-nav .nav-item{flex:1 1 0;min-width:0;min-height:56px;justify-content:flex-start;gap:2px;
+  padding:.32rem .05rem .28rem;border-radius:14px;overflow:hidden}
+.bottom-nav .nav-item>span:first-child{font-size:clamp(1.05rem,5vw,1.25rem);line-height:1.15}
+.bottom-nav .nav-item .nav-label{display:block;max-width:100%;text-align:center;
+  font-size:clamp(.58rem,2.9vw,.72rem);font-weight:600;line-height:1.2;
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal}
+html[dir="ltr"] .bottom-nav .nav-item .nav-label{font-size:clamp(.5rem,2.35vw,.6rem);letter-spacing:-.15px;overflow-wrap:anywhere}
+.bottom-nav .nav-item.active{font-weight:800;box-shadow:inset 0 0 0 1px rgba(201,162,39,.45)}
+.bottom-nav .nav-item .badge{font-size:.68rem}
