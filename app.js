@@ -1420,7 +1420,6 @@ function viewProfile() {
   <div class="card" style="text-align:center">
     <div style="display:flex;justify-content:center">${avatarHTML(p)}</div>
     <h2>${esc(p.display_name || "لسه مكتبتش اسمك")}${isAdmin() ? ' <span class="tag tag-gold">🛡️ أدمن</span>' : (isModerator() ? ' <span class="tag">🛡️ مساعد أدمن</span>' : "")}</h2>
-    <p class="muted">${mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة: بياناتك على جهازك بس"}</p>
     <div class="actions" style="justify-content:center">
       <button class="btn btn-small" data-go="services">🤝 مساعدة وخدمات</button>
       <button class="btn btn-small" data-go="match">💍 ارتباط وزواج</button>
@@ -1802,7 +1801,7 @@ function applyTheme() {
     root.style.setProperty("--gov-img",
       `url("${ready || govThemeImage(gov)}")`);
     if (!ready) {
-      loadGovScript("gov-photos/" + gov.code + ".js?v=31").then((ok) => {
+      loadGovScript("gov-photos/" + gov.code + ".js?v=32").then((ok) => {
         // طبّق الصورة الحقيقية بس لو لسه على نفس الثيم
         if (ok && root.dataset.gov === gov.code
             && window.GOV_PHOTO && window.GOV_PHOTO[gov.code]) {
@@ -1900,7 +1899,7 @@ function settingsHTML(inApp) {
       <label for="set-notif" style="margin:0">إظهار عدد التنبيهات الجديدة</label></div>
   </div>
   <div class="card"><h3>👤 الحساب</h3>
-    <p class="muted">${mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة: بياناتك على جهازك بس"}${me && me.email ? " · " + esc(me.email) : ""}</p>
+    ${me && me.email ? `<p class="muted" dir="ltr">${esc(me.email)}</p>` : `<p class="muted">وضع المعاينة</p>`}
     <button class="btn btn-danger" id="set-logout">تسجيل الخروج</button>
   </div>` : ""}
   <div class="card"><h3>🔄 تحديث البرنامج</h3>
@@ -1918,6 +1917,7 @@ function settingsHTML(inApp) {
     <h3>ℹ️ حول البرنامج</h3>
     <p class="about-app">مصريين في السويد</p>
     <p class="about-desc">منصة مجتمعية بتجمع المصريين اللي عايشين في السويد في مكان واحد دافي: أخبار الجالية ومناسباتها، مجموعات وشات، ناس وعائلات، مساعدة وخدمات، وقسم ارتباط وزواج بخصوصية محفوظة. هدفنا نفضل قريبين من بعض، في الفرح والونس والسند وقت الاحتياج.</p>
+    <p class="about-privacy"><strong>🔒 الخصوصية وحماية البيانات</strong><br>حسابك مربوط وبياناتك محفوظة. عنوانك ورقم تليفونك وواتسابك مخفيين أصلاً، ومش بيظهروا للأعضاء إلا لو فعّلت إظهار كل واحد بنفسك، والأدمن الرئيسي وحده يقدر يطّلع عليهم عند الطوارئ لحماية المجتمع.</p>
     <p class="about-built">صُمم وطُوّر بواسطة</p>
     <p class="about-name" dir="ltr">Amir</p>
     <p class="about-brand">تحت مظلة <strong dir="ltr">Egy Cloud</strong> ☁️</p>
@@ -1958,7 +1958,7 @@ async function loadStorageStats(root) {
 function bindSettings(root, inApp) {
   // الصور المصغرة الحقيقية للمحافظات تتحمل عند فتح الإعدادات بس
   if ($("[data-gov-thumb]", root)) {
-    loadGovScript("gov-thumbs.js?v=31").then((ok) => {
+    loadGovScript("gov-thumbs.js?v=32").then((ok) => {
       if (!ok || !window.GOV_THUMBS) return;
       $$("[data-gov-thumb]", root).forEach((el) => {
         const img = window.GOV_THUMBS[el.dataset.govThumb];
@@ -2069,9 +2069,6 @@ function enterApp() {
   $("#loginScreen").hidden = true;
   const errBox = $("#loginError"); if (errBox) errBox.hidden = true;
   $("#app").hidden = false;
-  $("#modeLabel").textContent = mode === "supabase"
-    ? "حسابك مربوط وبياناتك محفوظة"
-    : "وضع المعاينة: تصفح بس، والنشر للمسجلين";
   view = { name: "home", params: {} };
   navStack = []; redoStack = []; historyIndex = 0;
   if (!isNativeApp()) {

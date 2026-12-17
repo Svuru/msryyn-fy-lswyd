@@ -6,7 +6,7 @@
    مع كل إصدار جديد: ارفع APP_VERSION هنا ورقم version في version.json
    لنفس الرقم (الشرح الكامل في README، قسم «نشر تحديث جديد»). */
 (function () {
-  const APP_VERSION = 31;
+  const APP_VERSION = 32;
   const VERSION_URL = window.MSRYYN_VERSION_URL
     || "https://svuru.github.io/msryyn-fy-lswyd/version.json";
   const FALLBACK_APK_URL =
