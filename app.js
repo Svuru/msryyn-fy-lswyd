@@ -68,6 +68,11 @@ const statusMessage = () => ({ frozen: "حسابك مجمد مؤقتاً من إ
   banned: "حسابك محظور من إدارة البرنامج عشان مخالفة التعليمات، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل. تقدر تتصفح بس، ولو شايف إن ده غلط تواصل مع الإدارة.",
   closed: "حسابك مقفول من إدارة البرنامج، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل. لو شايف إن ده غلط تواصل مع الإدارة." }[myStatus()] || "");
 let view = { name: "home", params: {} };
+let navStack = [];        // الشاشات السابقة، عشان زرار الرجوع يرجع خطوة لورا
+let redoStack = [];       // شاشات رجعنا منها، لزرار التقدم في المتصفح
+let historyIndex = 0;     // ترتيب خطوة المتصفح الحالية (لتمييز الرجوع من التقدم)
+let previewTheme = null;  // ثيم في المعاينة لسه ما اتأكدش، ما بيتحفظش إلا بالتأكيد
+let modalHistoryEntry = false; // النافذة المفتوحة ليها خطوة في تاريخ المتصفح
 let openSecretConvId = null;   // المحادثة السرية المفتوحة دلوقتي (للتحديث اللحظي)
 let livePending = false;       // تحديث لحظي مستني قفل نافذة مفتوحة
 let data = emptyData();
@@ -159,16 +164,40 @@ window.addEventListener("unhandledrejection", (e) => {
   toast(friendlyError(e.reason));
 });
 function openModal(title, html) {
+  const wasHidden = $("#modal").hidden;
   $("#modalTitle").textContent = title;
   $("#modalBody").innerHTML = html;
   $("#modal").hidden = false;
+  // على الموقع النافذة بتاخد خطوة في تاريخ المتصفح، فزرار رجوع
+  // المتصفح يقفلها الأول بدل ما يخرج من البرنامج.
+  if (wasHidden && !isNativeApp()) {
+    try {
+      history.pushState({ msryynModal: true, msryynIndex: ++historyIndex }, "", location.href);
+      modalHistoryEntry = true;
+    } catch (e) { /* تجاهل */ }
+  }
 }
 function closeModal() {
+  if ($("#modal").hidden) { openSecretConvId = null; return; }
+  // قفل إعدادات فيها معاينة ثيم من غير تأكيد يرجّع الثيم اللي كان ثابت
+  if ($("#themeConfirmBar", $("#modalBody"))) cancelThemePreview();
   $("#modal").hidden = true; $("#modalBody").innerHTML = "";
   openSecretConvId = null;
+  if (modalHistoryEntry && !isNativeApp()) {
+    // القفل من جوه البرنامج: نبدّل خطوة النافذة بخطوة الشاشة الحالية
+    // عشان تاريخ المتصفح يفضل متزامن مع تنقل البرنامج.
+    modalHistoryEntry = false;
+    try { history.replaceState({ msryynView: view.name, msryynIndex: historyIndex }, "", location.href); } catch (e) { /* تجاهل */ }
+  }
   if (livePending) scheduleLiveRefresh(300);
 }
-document.addEventListener("click", (e) => { if (e.target.closest("[data-close-modal]")) closeModal(); });
+// قفل النافذة بطلب المستخدم (✕ أو الخلفية): على الموقع نرجع خطوة
+// المتصفح نفسها، وحدث الرجوع هو اللي يقفل، فالتاريخ يفضل سليم.
+function requestCloseModal() {
+  if (!isNativeApp() && modalHistoryEntry) { history.back(); return; }
+  closeModal();
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-close-modal]")) requestCloseModal(); });
 
 function avatarHTML(profile, small, linkId) {
   const cls = "avatar" + (small ? " avatar-sm" : "");
@@ -534,15 +563,78 @@ window.addEventListener("focus", () => scheduleLiveRefresh(0));
   document.addEventListener("touchcancel", () => { if (!refreshing) reset(); }, { passive: true });
 })();
 
-/* ---------- التنقل ---------- */
-function go(name, params = {}) {
-  view = { name, params };
+/* ---------- التنقل والرجوع ---------- */
+const sameView = (a, b) => a.name === b.name
+  && JSON.stringify(a.params || {}) === JSON.stringify(b.params || {});
+function go(name, params = {}, opts = {}) {
+  const next = { name, params };
+  if (sameView(view, next) && !opts.fromBack) { render(); window.scrollTo(0, 0); return; }
+  // الخروج من الإعدادات بمعاينة ثيم من غير تأكيد يلغي المعاينة
+  if (view.name === "settings" && name !== "settings") cancelThemePreview();
+  if (!opts.fromBack) {
+    navStack.push(view);
+    if (navStack.length > 50) navStack.shift();
+    redoStack = [];
+  }
+  view = next;
   if (name === "match") data._myMatchAdLoaded = false;
   render(); window.scrollTo(0, 0);
+  // على الموقع كل شاشة خطوة في تاريخ المتصفح، فزرار رجوع المتصفح
+  // يمشي جوه البرنامج خطوة خطوة بدل ما يخرج منه.
+  if (!opts.fromBack && !isNativeApp()) {
+    try { history.pushState({ msryynView: name, msryynIndex: ++historyIndex }, "", location.href); } catch (e) { /* تجاهل */ }
+  }
 }
+// منطق الرجوع نفسه: النافذة المفتوحة الأول، بعدين خطوة لورا في
+// الشاشات، ومن الرئيسية بس الرجوع يخرج من البرنامج (بيرجع false).
+function handleBack() {
+  if (!$("#modal").hidden) { closeModal(); return true; }
+  if ($("#app").hidden) return false;
+  if (navStack.length) {
+    redoStack.push(view);
+    const prev = navStack.pop();
+    go(prev.name, prev.params, { fromBack: true });
+    return true;
+  }
+  if (view.name !== "home") {
+    redoStack.push(view);
+    go("home", {}, { fromBack: true });
+    return true;
+  }
+  return false;
+}
+// زرار الرجوع الظاهر جوه البرنامج: على الموقع يرجع خطوة المتصفح
+// نفسها عشان التاريخ يفضل متزامن، وفي التطبيق يستخدم المنطق الداخلي.
+function goBack() {
+  if (!isNativeApp() && history.state
+      && (history.state.msryynView || history.state.msryynModal)) {
+    history.back();
+    return true;
+  }
+  return handleBack();
+}
+window.addEventListener("popstate", (e) => {
+  const idx = e.state && typeof e.state.msryynIndex === "number" ? e.state.msryynIndex : null;
+  const forward = idx !== null && idx > historyIndex;
+  if (idx !== null) historyIndex = idx;
+  if (forward) {
+    // تقدم في المتصفح: نرجع للشاشة اللي رجعنا منها لو موجودة،
+    // وخطوة نافذة قديمة ما بتتفتحش تاني.
+    if ($("#modal").hidden && !$("#app").hidden && redoStack.length) {
+      navStack.push(view);
+      const next = redoStack.pop();
+      go(next.name, next.params, { fromBack: true });
+    }
+    return;
+  }
+  if (!$("#modal").hidden) { modalHistoryEntry = false; closeModal(); return; }
+  if ($("#app").hidden) return;
+  handleBack();
+});
 $$(".nav-item").forEach((btn) => btn.addEventListener("click", () => go(btn.dataset.nav)));
 $("#notifBtn").addEventListener("click", () => go("notifications"));
 $("#settingsBtn").addEventListener("click", () => go("settings"));
+$("#backBtn").addEventListener("click", goBack);
 const loginSettingsBtn = $("#loginSettingsBtn");
 if (loginSettingsBtn) loginSettingsBtn.addEventListener("click", openSettingsModal);
 
@@ -551,6 +643,8 @@ function render() {
     ? view.name
     : ({ group: "groups", person: "people", dm: "messages", services: "home", calendar: "home", notifications: "home" }[view.name] || "home");
   $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.nav === navName));
+  const backBtn = $("#backBtn");
+  if (backBtn) backBtn.hidden = view.name === "home";
   updateBadges();
   const views = { home: viewHome, groups: viewGroups, group: viewGroup, people: viewPeople,
     person: viewPerson, messages: viewMessages, dm: viewDM, profile: viewProfile,
@@ -1690,9 +1784,13 @@ function loadGovScript(path) {
   }
   return govScriptCache[path];
 }
+const savedTheme = () => {
+  const t = SET.get("theme", "default");
+  return t === "light" ? "default" : t;
+};
 function applyTheme() {
-  let t = SET.get("theme", "default");
-  if (t === "light") t = "default";
+  // المعاينة بتتطبق على الشكل بس، والثابت المحفوظ ما بيتغيرش إلا بالتأكيد
+  let t = previewTheme || savedTheme();
   const gov = govThemeOf(t);
   const root = document.documentElement;
   if (gov) {
@@ -1704,7 +1802,7 @@ function applyTheme() {
     root.style.setProperty("--gov-img",
       `url("${ready || govThemeImage(gov)}")`);
     if (!ready) {
-      loadGovScript("gov-photos/" + gov.code + ".js?v=30").then((ok) => {
+      loadGovScript("gov-photos/" + gov.code + ".js?v=31").then((ok) => {
         // طبّق الصورة الحقيقية بس لو لسه على نفس الثيم
         if (ok && root.dataset.gov === gov.code
             && window.GOV_PHOTO && window.GOV_PHOTO[gov.code]) {
@@ -1720,9 +1818,25 @@ function applyTheme() {
   if (!THEMES.some(([c]) => c === t)) t = "default";
   root.dataset.theme = t;
 }
+// مزامنة علامات اختيار الثيم مع المعاينة أو الثابت، وشريط التأكيد
+function syncThemeChoiceUI() {
+  const cur = previewTheme || savedTheme();
+  $$("[data-theme-choice]").forEach((x) => {
+    x.classList.toggle("active", x.dataset.themeChoice === cur);
+    x.classList.toggle("previewing", !!previewTheme && x.dataset.themeChoice === previewTheme);
+  });
+  $$(".theme-confirm-bar").forEach((bar) => { bar.hidden = !previewTheme; });
+}
+function cancelThemePreview() {
+  if (!previewTheme) return false;
+  previewTheme = null;
+  applyTheme();
+  syncThemeChoiceUI();
+  return true;
+}
 function govThemesHTML(lang) {
   if (!window.GOV_THEMES) return "";
-  const cur = SET.get("theme", "default");
+  const cur = previewTheme || savedTheme();
   const name = (g) => g[lang] || g.en;
   const landmark = (g) => lang === "ar" ? g.landmarkAr : g.landmarkEn;
   const groups = Object.keys(GOV_REGIONS).map((region) => {
@@ -1758,11 +1872,18 @@ function settingsHTML(inApp) {
     </div>
   </div>
   <div class="card"><h3>🎨 الثيمات والمظهر</h3>
-    <p class="muted">اختار ثيم يعجبك، وهيتطبق على طول ويتحفظ على جهازك.</p>
+    <p class="muted">اختار ثيم للمعاينة، وبعدين أكّد الاختيار عشان يثبت على جهازك.</p>
     <div class="theme-grid">
-      ${THEMES.map(([c, n]) => `<button type="button" class="theme-btn theme-swatch-${c} ${(SET.get("theme","default")==="light"?"default":SET.get("theme","default"))===c?"active":""}" data-theme-choice="${c}"><span class="theme-preview" aria-hidden="true"></span>${c==="default"?'<span class="flag-pair" aria-hidden="true"><span class="flag flag-eg"></span><span class="flag flag-se"></span></span>':""}${n}</button>`).join("")}
+      ${THEMES.map(([c, n]) => `<button type="button" class="theme-btn theme-swatch-${c} ${(previewTheme || savedTheme())===c?"active":""}" data-theme-choice="${c}"><span class="theme-preview" aria-hidden="true"></span>${c==="default"?'<span class="flag-pair" aria-hidden="true"><span class="flag flag-eg"></span><span class="flag flag-se"></span></span>':""}${n}</button>`).join("")}
     </div>
     ${govThemesHTML(lang)}
+    <div class="theme-confirm-bar ${inApp ? "theme-confirm-inapp" : "theme-confirm-inmodal"}" id="themeConfirmBar" ${previewTheme ? "" : "hidden"} role="region" aria-label="تأكيد اختيار الثيم">
+      <span class="theme-confirm-text">دي معاينة للثيم، أكّد الاختيار عشان يثبت.</span>
+      <div class="theme-confirm-actions">
+        <button type="button" class="btn btn-small btn-primary" id="themeConfirmBtn">تأكيد الاختيار</button>
+        <button type="button" class="btn btn-small" id="themeCancelBtn">إلغاء</button>
+      </div>
+    </div>
   </div>
   ${inApp ? `
   <div class="card"><h3>🔒 الخصوصية</h3>
@@ -1837,7 +1958,7 @@ async function loadStorageStats(root) {
 function bindSettings(root, inApp) {
   // الصور المصغرة الحقيقية للمحافظات تتحمل عند فتح الإعدادات بس
   if ($("[data-gov-thumb]", root)) {
-    loadGovScript("gov-thumbs.js?v=30").then((ok) => {
+    loadGovScript("gov-thumbs.js?v=31").then((ok) => {
       if (!ok || !window.GOV_THUMBS) return;
       $$("[data-gov-thumb]", root).forEach((el) => {
         const img = window.GOV_THUMBS[el.dataset.govThumb];
@@ -1849,11 +1970,26 @@ function bindSettings(root, inApp) {
     if (window.MSRYYN_I18N) MSRYYN_I18N.setLang(b.dataset.lang);
     $$("[data-lang]", root).forEach((x) => x.classList.toggle("active", x === b));
   }));
+  // اختيار الثيم معاينة الأول: الشكل يتغير على طول، والحفظ ما يحصلش
+  // إلا بزرار «تأكيد الاختيار»، و«إلغاء» أو الخروج من غير تأكيد يرجّع الثابت.
   $$("[data-theme-choice]", root).forEach((b) => b.addEventListener("click", () => {
-    SET.set("theme", b.dataset.themeChoice); applyTheme();
-    $$("[data-theme-choice]", root).forEach((x) => x.classList.toggle("active", x === b));
-    toast("اتطبق الثيم الجديد");
+    const choice = b.dataset.themeChoice;
+    previewTheme = choice === savedTheme() ? null : choice;
+    applyTheme();
+    syncThemeChoiceUI();
   }));
+  const themeConfirmBtn = $("#themeConfirmBtn", root);
+  if (themeConfirmBtn) themeConfirmBtn.addEventListener("click", () => {
+    if (!previewTheme) return;
+    SET.set("theme", previewTheme);
+    previewTheme = null;
+    applyTheme();
+    syncThemeChoiceUI();
+    toast("اتثبّت الثيم الجديد");
+  });
+  const themeCancelBtn = $("#themeCancelBtn", root);
+  if (themeCancelBtn) themeCancelBtn.addEventListener("click", () => cancelThemePreview());
+  syncThemeChoiceUI();
   const govSearch = $("#gov-search", root);
   if (govSearch) govSearch.addEventListener("input", () => {
     const q = govSearch.value.trim().toLowerCase();
@@ -1937,6 +2073,10 @@ function enterApp() {
     ? "حسابك مربوط وبياناتك محفوظة"
     : "وضع المعاينة: تصفح بس، والنشر للمسجلين";
   view = { name: "home", params: {} };
+  navStack = []; redoStack = []; historyIndex = 0;
+  if (!isNativeApp()) {
+    try { history.replaceState({ msryynView: "home", msryynIndex: 0 }, "", location.href); } catch (e) { /* تجاهل */ }
+  }
   render();
   window.scrollTo(0, 0);
 }
@@ -1950,6 +2090,11 @@ function exitToLogin() {
   me = null;
   data = emptyData();
   view = { name: "home", params: {} };
+  navStack = []; redoStack = []; historyIndex = 0; modalHistoryEntry = false;
+  cancelThemePreview();
+  if (!isNativeApp()) {
+    try { history.replaceState({ msryynLogin: true, msryynIndex: 0 }, "", location.href); } catch (e) { /* تجاهل */ }
+  }
   window.scrollTo(0, 0);
 }
 const NATIVE_REDIRECT = "org.egycloud.msryyn://login-callback";
@@ -2023,6 +2168,16 @@ async function handleDeepLink(url) {
     console.warn("deep link exchange", e && e.message);
     if (box) { box.textContent = friendlyError(e); box.hidden = false; }
   }
+}
+// زرار الرجوع في تليفون أندرويد: يقفل النافذة، يرجع خطوة في الشاشات،
+// وما يخرجش من البرنامج إلا من الرئيسية.
+function registerBackButton() {
+  if (!isNativeApp()) return;
+  const app = capPlugin("App");
+  if (!app || !app.addListener) return;
+  app.addListener("backButton", () => {
+    if (!handleBack() && app.exitApp) app.exitApp();
+  });
 }
 function registerDeepLink() {
   if (!isNativeApp()) return;
@@ -2192,4 +2347,5 @@ async function boot() {
     registerSW();
   }
 }
+registerBackButton();
 boot();
