@@ -434,3 +434,86 @@ html[data-theme="gov"] .chip.active,html[data-theme="gov"] .btn-primary{backgrou
   .quick-grid{gap:.5rem}
   .nav-item{font-size:.72rem}
 }
+
+/* ===== v30: نص ما يخرجش بره الكروت + ثيمات محافظات بصور حقيقية وزجاج سائل ===== */
+/* إصلاح خانة «ارتباط وزواج»: الكارت كان flex بمحاذاة وسط فالنص بيتمدد
+   بره حدوده. دلوقتي كل عنصر جوه الكارت محكوم بعرض الكارت ويلف جواه. */
+.quick{align-items:stretch;overflow:hidden;overflow-wrap:anywhere}
+.quick small{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;
+  line-height:1.4;font-size:.8rem;overflow-wrap:anywhere}
+.card,.empty,.modal-card,.gov-btn,.theme-btn,.lang-btn,.radio-card{overflow-wrap:anywhere}
+.btn{flex-wrap:wrap;text-align:center;overflow-wrap:anywhere}
+.btn-small{max-width:100%}
+.section-head>*{min-width:0}
+.topbar-title{min-width:0}
+.topbar-title strong,.topbar-title small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item{overflow:hidden}
+.nav-item{font-size:.74rem}
+.chip{max-width:82vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.theme-btn{min-width:0}
+.theme-btn>*{min-width:0}
+.gov-credits{font-size:.78rem;line-height:1.5}
+
+/* ثيم المحافظة: صورة حقيقية باينة كخلفية كاملة، فوقها تعتيم مدروس،
+   والكروت زجاج سائل شفاف بضبابية، والنص أبيض بتباين واضح. */
+html[data-theme="gov"]{--text:#ffffff;--muted:rgba(255,255,255,.85);
+  --card:rgba(255,255,255,.14);--border:rgba(255,255,255,.38);
+  --shadow:0 8px 28px rgba(0,0,0,.35)}
+html[data-theme="gov"] body{background:
+  linear-gradient(180deg,rgba(8,18,24,.42),rgba(8,18,24,.55) 45%,rgba(8,18,24,.68)),
+  var(--gov-img) center/cover no-repeat fixed,
+  linear-gradient(165deg,var(--gov-sky,#f6f4ee),#20303a);
+  background-attachment:fixed;color:#fff}
+html[data-theme="gov"] .card,html[data-theme="gov"] .quick,html[data-theme="gov"] .empty,
+html[data-theme="gov"] .modal-card,html[data-theme="gov"] .media-panel,
+html[data-theme="gov"] .calendar-grid .day,html[data-theme="gov"] .radio-card,
+html[data-theme="gov"] .theme-btn,html[data-theme="gov"] .gov-btn,
+html[data-theme="gov"] .lang-btn,html[data-theme="gov"] .login-card{
+  background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(14px) saturate(1.45);backdrop-filter:blur(14px) saturate(1.45);
+  border:1px solid rgba(255,255,255,.38);color:#fff;
+  box-shadow:0 8px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-theme="gov"] .quick-match{border:2px solid var(--gold);
+  background:linear-gradient(160deg,rgba(255,215,120,.34),rgba(255,255,255,.10))}
+html[data-theme="gov"] .topbar,html[data-theme="gov"] .bottom-nav{
+  background:rgba(10,22,28,.42);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  backdrop-filter:blur(16px) saturate(1.4);border-color:rgba(255,255,255,.28);color:#fff}
+html[data-theme="gov"] .icon-btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.38);color:#fff}
+html[data-theme="gov"] .nav-item{color:rgba(255,255,255,.78)}
+html[data-theme="gov"] .nav-item.active{background:rgba(255,255,255,.22);color:#fff}
+html[data-theme="gov"] .section-head h2,html[data-theme="gov"] h1,html[data-theme="gov"] h2,
+html[data-theme="gov"] h3,html[data-theme="gov"] h4{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+html[data-theme="gov"] .gov-region{color:#ffe9a8}
+html[data-theme="gov"] .muted,html[data-theme="gov"] .quick small,
+html[data-theme="gov"] .gov-landmark,html[data-theme="gov"] .topbar-title small{color:rgba(255,255,255,.85)}
+html[data-theme="gov"] .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.40);color:#fff;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-theme="gov"] .btn-primary,html[data-theme="gov"] .chip.active{
+  background:var(--gov-ink,#0b6e4f);border-color:rgba(255,255,255,.5);color:#fff}
+html[data-theme="gov"] .btn-danger{background:var(--red);border-color:rgba(255,255,255,.5);color:#fff}
+html[data-theme="gov"] .btn-ghost{background:rgba(255,215,120,.22);color:#ffe9a8}
+html[data-theme="gov"] .chip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.38);color:#fff}
+html[data-theme="gov"] input,html[data-theme="gov"] select,html[data-theme="gov"] textarea{
+  background:rgba(6,16,22,.45);border-color:rgba(255,255,255,.40);color:#fff}
+html[data-theme="gov"] input::placeholder,html[data-theme="gov"] textarea::placeholder{color:rgba(255,255,255,.65)}
+html[data-theme="gov"] .tag{background:rgba(255,255,255,.22);color:#fff}
+html[data-theme="gov"] .tag-gold{background:rgba(255,215,120,.35);color:#fff3d6}
+html[data-theme="gov"] .chat-box{background:rgba(6,16,22,.35);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-theme="gov"] .msg .bubble{background:rgba(255,255,255,.20);color:#fff}
+html[data-theme="gov"] .msg.mine .bubble{background:rgba(255,215,120,.30);color:#fff}
+html[data-theme="gov"] .msg .sender,html[data-theme="gov"] .msg .time{color:rgba(255,255,255,.75)}
+html[data-theme="gov"] .sticker{background:rgba(255,255,255,.22);color:#fff}
+html[data-theme="gov"] .login-card h1{color:#fff}
+html[data-theme="gov"] .login-sub,html[data-theme="gov"] .login-note{color:rgba(255,255,255,.88)}
+html[data-theme="gov"] .login-sections span{background:rgba(255,255,255,.20);color:#fff;border-color:rgba(255,255,255,.4)}
+html[data-theme="gov"] .theme-btn.active,html[data-theme="gov"] .gov-btn.active,
+html[data-theme="gov"] .lang-btn.active{border-color:var(--gold);
+  box-shadow:0 0 0 2px rgba(247,201,72,.65),0 8px 28px rgba(0,0,0,.32)}
+html[data-theme="gov"] .avatar{border:2px solid rgba(255,255,255,.5)}
+html[data-theme="gov"] .storage-bar{background:rgba(255,255,255,.25)}
+html[data-theme="gov"] .admin-private-box{background:rgba(255,215,120,.16)}
+html[data-theme="gov"] a{color:#ffe9a8}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme="gov"] .card,html[data-theme="gov"] .quick{transition:none}
+}

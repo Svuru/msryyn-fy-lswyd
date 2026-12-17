@@ -1668,6 +1668,28 @@ function govThemeOf(t) {
   if (!t || !t.startsWith("gov-") || !window.GOV_THEMES) return null;
   return GOV_THEMES.find((g) => "gov-" + g.code === t) || null;
 }
+/* صور المحافظات الحقيقية بتتحمل كسولاً عند اختيار الثيم بس (ملف صغير
+   لكل محافظة من الموقع)، فحجم البرنامج والتحميل الأول ما يتقلوش.
+   لحد ما الصورة توصل، الرسم الخفيف بيظهر كخلفية مؤقتة. */
+const GOV_ASSET_BASE = (() => {
+  const native = window.Capacitor && window.Capacitor.isNativePlatform
+    && window.Capacitor.isNativePlatform();
+  return native || location.protocol === "file:"
+    ? "https://svuru.github.io/msryyn-fy-lswyd/" : "";
+})();
+const govScriptCache = {};
+function loadGovScript(path) {
+  if (!govScriptCache[path]) {
+    govScriptCache[path] = new Promise((resolve) => {
+      const el = document.createElement("script");
+      el.src = GOV_ASSET_BASE + path;
+      el.onload = () => resolve(true);
+      el.onerror = () => { delete govScriptCache[path]; resolve(false); };
+      document.head.appendChild(el);
+    });
+  }
+  return govScriptCache[path];
+}
 function applyTheme() {
   let t = SET.get("theme", "default");
   if (t === "light") t = "default";
@@ -1678,7 +1700,19 @@ function applyTheme() {
     root.dataset.gov = gov.code;
     root.style.setProperty("--gov-ink", gov.ink);
     root.style.setProperty("--gov-sky", gov.sky);
-    root.style.setProperty("--gov-img", `url("${govThemeImage(gov)}")`);
+    const ready = window.GOV_PHOTO && window.GOV_PHOTO[gov.code];
+    root.style.setProperty("--gov-img",
+      `url("${ready || govThemeImage(gov)}")`);
+    if (!ready) {
+      loadGovScript("gov-photos/" + gov.code + ".js?v=30").then((ok) => {
+        // طبّق الصورة الحقيقية بس لو لسه على نفس الثيم
+        if (ok && root.dataset.gov === gov.code
+            && window.GOV_PHOTO && window.GOV_PHOTO[gov.code]) {
+          root.style.setProperty("--gov-img",
+            `url("${window.GOV_PHOTO[gov.code]}")`);
+        }
+      });
+    }
     return;
   }
   delete root.dataset.gov;
@@ -1698,7 +1732,7 @@ function govThemesHTML(lang) {
     <div class="gov-grid">${items.map((g) => `
       <button type="button" class="gov-btn ${cur === "gov-" + g.code ? "active" : ""}" data-theme-choice="gov-${g.code}"
         data-search="${esc((g.ar + " " + g.en + " " + g.sv + " " + g.da + " " + g.landmarkAr + " " + g.landmarkEn).toLowerCase())}">
-        <span class="gov-thumb" style="background-image:url('${govThemeImage(g)}')" aria-hidden="true"></span>
+        <span class="gov-thumb" data-gov-thumb="${g.code}" style="background-image:url('${govThemeImage(g)}')" aria-hidden="true"></span>
         <span class="gov-name">${esc(name(g))}</span>
         <small class="gov-landmark">${esc(landmark(g))}</small>
       </button>`).join("")}</div>`;
@@ -1707,6 +1741,7 @@ function govThemesHTML(lang) {
     <h4 class="gov-title">${{ar:"🏺 ثيمات محافظات مصر",en:"🏺 Egyptian governorate themes",sv:"🏺 Egyptiska guvernementsteman",da:"🏺 Egyptiske guvernementstemaer"}[lang] || "🏺 Egyptian governorate themes"}</h4>
     <p class="muted">${{ar:"ثيم لكل محافظة بصورة معلمها المشهور. دوّر باسم المحافظة أو المعلم.",en:"A theme for every governorate with its famous landmark. Search by governorate or landmark.",sv:"Ett tema för varje guvernement med dess kända landmärke. Sök på guvernement eller landmärke.",da:"Et tema for hvert guvernement med dets kendte vartegn. Søg efter guvernement eller vartegn."}[lang] || ""}</p>
     <input type="search" id="gov-search" placeholder="${{ar:"🔍 دوّر على محافظة…",en:"🔍 Search a governorate…",sv:"🔍 Sök ett guvernement…",da:"🔍 Søg et guvernement…"}[lang] || ""}" aria-label="search">
+    <p class="muted gov-credits">${{ar:"صور المحافظات فوتوغرافية حقيقية من Wikimedia Commons بتراخيص حرة، ومصادرها موثقة في ملف GOV-PHOTOS-CREDITS.md في المستودع.",en:"Governorate photos are real photographs from Wikimedia Commons under free licences; sources are documented in GOV-PHOTOS-CREDITS.md in the repository.",sv:"Guvernementsbilderna är riktiga fotografier från Wikimedia Commons under fria licenser; källorna dokumenteras i GOV-PHOTOS-CREDITS.md i repot.",da:"Guvernementsbillederne er rigtige fotografier fra Wikimedia Commons under frie licenser; kilderne er dokumenteret i GOV-PHOTOS-CREDITS.md i repoet."}[lang] || ""}</p>
     <div id="gov-groups">${groups}</div>
     <p class="muted" id="gov-empty" hidden>${{ar:"مفيش محافظة بالاسم ده.",en:"No governorate matches that name.",sv:"Inget guvernement matchar det namnet.",da:"Intet guvernement matcher det navn."}[lang] || ""}</p>
   </div>`;
@@ -1800,6 +1835,16 @@ async function loadStorageStats(root) {
   }
 }
 function bindSettings(root, inApp) {
+  // الصور المصغرة الحقيقية للمحافظات تتحمل عند فتح الإعدادات بس
+  if ($("[data-gov-thumb]", root)) {
+    loadGovScript("gov-thumbs.js?v=30").then((ok) => {
+      if (!ok || !window.GOV_THUMBS) return;
+      $$("[data-gov-thumb]", root).forEach((el) => {
+        const img = window.GOV_THUMBS[el.dataset.govThumb];
+        if (img) el.style.backgroundImage = `url("${img}")`;
+      });
+    });
+  }
   $$("[data-lang]", root).forEach((b) => b.addEventListener("click", () => {
     if (window.MSRYYN_I18N) MSRYYN_I18N.setLang(b.dataset.lang);
     $$("[data-lang]", root).forEach((x) => x.classList.toggle("active", x === b));
