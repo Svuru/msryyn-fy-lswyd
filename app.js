@@ -1692,8 +1692,8 @@ function matchForm() {
   openModal(mine.id ? "تعديل إعلان الارتباط" : "إعلان ارتباط جديد", `
     <label>تنزّل الإعلان إزاي؟ إنت اللي تختار</label>
     <div class="radio-cards">
-      <button type="button" class="radio-card ${anonymous ? "active" : ""}" data-anon="1">🕶️ مجهول الهوية<br><small>من غير اسم ولا صورة ولا رقم</small></button>
-      <button type="button" class="radio-card ${anonymous ? "" : "active"}" data-anon="0">👤 ببروفايلي<br><small>اسمي وصورتي ومعرضي ظاهرين</small></button>
+      <button type="button" class="radio-card ${anonymous ? "active" : ""}" data-anon="1" aria-pressed="${anonymous}"><span class="radio-check" aria-hidden="true">✓</span>🕶️ مجهول الهوية<br><small>من غير اسم ولا صورة ولا رقم</small></button>
+      <button type="button" class="radio-card ${anonymous ? "" : "active"}" data-anon="0" aria-pressed="${!anonymous}"><span class="radio-check" aria-hidden="true">✓</span>👤 ببروفايلي<br><small>اسمي وصورتي ومعرضي ظاهرين</small></button>
     </div>
     <label>بدور على</label>
     <select id="mf-seeking">
@@ -1712,7 +1712,7 @@ function matchForm() {
     <button class="btn btn-primary" id="mf-save">احفظ الإعلان</button>`);
   $$("[data-anon]").forEach((b) => b.addEventListener("click", () => {
     anonymous = b.dataset.anon === "1";
-    $$("[data-anon]").forEach((x) => x.classList.toggle("active", x === b));
+    $$("[data-anon]").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", String(x === b)); });
     $("#mf-phone-row").hidden = anonymous;
   }));
   $("#mf-save").addEventListener("click", async () => {
