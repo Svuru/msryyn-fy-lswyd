@@ -814,9 +814,9 @@ const groupMemberCount = (gid) => data.groupMembers.filter((g) => g.group_id ===
 function viewGroups() {
   return `${sectionHead("👥 مجموعات الجالية", canModerate() ? `<button class="btn btn-primary btn-small" id="newGroupBtn">+ مجموعة جديدة</button>` : "")}
   <p class="muted">كل مجموعة لها منشوراتها وشاتها. انضم للمجموعات اللي تهمك عشان توصلك تنبيهاتها.</p>
-  ${data.groups.map((g) => `<div class="card row-between">
-    <div class="row"><span style="font-size:1.8rem">${esc(g.icon || "👥")}</span>
-      <div><strong>${esc(g.name)}</strong><div class="muted">${esc(g.description || "")}</div>
+  ${data.groups.map((g) => `<div class="card group-card">
+    <div class="row group-main"><span class="group-icon">${esc(g.icon || "👥")}</span>
+      <div class="person-info"><div class="person-name"><strong>${esc(g.name)}</strong></div><div class="muted person-meta">${esc(g.description || "")}</div>
       <small class="muted">${groupMemberCount(g.id)} عضو</small></div></div>
     <div class="actions">
       <button class="btn btn-small" data-open-group="${g.id}">افتح</button>
@@ -881,9 +881,9 @@ function viewGroup() {
     + (posts.length ? posts.map(postCard).join("") : emptyBox("لسه مفيش منشورات في المجموعة دي."));
   else if (tab === "chat") body = member ? chatHTML(messages, (m) => displayName(m.sender_id), false, true)
     : emptyBox("انضم للمجموعة الأول عشان تشارك في الشات.");
-  else body = members.length ? members.map((m) => `<div class="card row">${avatarHTML(profileById(m.member_id))}
-      <div><strong>${nameLink(m.member_id)}</strong><div class="muted">${esc((profileById(m.member_id) || {}).city || "")}</div></div>
-      ${m.member_id !== me.id ? `<button class="btn btn-small" style="margin-inline-start:auto" data-dm="${m.member_id}">رسالة خاصة</button>` : ""}</div>`).join("")
+  else body = members.length ? members.map((m) => `<div class="card person-card"><div class="person-main">${avatarHTML(profileById(m.member_id))}
+      <div class="person-info"><div class="person-name"><strong>${nameLink(m.member_id)}</strong></div><div class="muted person-meta">${esc((profileById(m.member_id) || {}).city || "")}</div></div>
+      ${m.member_id !== me.id ? `<button class="btn btn-small person-profile-btn" data-dm="${m.member_id}">رسالة خاصة</button>` : ""}</div></div>`).join("")
     : emptyBox("لسه مفيش أعضاء. كن أول واحد ينضم.");
   return `<button class="btn btn-small" id="backGroups">→ كل المجموعات</button>
   <div class="card"><div class="row"><span style="font-size:2.2rem">${esc(g.icon || "👥")}</span>
@@ -942,10 +942,16 @@ function viewPeople() {
       ${cities().map((c) => `<button class="chip ${peopleCity === c ? "active" : ""}" data-city="${esc(c)}">${esc(c)} (${data.profiles.filter((p) => p.city === c).length})</button>`).join("")}
     </div>
     <p class="muted">${list.length} عضو</p>
-    ${list.length ? list.map((p) => `<div class="card row">${avatarHTML(p)}
-      <div><strong>${nameLink(p.id, p.display_name || "عضو جديد")}</strong>${roleBadge(p)}${statusBadge(p)}
-      <div class="muted">${[p.city, p.job, p.age ? p.age + " سنة" : ""].filter(Boolean).map(esc).join(" · ")}</div></div>
-      <button class="btn btn-small" style="margin-inline-start:auto" data-person="${p.id}">البروفايل</button>${isMainAdmin() && p.id !== me.id && !p.is_admin ? `<button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل الترقية" : "رقّيه مساعد أدمن"}</button>` : ""}${adminStatusButtons(p)}</div>`).join("")
+    ${list.length ? list.map((p) => `<div class="card person-card">
+      <div class="person-main">${avatarHTML(p)}
+        <div class="person-info">
+          <div class="person-name"><strong>${nameLink(p.id, p.display_name || "عضو جديد")}</strong>${roleBadge(p)}${statusBadge(p)}</div>
+          <div class="muted person-meta">${[p.city, p.job, p.age ? p.age + " سنة" : ""].filter(Boolean).map(esc).join(" · ")}</div>
+        </div>
+        <button class="btn btn-small person-profile-btn" data-person="${p.id}">البروفايل</button>
+      </div>
+      ${isMainAdmin() && p.id !== me.id && !p.is_admin ? `<div class="admin-manage"><span class="admin-manage-label">⋯ إدارة</span><div class="admin-manage-btns"><button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل الترقية" : "رقّيه مساعد أدمن"}</button>${adminStatusButtons(p)}</div></div>` : ""}
+    </div>`).join("")
       : emptyBox("مفيش أعضاء مطابقين لسه. البرنامج بيبدأ فاضي وبيكبر بأعضائه.")}`;
   } else {
     body = `<button class="btn btn-primary" id="newFamilyBtn">+ اعمل عيلة</button>
@@ -1075,7 +1081,8 @@ function viewPerson() {
     ${!isMe ? `<div class="actions" style="justify-content:center">
       <button class="btn btn-primary btn-small" id="dmBtn">💬 رسالة خاصة</button>
       <button class="btn btn-small" id="reportBtn">🚩 إبلاغ</button>
-      ${isMainAdmin() && !p.is_admin ? `<button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل ترقية مساعد الأدمن" : "رقّيه مساعد أدمن"}</button>` : ""}${adminStatusButtons(p)}</div>` : ""}
+      </div>
+      ${isMainAdmin() && !p.is_admin ? `<div class="admin-manage admin-manage-center"><span class="admin-manage-label">⋯ إدارة</span><div class="admin-manage-btns"><button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل ترقية مساعد الأدمن" : "رقّيه مساعد أدمن"}</button>${adminStatusButtons(p)}</div></div>` : ""}` : ""}
   </div>
   ${sectionHead("🖼️ معرض الصور")}
   ${gallery.length ? `<div class="gallery">${gallery.map((g) => `<img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>`
@@ -1113,12 +1120,12 @@ const msgPreview = (m) => ({ text: m.body, image: "📷 صورة", gif: "🎞️
 function viewMessages() {
   const convs = conversations();
   return `${sectionHead("💬 رسايلي")}
-  ${convs.length ? convs.map((c) => `<div class="card row" data-open-dm="${c.other}" style="cursor:pointer">
+  ${convs.length ? convs.map((c) => `<div class="card person-card" data-open-dm="${c.other}" style="cursor:pointer"><div class="person-main">
     ${avatarHTML(profileById(c.other))}
-    <div style="flex:1"><strong>${nameLink(c.other)}</strong>
-    <div class="muted">${esc(msgPreview(c.last))}</div></div>
+    <div class="person-info"><div class="person-name"><strong>${nameLink(c.other)}</strong></div>
+    <div class="muted person-meta">${esc(msgPreview(c.last))}</div></div>
     ${c.unread ? `<span class="tag tag-red">جديد ${c.unread}</span>` : ""}
-    <small class="muted">${fmtTime(c.last.created_at)}</small></div>`).join("")
+    <small class="muted msg-time">${fmtTime(c.last.created_at)}</small></div></div>`).join("")
     : emptyBox("لسه مفيش محادثات. ادخل بروفايل أي عضو وابعتله رسالة خاصة.")}`;
 }
 function afterMessages() {
@@ -1410,10 +1417,10 @@ function viewMatch() {
   ${myConvs.length ? sectionHead("🔒 محادثاتي السرية") + myConvs.map((c) => {
     const ad = data.matchAds.find((a) => a.id === c.match_id);
     const revealed = c.owner_revealed && c.interested_revealed;
-    return `<div class="card row-between"><div>
-      <strong>${ad ? (ad.anonymous ? "إعلان مجهول" : esc(ad.display_name || "إعلان")) : "إعلان"}</strong>
-      <div class="muted">${revealed ? "الهوية اتكشفت بموافقة الطرفين" : "محادثة سرية، الهوية لسه مخفية"}</div></div>
-      <button class="btn btn-small btn-primary" data-open-conv="${c.id}">افتح المحادثة</button></div>`;
+    return `<div class="card group-card"><div class="person-info">
+      <div class="person-name"><strong>${ad ? (ad.anonymous ? "إعلان مجهول" : esc(ad.display_name || "إعلان")) : "إعلان"}</strong></div>
+      <div class="muted person-meta">${revealed ? "الهوية اتكشفت بموافقة الطرفين" : "محادثة سرية، الهوية لسه مخفية"}</div></div>
+      <div class="actions"><button class="btn btn-small btn-primary" data-open-conv="${c.id}">افتح المحادثة</button></div></div>`;
   }).join("") : ""}
   ${sectionHead("الإعلانات")}
   ${ads.length ? ads.map((a, i) => {
@@ -1421,11 +1428,11 @@ function viewMatch() {
     const ownerGallery = (!a.anonymous && a.owner_id) ? data.photos.filter((x) => x.owner_id === a.owner_id) : [];
     const isMine = mine && mine.id === a.id;
     return `<div class="card">
-      <div class="row">
+      <div class="person-main">
         ${a.anonymous ? `<span class="avatar">🕶️</span>` : avatarHTML({ display_name: a.display_name, photo_url: a.photo_url }, false, a.owner_id)}
-        <div><strong>${a.anonymous ? `إعلان رقم ${i + 1} (مجهول)` : nameLink(a.owner_id, a.display_name || "عضو")}</strong>
-        <div class="muted">${[a.age ? a.age + " سنة" : "", a.city, a.job].filter(Boolean).map(esc).join(" · ")}</div></div>
-        <span class="tag tag-gold" style="margin-inline-start:auto">${a.seeking === "wife" ? "بيدور على زوجة" : "بتدور على زوج"}</span>
+        <div class="person-info"><div class="person-name"><strong>${a.anonymous ? `إعلان رقم ${i + 1} (مجهول)` : nameLink(a.owner_id, a.display_name || "عضو")}</strong></div>
+        <div class="muted person-meta">${[a.age ? a.age + " سنة" : "", a.city, a.job].filter(Boolean).map(esc).join(" · ")}</div></div>
+        <span class="tag tag-gold person-tag">${a.seeking === "wife" ? "بيدور على زوجة" : "بتدور على زوج"}</span>
       </div>
       ${a.about ? `<p><strong>عن نفسه:</strong> ${esc(a.about)}</p>` : ""}
       ${a.partner_criteria ? `<p><strong>مواصفات شريك الحياة:</strong> ${esc(a.partner_criteria)}</p>` : ""}
@@ -1654,6 +1661,11 @@ function settingsHTML(inApp) {
     <p class="muted">${mode === "supabase" ? "حسابك مربوط وبياناتك محفوظة" : "وضع المعاينة: بياناتك على جهازك بس"}${me && me.email ? " · " + esc(me.email) : ""}</p>
     <button class="btn btn-danger" id="set-logout">تسجيل الخروج</button>
   </div>` : ""}
+  <div class="card"><h3>🔄 تحديث البرنامج</h3>
+    <p class="muted">نسختك الحالية: <span dir="ltr">v${window.MSRYYN_UPDATE ? MSRYYN_UPDATE.version : ""}</span></p>
+    <button class="btn btn-primary" id="set-check-update" type="button">البحث عن تحديث</button>
+    <p class="muted" id="set-update-result" role="status"></p>
+  </div>
   <div class="card about-pharaoh">
     <div class="about-glyphs" aria-hidden="true">𓂀 𓆣 𓋹 𓅓 𓆑 𓇋 𓏏 𓊵</div>
     <div class="about-pyramids" aria-hidden="true"><span class="pyr pyr-big"></span><span class="pyr pyr-small"></span><span class="about-sun"></span></div>
@@ -1680,6 +1692,28 @@ function bindSettings(root, inApp) {
     $$("[data-theme-choice]", root).forEach((x) => x.classList.toggle("active", x === b));
     toast("اتطبق الثيم الجديد");
   }));
+  const updBtn = $("#set-check-update", root);
+  if (updBtn) updBtn.addEventListener("click", async () => {
+    const out = $("#set-update-result", root);
+    updBtn.disabled = true;
+    if (out) out.textContent = "بنبحث عن تحديث…";
+    try {
+      const r = window.MSRYYN_UPDATE && MSRYYN_UPDATE.checkNow
+        ? await MSRYYN_UPDATE.checkNow() : null;
+      if (!r) { if (out) out.textContent = "ما عرفناش نتحقق دلوقتي، جرّب تاني كمان شوية."; }
+      else if (r.updateAvailable) {
+        if (out) out.innerHTML = "فيه تحديث جديد 🎉 ";
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn btn-small btn-primary";
+        b.textContent = r.native ? "نزّل التحديث" : "حدّث دلوقتي";
+        b.addEventListener("click", () => MSRYYN_UPDATE.openUpdate(r.info));
+        if (out) out.appendChild(b);
+      } else if (out) out.textContent = "انت على أحدث نسخة ✅";
+    } catch (e) {
+      if (out) out.textContent = "ما عرفناش نتحقق دلوقتي، جرّب تاني كمان شوية.";
+    }
+    updBtn.disabled = false;
+  });
   if (!inApp) return;
   const savePrivacy = async () => {
     const patch = { show_address: $("#set-show-address", root).checked, show_whatsapp: $("#set-show-whatsapp", root).checked };

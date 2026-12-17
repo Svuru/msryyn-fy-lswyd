@@ -267,3 +267,40 @@ html[data-theme="dark"] .update-banner,html[data-theme="pharaoh"] .update-banner
 .about-version{color:#c9b98a;margin:.4rem 0 0}
 .about-copy{color:#f0d98c;font-weight:800;margin:.2rem 0 0}
 .about-rights{color:#c9b98a;margin:0 0 .3rem}
+
+/* ===== تناسق الكروت: الناس والمجموعات والرسايل (v24) ===== */
+.person-card{padding:.85rem 1rem}
+.person-main{display:flex;align-items:center;gap:.7rem;min-width:0}
+.person-info{flex:1 1 auto;min-width:0}
+.person-name{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .5rem;min-width:0}
+.person-name strong{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person-name .profile-link{white-space:nowrap}
+.person-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person-profile-btn{flex:0 0 auto;margin:0;white-space:nowrap}
+.person-tag{flex:0 0 auto;white-space:nowrap}
+.msg-time{flex:0 0 auto;white-space:nowrap}
+.group-card .actions{margin-top:.6rem}
+.group-main{align-items:flex-start}
+.group-icon{flex:0 0 auto;font-size:1.8rem;line-height:1.2}
+.admin-manage{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-top:.7rem;padding-top:.65rem;border-top:1px dashed var(--border)}
+.admin-manage-label{font-weight:800;color:var(--muted);font-size:.85rem;white-space:nowrap}
+.admin-manage-btns{display:flex;flex-wrap:wrap;gap:.4rem;flex:1 1 auto;min-width:0}
+.admin-manage-btns .btn-small{margin:0;white-space:nowrap}
+.admin-manage-center{justify-content:center;text-align:center}
+.admin-manage-center .admin-manage-btns{justify-content:center;flex:0 1 auto}
+.admin-status-actions{display:contents}
+.row-between{flex-wrap:wrap}
+.row-between>*{min-width:0}
+.actions .btn-small{white-space:nowrap}
+.section-head{flex-wrap:wrap}
+.section-head h2{min-width:0}
+.quick small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){
+  .person-card{padding:.75rem .8rem}
+  .person-main{gap:.55rem}
+  .avatar{width:46px;height:46px}
+  .person-profile-btn{padding:.4rem .65rem;font-size:.88rem}
+  .admin-manage-btns .btn-small{padding:.4rem .6rem;font-size:.85rem}
+  .quick-grid{gap:.5rem}
+  .quick{padding:.75rem .2rem;font-size:.92rem}
+}

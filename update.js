@@ -6,7 +6,7 @@
    مع كل إصدار جديد: ارفع APP_VERSION هنا ورقم version في version.json
    لنفس الرقم (الشرح الكامل في README، قسم «نشر تحديث جديد»). */
 (function () {
-  const APP_VERSION = 23;
+  const APP_VERSION = 24;
   const VERSION_URL = window.MSRYYN_VERSION_URL
     || "https://svuru.github.io/msryyn-fy-lswyd/version.json";
   const FALLBACK_APK_URL =
@@ -86,5 +86,23 @@
     document.addEventListener("DOMContentLoaded", start);
   } else start();
 
-  window.MSRYYN_UPDATE = { version: APP_VERSION, check, shouldShow };
+  // فحص فوري من الإعدادات: يرجّع النتيجة من غير ما يفرض البانر
+  async function checkNow() {
+    const res = await fetch(VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return null;
+    const info = await res.json();
+    const latest = Number(info && info.version) || APP_VERSION;
+    return { version: APP_VERSION, latest, native: isNative(),
+             updateAvailable: latest > APP_VERSION, info };
+  }
+  function openUpdate(info) {
+    if (!isNative()) { location.reload(); return; }
+    const url = (info && info.apk) || FALLBACK_APK_URL;
+    const browser = window.Capacitor && window.Capacitor.Plugins
+      && window.Capacitor.Plugins.Browser;
+    if (browser && browser.open) browser.open({ url });
+    else window.open(url, "_blank");
+  }
+
+  window.MSRYYN_UPDATE = { version: APP_VERSION, check, shouldShow, checkNow, openUpdate };
 })();
