@@ -1659,11 +1659,14 @@ function settingsHTML(inApp) {
     <div class="about-pyramids" aria-hidden="true"><span class="pyr pyr-big"></span><span class="pyr pyr-small"></span><span class="about-sun"></span></div>
     <h3>ℹ️ حول البرنامج</h3>
     <p class="about-app">مصريين في السويد</p>
-    <p>مكان دافي يجمعنا على الفرح والونس والسند، ونفضل قريبين من بعض في المناسبات والاحتياج وكل أيامنا الحلوة هنا.</p>
-    <p class="about-built">اللي بنى البرنامج ده هو</p>
-    <p class="about-name" dir="ltr">Amir Ali</p>
-    <p class="about-brand">تحت اسم <strong dir="ltr">Egy Cloud</strong> ☁️</p>
-    <p class="about-contact">للتواصل: <a href="mailto:egycloud.tech@gmail.com" dir="ltr">egycloud.tech@gmail.com</a></p>
+    <p class="about-desc">منصة مجتمعية بتجمع المصريين اللي عايشين في السويد في مكان واحد دافي: أخبار الجالية ومناسباتها، مجموعات وشات، ناس وعائلات، مساعدة وخدمات، وقسم ارتباط وزواج بخصوصية محفوظة. هدفنا نفضل قريبين من بعض، في الفرح والونس والسند وقت الاحتياج.</p>
+    <p class="about-built">صُمم وطُوّر بواسطة</p>
+    <p class="about-name" dir="ltr">Amir</p>
+    <p class="about-brand">تحت مظلة <strong dir="ltr">Egy Cloud</strong> ☁️</p>
+    <p class="about-contact">للتواصل والدعم: <a href="mailto:egycloud.tech@gmail.com" dir="ltr">egycloud.tech@gmail.com</a></p>
+    <p class="about-version">الإصدار <span dir="ltr">${window.MSRYYN_UPDATE ? MSRYYN_UPDATE.version : ""}</span></p>
+    <p class="about-copy" dir="ltr">© ${new Date().getFullYear()} Egy Cloud — Amir</p>
+    <p class="about-rights">كل الحقوق محفوظة.</p>
     <div class="about-glyphs" aria-hidden="true">𓊵 𓏏 𓇋 𓆑 𓅓 𓋹 𓆣 𓂀</div>
   </div>`;
 }
