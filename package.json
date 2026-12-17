@@ -15,7 +15,7 @@
   "scripts": {
     "cap:sync": "npm run prepare-www && npx cap sync android",
     "prepare-www": "node scripts/prepare-www.js",
-    "capacitor:sync:after": "node scripts/apply-android-icon.js"
+    "capacitor:sync:after": "node scripts/apply-android-icon.js && node scripts/apply-android-signing.js"
   },
   "version": "1.0.0"
 }
