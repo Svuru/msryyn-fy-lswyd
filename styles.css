@@ -637,3 +637,32 @@ html[dir="ltr"] .topbar-title strong{font-size:1rem}
 .actions,.group-hero-actions,.chips{flex-wrap:wrap}
 .btn{min-width:0}
 .group-circle-name,.group-hero-name{overflow-wrap:anywhere}
+
+/* ===== v36: شريط سفلي متناسق + صورة اللمة باينة =====
+   سبب خربان الشريط: قاعدة .nav-item span كانت بتكبّر كلمة التنقل نفسها
+   لحجم الأيقونة. دلوقتي الأيقونة لوحدها كبيرة والكلمة صغيرة وكاملة. */
+.bottom-nav{align-items:stretch;gap:2px;padding:.3rem .25rem calc(.3rem + env(safe-area-inset-bottom))}
+.nav-item{flex:1 1 0;min-width:0;min-height:54px;justify-content:flex-start;gap:1px;
+  padding:.3rem .05rem .25rem;border-radius:14px;overflow:visible}
+.nav-item>span:first-child{font-size:1.22rem;line-height:1.15}
+.nav-label{display:block;max-width:100%;font-size:.68rem;font-weight:600;line-height:1.2;
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;text-align:center}
+html[dir="ltr"] .nav-label{font-size:.6rem;letter-spacing:-.15px}
+.nav-item.active{font-weight:800;box-shadow:inset 0 0 0 1px rgba(201,162,39,.45)}
+html[data-theme="gov"] .nav-item.active{background:rgba(255,255,255,.26);color:#fff}
+@media (max-width:360px){
+  .nav-item>span:first-child{font-size:1.12rem}
+  .nav-label{font-size:.63rem}
+  html[dir="ltr"] .nav-label{font-size:.55rem}
+}
+/* شريط الكلام فوق صورة اللمة: زجاجي رفيع تحت الصورة، الصورة والناس باينين */
+.home-hero figcaption,.login-hero figcaption{
+  inset-inline:.6rem;bottom:.6rem;flex-wrap:nowrap;gap:.5rem;
+  background:rgba(4,42,33,.58);color:#fff;border:1px solid rgba(255,255,255,.5);
+  border-radius:16px;padding:.38rem .65rem;font-size:.92rem;line-height:1.35;
+  text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.28);
+  -webkit-backdrop-filter:blur(10px) saturate(1.25);backdrop-filter:blur(10px) saturate(1.25)}
+.home-hero figcaption .flag,.login-hero figcaption .flag{flex:0 0 auto}
+@media (max-width:380px){
+  .home-hero figcaption,.login-hero figcaption{font-size:.84rem;padding:.32rem .5rem;inset-inline:.45rem;bottom:.45rem}
+}
