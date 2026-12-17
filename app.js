@@ -1666,6 +1666,10 @@ function settingsHTML(inApp) {
     <button class="btn btn-primary" id="set-check-update" type="button">البحث عن تحديث</button>
     <p class="muted" id="set-update-result" role="status"></p>
   </div>
+  ${inApp && isMainAdmin() ? `
+  <div class="card"><h3>💾 مساحة التخزين</h3>
+    <div id="set-storage"><p class="muted">بنحسب مساحة التخزين…</p></div>
+  </div>` : ""}
   <div class="card about-pharaoh">
     <div class="about-glyphs" aria-hidden="true">𓂀 𓆣 𓋹 𓅓 𓆑 𓇋 𓏏 𓊵</div>
     <div class="about-pyramids" aria-hidden="true"><span class="pyr pyr-big"></span><span class="pyr pyr-small"></span><span class="about-sun"></span></div>
@@ -1681,6 +1685,33 @@ function settingsHTML(inApp) {
     <p class="about-rights">كل الحقوق محفوظة.</p>
     <div class="about-glyphs" aria-hidden="true">𓊵 𓏏 𓇋 𓆑 𓅓 𓋹 𓆣 𓂀</div>
   </div>`;
+}
+/* عدّاد مساحة التخزين — للأدمن الرئيسي بس، والبيانات من دالة آمنة
+   في قاعدة البيانات (admin_storage_stats). لو الدالة لسه ما اتفعّلتش،
+   الكارت بيقول كده بهدوء بدل ما يبوظ الإعدادات. */
+async function loadStorageStats(root) {
+  const box = $("#set-storage", root);
+  if (!box || !isMainAdmin() || !sb) return;
+  try {
+    const { data: stats, error } = await sb.rpc("admin_storage_stats");
+    if (error || !stats) throw error || new Error("no stats");
+    const LIMIT = 1024 * 1024 * 1024; // 1 جيجا — حد الخطة المجانية
+    const used = Number(stats.storage_bytes) || 0;
+    const pct = Math.min(100, Math.round(used / LIMIT * 1000) / 10);
+    const fmt = (b) => b >= 1024 * 1024
+      ? (b / (1024 * 1024)).toFixed(b >= 100 * 1024 * 1024 ? 0 : 1) + " MB"
+      : Math.round(b / 1024) + " KB";
+    box.innerHTML = `
+    <p class="muted">الصور والملفات: <strong dir="ltr">${fmt(used)} / 1 GB</strong> <span dir="ltr">(${pct}%)</span></p>
+    <div class="storage-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span class="storage-fill${pct >= 80 ? " storage-fill-warn" : ""}" style="width:${pct}%"></span></div>
+    <p class="muted">عدد الصور والملفات: <strong dir="ltr">${Number(stats.storage_files) || 0}</strong></p>
+    <p class="muted">عدد الأعضاء: <strong dir="ltr">${Number(stats.members) || 0}</strong> · عدد البوستات: <strong dir="ltr">${Number(stats.posts) || 0}</strong></p>
+    ${pct >= 80
+      ? `<p class="storage-warn">⚠️ المساحة قربت تخلص، فكّر في ترقية الخطة قريب.</p>`
+      : `<p class="muted">دي حدود الخطة المجانية، وهننبهك هنا لما الاستخدام يقرب من الحد.</p>`}`;
+  } catch (e) {
+    box.innerHTML = `<p class="muted">عدّاد المساحة لسه بيجهز، هيظهر هنا أول ما يتفعّل في قاعدة البيانات.</p>`;
+  }
 }
 function bindSettings(root, inApp) {
   $$("[data-lang]", root).forEach((b) => b.addEventListener("click", () => {
@@ -1714,6 +1745,7 @@ function bindSettings(root, inApp) {
     }
     updBtn.disabled = false;
   });
+  loadStorageStats(root);
   if (!inApp) return;
   const savePrivacy = async () => {
     const patch = { show_address: $("#set-show-address", root).checked, show_whatsapp: $("#set-show-whatsapp", root).checked };

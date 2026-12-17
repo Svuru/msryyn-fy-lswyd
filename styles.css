@@ -304,3 +304,9 @@ html[data-theme="dark"] .update-banner,html[data-theme="pharaoh"] .update-banner
   .quick-grid{gap:.5rem}
   .quick{padding:.75rem .2rem;font-size:.92rem}
 }
+
+/* عدّاد مساحة التخزين في الإعدادات (الأدمن الرئيسي) */
+.storage-bar{height:.7rem;background:var(--border);border-radius:999px;overflow:hidden;margin:.4rem 0 .6rem}
+.storage-fill{display:block;height:100%;background:var(--green,#1d7a4f);border-radius:999px;transition:width .4s ease}
+.storage-fill-warn{background:#c0392b}
+.storage-warn{color:#c0392b;font-weight:700}
