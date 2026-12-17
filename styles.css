@@ -26,9 +26,13 @@ img{max-width:100%}
 .login-hero{margin:-1rem -1.1rem 0;position:relative;background:#dff2ff}
 .login-hero img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .login-hero figcaption{position:absolute;inset-inline:1rem;bottom:.8rem;background:rgba(255,253,244,.94);color:#084c36;border:2px solid #fecc00;border-radius:999px;padding:.4rem .8rem;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.login-flags{direction:ltr;display:flex;height:10px;border-radius:999px;overflow:hidden;margin:1rem auto .7rem;max-width:280px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
-.login-flags span{flex:1}
-.flag-eg{background:linear-gradient(180deg,#ce1126 0 33.34%,#ffffff 33.34% 66.67%,#000000 66.67% 100%)}
+.login-flags{direction:ltr;display:flex;gap:.6rem;height:38px;margin:1rem auto .7rem;max-width:300px}
+.login-flags span{flex:1;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.22);border:1px solid rgba(0,0,0,.15)}
+/* علم مصر الحقيقي: أحمر وأبيض وأسود ونسر صلاح الدين الذهبي في النص */
+.flag-eg{position:relative;background:linear-gradient(180deg,#ce1126 0 33.34%,#ffffff 33.34% 66.67%,#000000 66.67% 100%)}
+.flag-eg::after{content:"";position:absolute;inset:4% 0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M42%2030C30%2023%2018%2023%2011%2030L15%2080L33%2071L37%2086L50%2077L63%2086L67%2071L85%2080L89%2030C82%2023%2070%2023%2058%2030C54%2035%2046%2035%2042%2030Z%27%20fill%3D%27%23c9a227%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M22%2034L25%2072M32%2032L34%2068M78%2034L75%2072M68%2032L66%2068%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272.4%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M45%206C39%206%2035%2010%2035%2015L29%2013L34%2020C35%2025%2038%2028%2042%2029L40%2036H60L58%2029C62%2027%2064%2023%2064%2018C64%2011%2057%206%2050%206Z%27%20fill%3D%27%23e3bc3f%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2747%27%20cy%3D%2715%27%20r%3D%272%27%20fill%3D%27%235c4708%27%2F%3E%3Cpath%20d%3D%27M40%2038H60V56C60%2066%2055%2073%2050%2077C45%2073%2040%2066%2040%2056Z%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M44%2038H48V70C45%2067%2044%2063%2044%2058Z%27%20fill%3D%27%23c9a227%27%2F%3E%3Cpath%20d%3D%27M52%2038H56V58C56%2063%2055%2067%2052%2070Z%27%20fill%3D%27%23c9a227%27%2F%3E%3Crect%20x%3D%2727%27%20y%3D%2787%27%20width%3D%2746%27%20height%3D%278%27%20rx%3D%274%27%20fill%3D%27%23e3bc3f%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+.eg-flag-inline{display:inline-block;width:1.7em;height:1.15em;vertical-align:-.22em;border-radius:3px;border:1px solid rgba(0,0,0,.2);position:relative;overflow:hidden;background:linear-gradient(180deg,#ce1126 0 33.34%,#ffffff 33.34% 66.67%,#000000 66.67% 100%)}
+.eg-flag-inline::after{content:"";position:absolute;inset:2% 0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M42%2030C30%2023%2018%2023%2011%2030L15%2080L33%2071L37%2086L50%2077L63%2086L67%2071L85%2080L89%2030C82%2023%2070%2023%2058%2030C54%2035%2046%2035%2042%2030Z%27%20fill%3D%27%23c9a227%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M22%2034L25%2072M32%2032L34%2068M78%2034L75%2072M68%2032L66%2068%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272.4%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M45%206C39%206%2035%2010%2035%2015L29%2013L34%2020C35%2025%2038%2028%2042%2029L40%2036H60L58%2029C62%2027%2064%2023%2064%2018C64%2011%2057%206%2050%206Z%27%20fill%3D%27%23e3bc3f%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2747%27%20cy%3D%2715%27%20r%3D%272%27%20fill%3D%27%235c4708%27%2F%3E%3Cpath%20d%3D%27M40%2038H60V56C60%2066%2055%2073%2050%2077C45%2073%2040%2066%2040%2056Z%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M44%2038H48V70C45%2067%2044%2063%2044%2058Z%27%20fill%3D%27%23c9a227%27%2F%3E%3Cpath%20d%3D%27M52%2038H56V58C56%2063%2055%2067%2052%2070Z%27%20fill%3D%27%23c9a227%27%2F%3E%3Crect%20x%3D%2727%27%20y%3D%2787%27%20width%3D%2746%27%20height%3D%278%27%20rx%3D%274%27%20fill%3D%27%23e3bc3f%27%20stroke%3D%27%238a6d1f%27%20stroke-width%3D%272%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
 .flag-se{background:linear-gradient(90deg,transparent 0 34%,#fecc00 34% 48%,transparent 48%),linear-gradient(180deg,transparent 0 40%,#fecc00 40% 60%,transparent 60%),#006aa7}
 .login-card h1{color:#084c36;font-size:clamp(1.65rem,7vw,2.25rem);line-height:1.35;margin-bottom:.15rem}
 .login-brand{color:#b3261e;font-size:1.25rem;font-weight:900;margin:.1rem 0}
@@ -313,3 +317,63 @@ html[data-theme="dark"] .update-banner,html[data-theme="pharaoh"] .update-banner
 
 .admin-private-box{border:1px dashed var(--border,#c9b896);border-radius:14px;padding:.7rem;margin:.7rem 0;background:rgba(247,201,72,.08)}
 .admin-private-box p{margin:.35rem 0}
+
+/* ===== ثيمات خرافية ===== */
+.theme-swatch-cairo .theme-preview{background:conic-gradient(#1b1035 0 40%,#ff9a3c 40% 65%,#7b2d8b 65% 85%,#ffd166 85% 100%)}
+.theme-swatch-aurora .theme-preview{background:conic-gradient(#04121f 0 35%,#2ee6a8 35% 60%,#7b5cff 60% 82%,#37c8f5 82% 100%)}
+.theme-swatch-sand .theme-preview{background:conic-gradient(#f3d9a4 0 45%,#d4af37 45% 70%,#b5651d 70% 88%,#fff3d6 88% 100%)}
+.theme-swatch-midnight .theme-preview{background:conic-gradient(#02141f 0 45%,#0e7c86 45% 72%,#c9a227 72% 88%,#0a2e3f 88% 100%)}
+html[data-theme="cairo"],html[data-theme="aurora"],html[data-theme="midnight"]{--shadow:0 6px 22px rgba(0,0,0,.55)}
+html[data-theme="cairo"] .card,html[data-theme="aurora"] .card,html[data-theme="midnight"] .card,
+html[data-theme="cairo"] .quick,html[data-theme="aurora"] .quick,html[data-theme="midnight"] .quick,
+html[data-theme="cairo"] .empty,html[data-theme="aurora"] .empty,html[data-theme="midnight"] .empty,
+html[data-theme="cairo"] .chip,html[data-theme="aurora"] .chip,html[data-theme="midnight"] .chip,
+html[data-theme="cairo"] .btn,html[data-theme="aurora"] .btn,html[data-theme="midnight"] .btn,
+html[data-theme="cairo"] .modal-card,html[data-theme="aurora"] .modal-card,html[data-theme="midnight"] .modal-card,
+html[data-theme="cairo"] .bottom-nav,html[data-theme="aurora"] .bottom-nav,html[data-theme="midnight"] .bottom-nav,
+html[data-theme="cairo"] .icon-btn,html[data-theme="aurora"] .icon-btn,html[data-theme="midnight"] .icon-btn,
+html[data-theme="cairo"] .media-panel,html[data-theme="aurora"] .media-panel,html[data-theme="midnight"] .media-panel,
+html[data-theme="cairo"] .sticker,html[data-theme="aurora"] .sticker,html[data-theme="midnight"] .sticker,
+html[data-theme="cairo"] .calendar-grid .day,html[data-theme="aurora"] .calendar-grid .day,html[data-theme="midnight"] .calendar-grid .day,
+html[data-theme="cairo"] .radio-card,html[data-theme="aurora"] .radio-card,html[data-theme="midnight"] .radio-card{background:var(--card);color:var(--text)}
+html[data-theme="cairo"] input,html[data-theme="aurora"] input,html[data-theme="midnight"] input,
+html[data-theme="cairo"] select,html[data-theme="aurora"] select,html[data-theme="midnight"] select,
+html[data-theme="cairo"] textarea,html[data-theme="aurora"] textarea,html[data-theme="midnight"] textarea{background:rgba(0,0,0,.35);color:var(--text)}
+html[data-theme="cairo"] .btn-primary,html[data-theme="aurora"] .btn-primary,html[data-theme="midnight"] .btn-primary{background:linear-gradient(135deg,var(--gold),var(--green));color:#10131a;border-color:transparent}
+html[data-theme="cairo"] .chip.active,html[data-theme="aurora"] .chip.active,html[data-theme="midnight"] .chip.active{background:var(--gold);color:#10131a;border-color:var(--gold)}
+html[data-theme="cairo"] .chat-box,html[data-theme="aurora"] .chat-box,html[data-theme="midnight"] .chat-box{background:rgba(0,0,0,.35)}
+html[data-theme="cairo"] .msg .bubble,html[data-theme="aurora"] .msg .bubble,html[data-theme="midnight"] .msg .bubble{background:rgba(255,255,255,.10)}
+html[data-theme="cairo"] .msg.mine .bubble,html[data-theme="aurora"] .msg.mine .bubble,html[data-theme="midnight"] .msg.mine .bubble{background:rgba(255,209,102,.22)}
+html[data-theme="cairo"] .status-banner,html[data-theme="aurora"] .status-banner,html[data-theme="midnight"] .status-banner{background:#3d1714;color:#f3c1bc}
+html[data-theme="cairo"] .login-sub,html[data-theme="aurora"] .login-sub,html[data-theme="midnight"] .login-sub{color:var(--muted)}
+/* 🌃 ليالي القاهرة: بنفسجي ليلي وتوهج برتقالي ودهبي */
+html[data-theme="cairo"]{--green:#ff9a3c;--green-dark:#ffd166;--gold:#ffd166;--bg:#150b2e;--card:rgba(38,20,72,.92);--text:#fdf3e3;--muted:#cdb8e8;--border:#4a2d7d}
+html[data-theme="cairo"] body{background:radial-gradient(circle at 85% -5%,rgba(255,154,60,.55),transparent 26rem),radial-gradient(circle at 5% 30%,rgba(123,45,139,.65),transparent 30rem),radial-gradient(circle at 90% 95%,rgba(206,17,38,.35),transparent 28rem),linear-gradient(175deg,#1b1035 0%,#120826 55%,#2b0f1e 100%);background-attachment:fixed}
+html[data-theme="cairo"] .topbar{background:rgba(21,11,46,.94)}
+html[data-theme="cairo"] .nav-item.active{background:rgba(255,154,60,.22);color:#ffd166}
+html[data-theme="cairo"] .login-card{background:linear-gradient(180deg,#2a1650,#150b2e);color:var(--text)}
+html[data-theme="cairo"] .login-card h1{color:#ffd166}
+html[data-theme="cairo"] .card{box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px rgba(255,154,60,.14)}
+/* 🌌 شفق السويد الشمالي: أخضر وبنفسجي وسماوي بيتوهجوا في ليل الشمال */
+html[data-theme="aurora"]{--green:#2ee6a8;--green-dark:#8ff5cf;--gold:#37c8f5;--bg:#04121f;--card:rgba(8,34,52,.92);--text:#e8fbff;--muted:#a5c8d8;--border:#17506e}
+html[data-theme="aurora"] body{background:radial-gradient(ellipse 90% 42% at 50% -8%,rgba(46,230,168,.55),transparent 70%),radial-gradient(ellipse 70% 38% at 88% 12%,rgba(123,92,255,.50),transparent 70%),radial-gradient(ellipse 60% 34% at 8% 55%,rgba(55,200,245,.35),transparent 70%),linear-gradient(180deg,#04121f 0%,#061c2e 55%,#0a1030 100%);background-attachment:fixed}
+html[data-theme="aurora"] .topbar{background:rgba(4,18,31,.94)}
+html[data-theme="aurora"] .nav-item.active{background:rgba(46,230,168,.20);color:#8ff5cf}
+html[data-theme="aurora"] .login-card{background:linear-gradient(180deg,#0a2a42,#04121f);color:var(--text)}
+html[data-theme="aurora"] .login-card h1{color:#8ff5cf}
+html[data-theme="aurora"] .card{box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px rgba(46,230,168,.16)}
+/* 🏜️ رمال ودهب: دفء الصحرا ودهب الفراعنة في النهار */
+html[data-theme="sand"]{--green:#b5651d;--green-dark:#7a430c;--gold:#d4af37;--bg:#faf0d7;--card:#fffaf0;--text:#4a3419;--muted:#97784e;--border:#ecd9ae}
+html[data-theme="sand"] body{background:radial-gradient(circle at 88% -5%,rgba(255,190,60,.65),transparent 26rem),radial-gradient(circle at 2% 88%,rgba(181,101,29,.30),transparent 30rem),linear-gradient(175deg,#fff6dd 0%,#f7e3b0 52%,#eed09a 100%);background-attachment:fixed}
+html[data-theme="sand"] .topbar{background:rgba(250,240,215,.94)}
+html[data-theme="sand"] .nav-item.active{background:#f3dfae;color:#7a430c}
+html[data-theme="sand"] .chip.active{background:#b5651d;border-color:#b5651d}
+html[data-theme="sand"] .card{box-shadow:0 4px 16px rgba(122,67,12,.18),0 0 14px rgba(212,175,55,.20)}
+/* 🌊 نيل منتصف الليل: كحلي عميق ولمعة تركوازي ودهبي */
+html[data-theme="midnight"]{--green:#0e7c86;--green-dark:#5fd8e0;--gold:#c9a227;--bg:#02141f;--card:rgba(6,38,54,.93);--text:#eaf6f4;--muted:#9fc4c2;--border:#14505e}
+html[data-theme="midnight"] body{background:radial-gradient(circle at 82% -5%,rgba(201,162,39,.40),transparent 24rem),radial-gradient(ellipse 80% 40% at 10% 65%,rgba(14,124,134,.55),transparent 70%),radial-gradient(circle at 95% 95%,rgba(11,110,79,.35),transparent 26rem),linear-gradient(180deg,#02141f 0%,#04222f 55%,#021a14 100%);background-attachment:fixed}
+html[data-theme="midnight"] .topbar{background:rgba(2,20,31,.94)}
+html[data-theme="midnight"] .nav-item.active{background:rgba(14,124,134,.30);color:#5fd8e0}
+html[data-theme="midnight"] .login-card{background:linear-gradient(180deg,#06303f,#02141f);color:var(--text)}
+html[data-theme="midnight"] .login-card h1{color:#5fd8e0}
+html[data-theme="midnight"] .card{box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 18px rgba(14,124,134,.25)}

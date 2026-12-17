@@ -589,7 +589,7 @@ function viewHome() {
   let news = data.posts.filter((p) => !p.group_id);
   if (homeFilter !== "all") news = news.filter((p) => p.kind === homeFilter);
   return `
-  ${window.LOGIN_HERO_IMAGE ? `<figure class="home-hero"><img src="${window.LOGIN_HERO_IMAGE}" alt="رسم كرتوني مبهج لتجمع مصريين وعائلاتهم في السويد وسط أجواء فرح"><figcaption>🇪🇬 من قلب مصر… لبيوتنا في السويد 🇸🇪</figcaption></figure>` : ""}
+  ${window.LOGIN_HERO_IMAGE ? `<figure class="home-hero"><img src="${window.LOGIN_HERO_IMAGE}" alt="رسم كرتوني مبهج لتجمع مصريين وعائلاتهم في السويد وسط أجواء فرح"><figcaption><span class="eg-flag-inline" aria-hidden="true"></span> من قلب مصر… لبيوتنا في السويد 🇸🇪</figcaption></figure>` : ""}
   <div class="quick-grid">
     <button class="quick" data-go="groups"><span>👥</span>المجموعات<small>${data.groups.length} مجموعة</small></button>
     <button class="quick" data-go="people"><span>🧑‍🤝‍🧑</span>الناس والعائلات<small>${data.profiles.length} عضو</small></button>
@@ -1661,8 +1661,9 @@ const SET = {
   get(k, d) { try { return localStorage.getItem("msryyn-" + k) ?? d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("msryyn-" + k, v); } catch (e) {} }
 };
-const THEMES = [["default", "🇪🇬🇸🇪 مصر والسويد"], ["pharaoh", "𓂀 فرعوني دهبي"], ["dark", "🌙 ليلي"],
-  ["calm", "☀️ نهاري هادي"], ["nile", "🌿 أخضر النيل"]];
+const THEMES = [["default", "مصر والسويد"], ["pharaoh", "𓂀 فرعوني دهبي"], ["dark", "🌙 ليلي"],
+  ["calm", "☀️ نهاري هادي"], ["nile", "🌿 أخضر النيل"], ["cairo", "🌃 ليالي القاهرة"],
+  ["aurora", "🌌 شفق السويد الشمالي"], ["sand", "🏜️ رمال ودهب"], ["midnight", "🌊 نيل منتصف الليل"]];
 function applyTheme() {
   let t = SET.get("theme", "default");
   if (t === "light") t = "default";
@@ -1676,14 +1677,14 @@ function settingsHTML(inApp) {
   return `
   <div class="card"><h3>🌐 اللغة</h3>
     <div class="lang-grid" data-no-i18n>
-      ${[["ar","🇪🇬 العربية"],["en","🇬🇧 English"],["sv","🇸🇪 Svenska"],["da","🇩🇰 Dansk"]].map(([c,n]) =>
-        `<button type="button" class="lang-btn ${lang===c?"active":""}" data-lang="${c}">${n}</button>`).join("")}
+      ${[["ar","العربية"],["en","🇬🇧 English"],["sv","🇸🇪 Svenska"],["da","🇩🇰 Dansk"]].map(([c,n]) =>
+        `<button type="button" class="lang-btn ${lang===c?"active":""}" data-lang="${c}">${c==="ar"?'<span class="eg-flag-inline" aria-hidden="true"></span> ':""}${n}</button>`).join("")}
     </div>
   </div>
   <div class="card"><h3>🎨 الثيمات والمظهر</h3>
     <p class="muted">اختار ثيم يعجبك، وهيتطبق على طول ويتحفظ على جهازك.</p>
     <div class="theme-grid">
-      ${THEMES.map(([c, n]) => `<button type="button" class="theme-btn theme-swatch-${c} ${(SET.get("theme","default")==="light"?"default":SET.get("theme","default"))===c?"active":""}" data-theme-choice="${c}"><span class="theme-preview" aria-hidden="true"></span>${n}</button>`).join("")}
+      ${THEMES.map(([c, n]) => `<button type="button" class="theme-btn theme-swatch-${c} ${(SET.get("theme","default")==="light"?"default":SET.get("theme","default"))===c?"active":""}" data-theme-choice="${c}"><span class="theme-preview" aria-hidden="true"></span>${c==="default"?'<span class="eg-flag-inline" aria-hidden="true"></span>':""}${n}</button>`).join("")}
     </div>
   </div>
   ${inApp ? `
