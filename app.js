@@ -1186,7 +1186,7 @@ function viewPerson() {
     ${p.phone ? `<p>📞 تليفون: <a href="tel:${esc(p.phone.replace(/[^+0-9]/g, ""))}">${esc(p.phone)}</a></p>` : ""}
     ${p.whatsapp ? `<p>💬 واتساب: <a href="https://wa.me/${esc(p.whatsapp.replace(/[^0-9]/g, ""))}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a></p>` : ""}
     ${!isMe && isMainAdmin() ? `<div class="admin-private-box">
-      <p class="muted">🔐 بيانات خاصة للاطلاع الإداري عند الطوارئ — للأدمن الرئيسي بس، ومش باينة للأعضاء أو مساعدين الأدمن.</p>
+      <p class="muted">🔐 بيانات خاصة — مش باينة للأعضاء.</p>
       <button class="btn btn-small" id="adminPrivateBtn" type="button">عرض العنوان والأرقام</button>
       <div id="adminPrivateData" role="status"></div>
     </div>` : ""}
@@ -1217,7 +1217,7 @@ function afterPerson() {
         line("📞 التليفون", priv.phone, priv.show_phone) +
         line("💬 واتساب", priv.whatsapp, priv.show_whatsapp);
     } catch (e) {
-      if (box) box.innerHTML = `<p class="muted">الاطلاع الإداري لسه بيجهز، هيشتغل أول ما يتفعّل في قاعدة البيانات.</p>`;
+      if (box) box.innerHTML = `<p class="muted">البيانات الخاصة لسه بتجهز، هتشتغل أول ما تتفعّل في قاعدة البيانات.</p>`;
     }
     adminPrivateBtn.disabled = false;
   });
@@ -1447,7 +1447,7 @@ function viewProfile() {
     <label>رقم الواتساب (اختياري)</label><input id="pr-whatsapp" value="${esc(p.whatsapp || "")}" placeholder="+46...">
     <div class="check-row"><input type="checkbox" id="pr-show-whatsapp" ${p.show_whatsapp ? "checked" : ""}>
       <label for="pr-show-whatsapp" style="margin:0">إظهار رقم الواتساب للأعضاء</label></div>
-    <p class="muted">العنوان والأرقام مخفيين أصلاً، ومش هيظهروا للأعضاء إلا لو فعّلت إظهار كل واحد بنفسك. الأدمن الرئيسي وحده يقدر يطّلع عليهم عند الطوارئ لحماية المجتمع، ومساعدين الأدمن والأعضاء ما يشوفوش المخفي.</p>
+    <p class="muted">خصوصيتك أولوية عندنا. العنوان والأرقام مخفيين أصلاً، ومش هيظهروا للأعضاء إلا لو فعّلت إظهار كل واحد بنفسك، وتقدر تغيّر اختيارك في أي وقت. بياناتك محفوظة بسرية ومحمية، ومش بتتشارك مع أي طرف خارجي.</p>
     <button class="btn btn-primary" id="pr-save">احفظ البروفايل</button>
   </div>
   <div class="card">
@@ -1892,7 +1892,7 @@ function settingsHTML(inApp) {
       <label for="set-show-phone" style="margin:0">إظهار رقم التليفون للأعضاء</label></div>
     <div class="check-row"><input type="checkbox" id="set-show-whatsapp" ${p.show_whatsapp?"checked":""}>
       <label for="set-show-whatsapp" style="margin:0">إظهار رقم الواتساب للأعضاء</label></div>
-    <p class="muted">العنوان والأرقام مخفيين أصلاً، ومش هيظهروا للأعضاء إلا لو فعّلت إظهار كل واحد بنفسك. الأدمن الرئيسي وحده يقدر يطّلع عليهم عند الطوارئ لحماية المجتمع، ومساعدين الأدمن والأعضاء ما يشوفوش المخفي.</p>
+    <p class="muted">خصوصيتك أولوية عندنا. العنوان والأرقام مخفيين أصلاً، ومش هيظهروا للأعضاء إلا لو فعّلت إظهار كل واحد بنفسك، وتقدر تغيّر اختيارك في أي وقت. بياناتك محفوظة بسرية ومحمية، ومش بتتشارك مع أي طرف خارجي.</p>
   </div>
   <div class="card"><h3>🔔 التنبيهات</h3>
     <div class="check-row"><input type="checkbox" id="set-notif" ${SET.get("notif","on")!=="off"?"checked":""}>
@@ -1917,7 +1917,7 @@ function settingsHTML(inApp) {
     <h3>ℹ️ حول البرنامج</h3>
     <p class="about-app">مصريين في السويد</p>
     <p class="about-desc">منصة مجتمعية بتجمع المصريين اللي عايشين في السويد في مكان واحد دافي: أخبار الجالية ومناسباتها، مجموعات وشات، ناس وعائلات، مساعدة وخدمات، وقسم ارتباط وزواج بخصوصية محفوظة. هدفنا نفضل قريبين من بعض، في الفرح والونس والسند وقت الاحتياج.</p>
-    <p class="about-privacy"><strong>🔒 الخصوصية وحماية البيانات</strong><br>حسابك مربوط وبياناتك محفوظة. عنوانك ورقم تليفونك وواتسابك مخفيين أصلاً، ومش بيظهروا للأعضاء إلا لو فعّلت إظهار كل واحد بنفسك، والأدمن الرئيسي وحده يقدر يطّلع عليهم عند الطوارئ لحماية المجتمع.</p>
+    <p class="about-privacy"><strong>🔒 الخصوصية وحماية البيانات</strong><br>خصوصيتك أولوية عندنا، وبياناتك محفوظة بسرية تامة ومحمية. عنوانك ورقم تليفونك وواتسابك مخفيين أصلاً، ومش بيظهروا للأعضاء إلا لو فعّلت إظهار كل واحد بنفسك، وتقدر تغيّر اختيارك في أي وقت. إحنا ملتزمين بحماية بياناتك والحفاظ على سريتها، ومش بنشاركها مع أي طرف خارجي.</p>
     <p class="about-built">صُمم وطُوّر بواسطة</p>
     <p class="about-name" dir="ltr">Amir</p>
     <p class="about-brand">تحت مظلة <strong dir="ltr">Egy Cloud</strong> ☁️</p>
