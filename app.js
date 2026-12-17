@@ -589,7 +589,7 @@ function viewHome() {
   let news = data.posts.filter((p) => !p.group_id);
   if (homeFilter !== "all") news = news.filter((p) => p.kind === homeFilter);
   return `
-  ${window.LOGIN_HERO_IMAGE ? `<figure class="home-hero"><img src="${window.LOGIN_HERO_IMAGE}" alt="رسم كرتوني مبهج لتجمع مصريين وعائلاتهم في السويد وسط أجواء فرح"><figcaption><span class="eg-flag-inline" aria-hidden="true"></span> من قلب مصر… لبيوتنا في السويد 🇸🇪</figcaption></figure>` : ""}
+  ${window.LOGIN_HERO_IMAGE ? `<figure class="home-hero"><img src="${window.LOGIN_HERO_IMAGE}" alt="رسم كرتوني مبهج لتجمع مصريين وعائلاتهم في السويد وسط أجواء فرح"><figcaption><span class="flag flag-eg flag-inline" aria-hidden="true"></span> من قلب مصر… لبيوتنا في السويد <span class="flag flag-se flag-inline" aria-hidden="true"></span></figcaption></figure>` : ""}
   <div class="quick-grid">
     <button class="quick" data-go="groups"><span>👥</span>المجموعات<small>${data.groups.length} مجموعة</small></button>
     <button class="quick" data-go="people"><span>🧑‍🤝‍🧑</span>الناس والعائلات<small>${data.profiles.length} عضو</small></button>
@@ -1664,11 +1664,52 @@ const SET = {
 const THEMES = [["default", "مصر والسويد"], ["pharaoh", "𓂀 فرعوني دهبي"], ["dark", "🌙 ليلي"],
   ["calm", "☀️ نهاري هادي"], ["nile", "🌿 أخضر النيل"], ["cairo", "🌃 ليالي القاهرة"],
   ["aurora", "🌌 شفق السويد الشمالي"], ["sand", "🏜️ رمال ودهب"], ["midnight", "🌊 نيل منتصف الليل"]];
+function govThemeOf(t) {
+  if (!t || !t.startsWith("gov-") || !window.GOV_THEMES) return null;
+  return GOV_THEMES.find((g) => "gov-" + g.code === t) || null;
+}
 function applyTheme() {
   let t = SET.get("theme", "default");
   if (t === "light") t = "default";
+  const gov = govThemeOf(t);
+  const root = document.documentElement;
+  if (gov) {
+    root.dataset.theme = "gov";
+    root.dataset.gov = gov.code;
+    root.style.setProperty("--gov-ink", gov.ink);
+    root.style.setProperty("--gov-sky", gov.sky);
+    root.style.setProperty("--gov-img", `url("${govThemeImage(gov)}")`);
+    return;
+  }
+  delete root.dataset.gov;
+  root.style.removeProperty("--gov-img");
   if (!THEMES.some(([c]) => c === t)) t = "default";
-  document.documentElement.dataset.theme = t;
+  root.dataset.theme = t;
+}
+function govThemesHTML(lang) {
+  if (!window.GOV_THEMES) return "";
+  const cur = SET.get("theme", "default");
+  const name = (g) => g[lang] || g.en;
+  const landmark = (g) => lang === "ar" ? g.landmarkAr : g.landmarkEn;
+  const groups = Object.keys(GOV_REGIONS).map((region) => {
+    const items = GOV_THEMES.filter((g) => g.region === region);
+    if (!items.length) return "";
+    return `<h4 class="gov-region">${GOV_REGIONS[region][lang] || GOV_REGIONS[region].en}</h4>
+    <div class="gov-grid">${items.map((g) => `
+      <button type="button" class="gov-btn ${cur === "gov-" + g.code ? "active" : ""}" data-theme-choice="gov-${g.code}"
+        data-search="${esc((g.ar + " " + g.en + " " + g.sv + " " + g.da + " " + g.landmarkAr + " " + g.landmarkEn).toLowerCase())}">
+        <span class="gov-thumb" style="background-image:url('${govThemeImage(g)}')" aria-hidden="true"></span>
+        <span class="gov-name">${esc(name(g))}</span>
+        <small class="gov-landmark">${esc(landmark(g))}</small>
+      </button>`).join("")}</div>`;
+  }).join("");
+  return `<div data-no-i18n>
+    <h4 class="gov-title">${{ar:"🏺 ثيمات محافظات مصر",en:"🏺 Egyptian governorate themes",sv:"🏺 Egyptiska guvernementsteman",da:"🏺 Egyptiske guvernementstemaer"}[lang] || "🏺 Egyptian governorate themes"}</h4>
+    <p class="muted">${{ar:"ثيم لكل محافظة بصورة معلمها المشهور. دوّر باسم المحافظة أو المعلم.",en:"A theme for every governorate with its famous landmark. Search by governorate or landmark.",sv:"Ett tema för varje guvernement med dess kända landmärke. Sök på guvernement eller landmärke.",da:"Et tema for hvert guvernement med dets kendte vartegn. Søg efter guvernement eller vartegn."}[lang] || ""}</p>
+    <input type="search" id="gov-search" placeholder="${{ar:"🔍 دوّر على محافظة…",en:"🔍 Search a governorate…",sv:"🔍 Sök ett guvernement…",da:"🔍 Søg et guvernement…"}[lang] || ""}" aria-label="search">
+    <div id="gov-groups">${groups}</div>
+    <p class="muted" id="gov-empty" hidden>${{ar:"مفيش محافظة بالاسم ده.",en:"No governorate matches that name.",sv:"Inget guvernement matchar det namnet.",da:"Intet guvernement matcher det navn."}[lang] || ""}</p>
+  </div>`;
 }
 applyTheme();
 function settingsHTML(inApp) {
@@ -1677,15 +1718,16 @@ function settingsHTML(inApp) {
   return `
   <div class="card"><h3>🌐 اللغة</h3>
     <div class="lang-grid" data-no-i18n>
-      ${[["ar","العربية"],["en","🇬🇧 English"],["sv","🇸🇪 Svenska"],["da","🇩🇰 Dansk"]].map(([c,n]) =>
-        `<button type="button" class="lang-btn ${lang===c?"active":""}" data-lang="${c}">${c==="ar"?'<span class="eg-flag-inline" aria-hidden="true"></span> ':""}${n}</button>`).join("")}
+      ${[["ar","العربية","eg"],["en","English","gb"],["sv","Svenska","se"],["da","Dansk","dk"]].map(([c,n,f]) =>
+        `<button type="button" class="lang-btn ${lang===c?"active":""}" data-lang="${c}"><span class="flag flag-${f} flag-inline" aria-hidden="true"></span> ${n}</button>`).join("")}
     </div>
   </div>
   <div class="card"><h3>🎨 الثيمات والمظهر</h3>
     <p class="muted">اختار ثيم يعجبك، وهيتطبق على طول ويتحفظ على جهازك.</p>
     <div class="theme-grid">
-      ${THEMES.map(([c, n]) => `<button type="button" class="theme-btn theme-swatch-${c} ${(SET.get("theme","default")==="light"?"default":SET.get("theme","default"))===c?"active":""}" data-theme-choice="${c}"><span class="theme-preview" aria-hidden="true"></span>${c==="default"?'<span class="eg-flag-inline" aria-hidden="true"></span>':""}${n}</button>`).join("")}
+      ${THEMES.map(([c, n]) => `<button type="button" class="theme-btn theme-swatch-${c} ${(SET.get("theme","default")==="light"?"default":SET.get("theme","default"))===c?"active":""}" data-theme-choice="${c}"><span class="theme-preview" aria-hidden="true"></span>${c==="default"?'<span class="flag-pair" aria-hidden="true"><span class="flag flag-eg"></span><span class="flag flag-se"></span></span>':""}${n}</button>`).join("")}
     </div>
+    ${govThemesHTML(lang)}
   </div>
   ${inApp ? `
   <div class="card"><h3>🔒 الخصوصية</h3>
@@ -1767,6 +1809,21 @@ function bindSettings(root, inApp) {
     $$("[data-theme-choice]", root).forEach((x) => x.classList.toggle("active", x === b));
     toast("اتطبق الثيم الجديد");
   }));
+  const govSearch = $("#gov-search", root);
+  if (govSearch) govSearch.addEventListener("input", () => {
+    const q = govSearch.value.trim().toLowerCase();
+    let visible = 0;
+    $$(".gov-btn", root).forEach((b) => {
+      const show = !q || b.dataset.search.includes(q);
+      b.hidden = !show; if (show) visible++;
+    });
+    $$(".gov-region", root).forEach((h) => {
+      const grid = h.nextElementSibling;
+      h.hidden = grid ? ![...grid.children].some((b) => !b.hidden) : true;
+    });
+    const empty = $("#gov-empty", root);
+    if (empty) empty.hidden = visible > 0;
+  });
   const updBtn = $("#set-check-update", root);
   if (updBtn) updBtn.addEventListener("click", async () => {
     const out = $("#set-update-result", root);
