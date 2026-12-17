@@ -13,6 +13,9 @@ const CONFIGURED = CFG.SUPABASE_URL && !CFG.SUPABASE_URL.includes("PLACEHOLDER")
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* محتوى الأعضاء (أسماء مجموعات وأشخاص ومنشورات ورسايل): يظهر زي ما اتكتب
+   في أي لغة واجهة، من غير ترجمة ولا لخبطة اتجاه */
+const uesc = (s) => `<bdi class="ucontent" data-no-i18n>${esc(s)}</bdi>`;
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2));
 const nowISO = () => new Date().toISOString();
 const fmtDate = (iso) => iso ? new Date(iso).toLocaleString(window.MSRYYN_I18N ? MSRYYN_I18N.locale() : "ar-EG", { dateStyle: "medium", timeStyle: "short" }) : "";
@@ -205,9 +208,13 @@ function avatarHTML(profile, small, linkId) {
   return `<span class="${cls}${id ? " profile-link" : ""}"${link}>${initial}</span>`;
 }
 // اسم قابل للدوس يفتح بروفايل صاحبه (ما يتعملش للمجهول أبداً)
-const nameLink = (id, label) => id
-  ? `<span class="profile-link" data-profile="${esc(id)}" title="افتح البروفايل" role="button">${esc(label ?? displayName(id))}</span>`
-  : esc(label ?? "");
+const nameLink = (id, label) => {
+  const txt = label ?? displayName(id);
+  const inner = ["إنت", "عضو جديد", "عضو"].includes(txt) ? esc(txt) : uesc(txt);
+  return id
+    ? `<span class="profile-link" data-profile="${esc(id)}" title="افتح البروفايل" role="button">${inner}</span>`
+    : inner;
+};
 // دوسة على اسم/صورة أي حد تفتح بروفايله، من أي مكان في البرنامج
 document.addEventListener("click", (e) => {
   const el = e.target.closest ? e.target.closest("[data-profile]") : null;
@@ -717,9 +724,9 @@ function postCard(p) {
       <div class="muted">${fmtDate(p.created_at)}</div></div>
       <span class="tag ${p.kind === "condolence" ? "tag-red" : "tag-gold"}" style="margin-inline-start:auto">${NEWS_KINDS[p.kind] || NEWS_KINDS.other}</span>
     </div>
-    <h3>${esc(p.title)}</h3>
-    ${p.body ? `<p>${esc(p.body)}</p>` : ""}
-    ${p.event_at ? `<p>🗓️ ${fmtDate(p.event_at)}${p.place ? ` — 📍 ${esc(p.place)}` : ""}</p>` : ""}
+    <h3>${uesc(p.title)}</h3>
+    ${p.body ? `<p>${uesc(p.body)}</p>` : ""}
+    ${p.event_at ? `<p>🗓️ ${fmtDate(p.event_at)}${p.place ? ` — 📍 ${uesc(p.place)}` : ""}</p>` : ""}
     <div class="actions">
       <button class="btn btn-small ${myReaction ? "btn-primary" : ""}" data-react="${p.id}">${reactionLabel}${congrats ? ` (${congrats})` : ""}</button>
       ${p.event_at ? `<button class="btn btn-small ${iAmComing ? "btn-primary" : ""}" data-rsvp="${p.id}">${iAmComing ? "✅ هحضر أكيد" : "هحضر"}</button>` : ""}
@@ -730,7 +737,7 @@ function postCard(p) {
     ${attendees.length ? `<p class="muted">الحاضرين: ${attendees.map((r) => nameLink(r.member_id)).join("، ")}</p>` : ""}
     <div data-comments-box="${p.id}" hidden>
       ${comments.map((c) => `<div class="row" style="margin:.45rem 0">${avatarHTML(profileById(c.author_id), true)}
-        <div><strong>${nameLink(c.author_id)}</strong> <span class="muted">${fmtTime(c.created_at)}</span><div>${esc(c.body)}</div></div>${canDelete(c.author_id) ? `<button class="btn btn-small btn-danger" style="margin-inline-start:auto" data-del-comment="${c.id}">🗑️ مسح</button>` : ""}</div>`).join("")}
+        <div><strong>${nameLink(c.author_id)}</strong> <span class="muted">${fmtTime(c.created_at)}</span><div>${uesc(c.body)}</div></div>${canDelete(c.author_id) ? `<button class="btn btn-small btn-danger" style="margin-inline-start:auto" data-del-comment="${c.id}">🗑️ مسح</button>` : ""}</div>`).join("")}
       <div class="chat-composer"><input data-comment-input="${p.id}" placeholder="اكتب تعليق...">
       <button class="btn btn-primary btn-small" data-send-comment="${p.id}">ابعت</button></div>
     </div>
@@ -843,11 +850,11 @@ function messageBubble(m, senderProfile, senderLabel, anonymous, deletable) {
   else if (m.kind === "gif") content = `<span class="big-emoji">${esc(m.body)}</span>`;
   else if (m.kind === "sticker") content = `<span class="sticker">${esc(m.body)}</span>`;
   else if (m.kind === "emoji") content = `<span class="big-emoji">${esc(m.body)}</span>`;
-  else content = esc(m.body);
+  else content = uesc(m.body);
   return `<div class="msg ${mine ? "mine" : ""}">
     ${anonymous && !mine ? `<span class="avatar avatar-sm">🕶️</span>` : avatarHTML(senderProfile, true)}
     <div class="bubble">
-      <div class="sender">${mine ? nameLink(me.id, "إنت") : (anonymous ? esc(senderLabel) : nameLink(m.sender_id, senderLabel))} · ${fmtTime(m.created_at)}${mine && "read_at" in m
+      <div class="sender">${mine ? nameLink(me.id, "إنت") : (anonymous ? uesc(senderLabel) : nameLink(m.sender_id, senderLabel))} · ${fmtTime(m.created_at)}${mine && "read_at" in m
         ? (m.read_at ? '<span class="read-tick seen">✓✓ اتقرت</span>' : '<span class="read-tick">✓ اتبعتت</span>') : ""}</div>
       <div>${content}</div>
       ${deletable && canDelete(m.sender_id) ? `<button class="btn btn-small btn-danger" data-del-chat="${m.id}">🗑️ مسح</button>` : ""}
@@ -917,13 +924,14 @@ function viewGroups() {
   <p class="muted">كل مجموعة لها منشوراتها وشاتها. انضم للمجموعات اللي تهمك عشان توصلك تنبيهاتها.</p>
   <div class="groups-circles">
   ${data.groups.map((g, i) => `<div class="group-circle-wrap">
-    <button class="group-circle gc-${i % 6}${isGroupMember(g.id) ? " joined" : ""}" data-open-group="${g.id}" aria-label="${esc(g.name)}">
+    <button class="group-circle gc-${i % 6}${isGroupMember(g.id) ? " joined" : ""}" data-open-group="${g.id}">
       <span class="group-circle-icon">${esc(g.icon || "👥")}</span>
-      <span class="group-circle-name">${esc(g.name)}</span>
+      <span class="group-circle-name">${uesc(g.name)}</span>
       <span class="group-circle-count">${groupMemberCount(g.id)} عضو</span>
     </button>
     <div class="group-circle-actions">
       <button class="btn btn-small ${isGroupMember(g.id) ? "" : "btn-primary"}" data-join-group="${g.id}">${isGroupMember(g.id) ? "اخرج" : "انضم"}</button>
+      ${isMainAdmin() ? `<button class="btn btn-small" data-edit-group="${g.id}">✏️ تعديل الاسم</button>` : ""}
       ${canModerate() ? `<button class="btn btn-small btn-danger" data-del-group="${g.id}">🗑️ حذف</button>` : ""}
     </div></div>`).join("")}
   </div>`;
@@ -936,6 +944,7 @@ function afterGroups() {
     setTimeout(() => go("group", { id: b.dataset.openGroup, tab: "posts" }), reduced ? 0 : 480);
   }));
   $$("[data-join-group]").forEach((b) => b.addEventListener("click", () => toggleGroup(b.dataset.joinGroup)));
+  $$("[data-edit-group]").forEach((b) => b.addEventListener("click", () => editGroupForm(b.dataset.editGroup)));
   $$("[data-del-group]").forEach((b) => b.addEventListener("click", async () => {
     if (!canModerate()) { toast("حذف المجموعات للأدمن أو مساعد الأدمن بس."); return; }
     const g = data.groups.find((x) => x.id === b.dataset.delGroup);
@@ -977,6 +986,31 @@ async function toggleGroup(gid) {
   refresh();
 }
 
+/* تعديل اسم المجموعة ووصفها وأيقونتها — للأدمن الرئيسي وحده */
+function editGroupForm(gid) {
+  if (!isMainAdmin()) { toast("تعديل أسماء المجموعات للأدمن الرئيسي بس."); return; }
+  const g = data.groups.find((x) => x.id === gid);
+  if (!g) return;
+  openModal("تعديل المجموعة", `
+    <label>اسم المجموعة</label><input id="eg-name" value="${esc(g.name)}">
+    <label>وصف بسيط</label><input id="eg-desc" value="${esc(g.description || "")}">
+    <label>أيقونة (إيموجي)</label><input id="eg-icon" value="${esc(g.icon || "👥")}" maxlength="4">
+    <button class="btn btn-primary" id="eg-save">احفظ التعديل</button>`);
+  $("#eg-save").addEventListener("click", async () => {
+    const name = $("#eg-name").value.trim();
+    if (!name) { toast("اكتب اسم المجموعة"); return; }
+    const patch = { name, description: $("#eg-desc").value.trim(), icon: $("#eg-icon").value.trim() || "👥" };
+    try {
+      if (mode === "supabase") {
+        const { data: updated, error } = await sb.from("groups").update(patch).eq("id", gid).select();
+        if (error) throw error;
+        if (!updated || !updated.length) { toast("معرفناش نحفظ التعديل. اتأكد إنك داخل بحساب الأدمن وجرّب تاني."); return; }
+      }
+      Object.assign(g, patch);
+      closeModal(); toast("اتحفظ تعديل المجموعة"); refresh();
+    } catch (e) { toast(friendlyError(e)); }
+  });
+}
 function viewGroup() {
   const g = data.groups.find((x) => x.id === view.params.id);
   if (!g) return emptyBox("المجموعة دي مش موجودة.");
@@ -991,16 +1025,17 @@ function viewGroup() {
   else if (tab === "chat") body = member ? chatHTML(messages, (m) => displayName(m.sender_id), false, true)
     : emptyBox("انضم للمجموعة الأول عشان تشارك في الشات.");
   else body = members.length ? members.map((m) => `<div class="card person-card"><div class="person-main">${avatarHTML(profileById(m.member_id))}
-      <div class="person-info"><div class="person-name"><strong>${nameLink(m.member_id)}</strong></div><div class="muted person-meta">${esc((profileById(m.member_id) || {}).city || "")}</div></div>
+      <div class="person-info"><div class="person-name"><strong>${nameLink(m.member_id)}</strong></div><div class="muted person-meta">${uesc((profileById(m.member_id) || {}).city || "")}</div></div>
       ${m.member_id !== me.id ? `<button class="btn btn-small person-profile-btn" data-dm="${m.member_id}">رسالة خاصة</button>` : ""}</div></div>`).join("")
     : emptyBox("لسه مفيش أعضاء. كن أول واحد ينضم.");
   return `<button class="btn btn-small" id="backGroups">→ كل المجموعات</button>
   <div class="card group-hero"><div class="group-hero-circle"><span>${esc(g.icon || "👥")}</span></div>
-    <h2 class="group-hero-name">${esc(g.name)}</h2>
-    <div class="muted group-hero-meta">${esc(g.description || "")} · ${members.length} عضو</div>
+    <h2 class="group-hero-name">${uesc(g.name)}</h2>
+    <div class="muted group-hero-meta">${g.description ? uesc(g.description) + " · " : ""}${members.length} عضو</div>
     <div class="group-hero-actions">
       <button class="btn btn-small ${member ? "" : "btn-primary"}" id="joinBtn">${member ? "اخرج من المجموعة" : "انضم"}</button>
       <button class="btn btn-small btn-primary" data-tab="chat">💬 الشات</button>
+      ${isMainAdmin() ? '<button class="btn btn-small" id="editGroupBtn">✏️ تعديل اسم المجموعة</button>' : ""}
       ${canModerate() ? '<button class="btn btn-small btn-danger" id="delGroupBtn">🗑️ حذف المجموعة</button>' : ""}
     </div></div>
   <div class="chips">
@@ -1013,6 +1048,8 @@ function afterGroup() {
   const gid = view.params.id;
   $("#backGroups").addEventListener("click", () => go("groups"));
   $("#joinBtn").addEventListener("click", () => toggleGroup(gid));
+  const editGroupBtn = $("#editGroupBtn");
+  if (editGroupBtn) editGroupBtn.addEventListener("click", () => editGroupForm(gid));
   const delGroupBtn = $("#delGroupBtn");
   if (delGroupBtn) delGroupBtn.addEventListener("click", async () => {
     if (!canModerate()) { toast("حذف المجموعات للأدمن أو مساعد الأدمن بس."); return; }
@@ -1052,15 +1089,15 @@ function viewPeople() {
     body = `<input id="peopleSearch" placeholder="🔎 دور بالاسم أو المدينة أو الشغل" value="${esc(peopleSearch)}">
     <div class="chips">
       <button class="chip ${peopleCity === "all" ? "active" : ""}" data-city="all">كل المدن</button>
-      ${myProfile().city ? `<button class="chip ${peopleCity === myProfile().city ? "active" : ""}" data-city="${esc(myProfile().city)}">📍 مدينتي: ${esc(myProfile().city)}</button>` : ""}
-      ${cities().map((c) => `<button class="chip ${peopleCity === c ? "active" : ""}" data-city="${esc(c)}">${esc(c)} (${data.profiles.filter((p) => p.city === c).length})</button>`).join("")}
+      ${myProfile().city ? `<button class="chip ${peopleCity === myProfile().city ? "active" : ""}" data-city="${esc(myProfile().city)}">📍 مدينتي: ${uesc(myProfile().city)}</button>` : ""}
+      ${cities().map((c) => `<button class="chip ${peopleCity === c ? "active" : ""}" data-city="${esc(c)}">${uesc(c)} (${data.profiles.filter((p) => p.city === c).length})</button>`).join("")}
     </div>
     <p class="muted">${list.length} عضو</p>
     ${list.length ? list.map((p) => `<div class="card person-card">
       <div class="person-main">${avatarHTML(p)}
         <div class="person-info">
           <div class="person-name"><strong>${nameLink(p.id, p.display_name || "عضو جديد")}</strong>${roleBadge(p)}${statusBadge(p)}</div>
-          <div class="muted person-meta">${[p.city, p.job, p.age ? p.age + " سنة" : ""].filter(Boolean).map(esc).join(" · ")}</div>
+          <div class="muted person-meta">${[p.city, p.job].filter(Boolean).map(uesc).join(" · ")}${p.age ? ` · ${p.age} سنة` : ""}</div>
         </div>
         <button class="btn btn-small person-profile-btn" data-person="${p.id}">البروفايل</button>
       </div>
@@ -1072,9 +1109,9 @@ function viewPeople() {
     ${data.families.length ? data.families.map((f) => {
       const members = data.familyMembers.filter((m) => m.family_id === f.id);
       const joined = members.some((m) => m.member_id === me.id);
-      return `<div class="card"><h3>👨‍👩‍👧‍👦 ${esc(f.name)}</h3>
-        <p class="muted">${esc(f.city || "")}${f.description ? " — " + esc(f.description) : ""}</p>
-        <p>${members.length ? members.map((m) => nameLink(m.member_id) + (m.relation ? ` (${esc(m.relation)})` : "")).join("، ") : "لسه مفيش أعضاء"}</p>
+      return `<div class="card"><h3>👨‍👩‍👧‍👦 ${uesc(f.name)}</h3>
+        <p class="muted">${uesc(f.city || "")}${f.description ? " — " + uesc(f.description) : ""}</p>
+        <p>${members.length ? members.map((m) => nameLink(m.member_id) + (m.relation ? ` (${uesc(m.relation)})` : "")).join("، ") : "لسه مفيش أعضاء"}</p>
         <div class="actions"><button class="btn btn-small ${joined ? "" : "btn-primary"}" data-join-family="${f.id}">${joined ? "اخرج من العيلة" : "انضم للعيلة"}</button>${canDelete(f.created_by || f.owner_id) ? `<button class="btn btn-small btn-danger" data-del-family="${f.id}">🗑️ مسح</button>` : ""}</div></div>`;
     }).join("") : emptyBox("لسه مفيش عائلات مسجلة. اعمل عيلتك واربط أفرادها ببعض.")}`;
   }
@@ -1186,11 +1223,11 @@ function viewPerson() {
   return `<button class="btn btn-small" id="backPeople">→ الناس</button>
   <div class="card" style="text-align:center">
     <div style="display:flex;justify-content:center">${avatarHTML(p)}</div>
-    <h2>${esc(p.display_name || "عضو جديد")}${roleBadge(p)}${statusBadge(p)}</h2>
+    <h2>${p.display_name ? uesc(p.display_name) : "عضو جديد"}${roleBadge(p)}${statusBadge(p)}</h2>
     <p class="muted">${[p.city, p.origin_city ? "من " + p.origin_city : "", p.job].filter(Boolean).map(esc).join(" · ")}</p>
     <p>${[p.age ? "السن: " + p.age : "", p.height_cm ? "الطول: " + p.height_cm + " سم" : ""].filter(Boolean).join(" · ")}</p>
-    ${p.bio ? `<p>${esc(p.bio)}</p>` : ""}
-    <p>${p.address ? `📍 ${esc(p.address)}` : `<span class="muted">العنوان مخفي باختيار صاحبه</span>`}</p>
+    ${p.bio ? `<p>${uesc(p.bio)}</p>` : ""}
+    <p>${p.address ? `📍 ${uesc(p.address)}` : `<span class="muted">العنوان مخفي باختيار صاحبه</span>`}</p>
     ${p.phone ? `<p>📞 تليفون: <a href="tel:${esc(p.phone.replace(/[^+0-9]/g, ""))}">${esc(p.phone)}</a></p>` : ""}
     ${p.whatsapp ? `<p>💬 واتساب: <a href="https://wa.me/${esc(p.whatsapp.replace(/[^0-9]/g, ""))}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a></p>` : ""}
     ${!isMe && isMainAdmin() ? `<div class="admin-private-box">
@@ -1262,7 +1299,7 @@ function viewMessages() {
   ${convs.length ? convs.map((c) => `<div class="card person-card" data-open-dm="${c.other}" style="cursor:pointer"><div class="person-main">
     ${avatarHTML(profileById(c.other))}
     <div class="person-info"><div class="person-name"><strong>${nameLink(c.other)}</strong></div>
-    <div class="muted person-meta">${esc(msgPreview(c.last))}</div></div>
+    <div class="muted person-meta">${uesc(msgPreview(c.last))}</div></div>
     ${c.unread ? `<span class="tag tag-red">جديد ${c.unread}</span>` : ""}
     <small class="muted msg-time">${fmtTime(c.last.created_at)}</small></div></div>`).join("")
     : emptyBox("لسه مفيش محادثات. ادخل بروفايل أي عضو وابعتله رسالة خاصة.")}`;
@@ -1321,15 +1358,15 @@ function viewServices() {
   </div>
   <div class="chips">
     <button class="chip ${serviceFilter.city === "all" ? "active" : ""}" data-svc-city="all">كل المدن</button>
-    ${cities().map((c) => `<button class="chip ${serviceFilter.city === c ? "active" : ""}" data-svc-city="${esc(c)}">${esc(c)}</button>`).join("")}
+    ${cities().map((c) => `<button class="chip ${serviceFilter.city === c ? "active" : ""}" data-svc-city="${esc(c)}">${uesc(c)}</button>`).join("")}
   </div>
   ${list.length ? list.map((s) => {
     const owner = profileById(s.owner_id);
     return `<div class="card">
       <div class="row">${avatarHTML(owner, true)}<div><strong>${nameLink(s.owner_id)}</strong>
-      <div class="muted">${esc(s.city || "")} · ${fmtDate(s.created_at)}</div></div>
+      <div class="muted">${uesc(s.city || "")} · ${fmtDate(s.created_at)}</div></div>
       <span class="tag ${s.listing_type === "need" ? "tag-red" : ""}" style="margin-inline-start:auto">${s.listing_type === "need" ? "محتاج" : "بعرض"} · ${SERVICE_CATS[s.category] || s.category}</span></div>
-      <h3>${esc(s.title)}</h3>${s.body ? `<p>${esc(s.body)}</p>` : ""}
+      <h3>${uesc(s.title)}</h3>${s.body ? `<p>${uesc(s.body)}</p>` : ""}
       <div class="actions">
         ${s.owner_id !== me.id ? `<button class="btn btn-primary btn-small" data-svc-dm="${s.owner_id}">💬 رسالة خاصة</button>` : ""}
         ${owner && owner.whatsapp ? `<a class="btn btn-small" href="https://wa.me/${esc(owner.whatsapp.replace(/[^0-9]/g, ""))}" target="_blank" rel="noopener">واتساب</a>` : ""}
@@ -1407,8 +1444,8 @@ function viewNotifications() {
   const mine = data.notifications.filter((n) => n.member_id === me.id);
   return `${sectionHead("🔔 التنبيهات", mine.some((n) => !n.read_at) ? `<button class="btn btn-small" id="readAllBtn">علّم الكل مقروء</button>` : "")}
   ${mine.length ? mine.map((n) => `<div class="card" style="${n.read_at ? "opacity:.65" : ""}">
-    <strong>${esc(n.title)}</strong>${n.read_at ? "" : ' <span class="tag tag-red">جديد</span>'}
-    ${n.body ? `<p>${esc(n.body)}</p>` : ""}<small class="muted">${fmtDate(n.created_at)}</small></div>`).join("")
+    <strong>${uesc(n.title)}</strong>${n.read_at ? "" : ' <span class="tag tag-red">جديد</span>'}
+    ${n.body ? `<p>${uesc(n.body)}</p>` : ""}<small class="muted">${fmtDate(n.created_at)}</small></div>`).join("")
     : emptyBox("مفيش تنبيهات. لما ينزل خبر في مجموعة انت فيها أو توصلك رسالة، هيظهر هنا.")}`;
 }
 function afterNotifications() {
@@ -1427,7 +1464,7 @@ function viewProfile() {
   return `${sectionHead("👤 بروفايلي")}
   <div class="card" style="text-align:center">
     <div style="display:flex;justify-content:center">${avatarHTML(p)}</div>
-    <h2>${esc(p.display_name || "لسه مكتبتش اسمك")}${isAdmin() ? ' <span class="tag tag-gold">🛡️ أدمن</span>' : (isModerator() ? ' <span class="tag">🛡️ مساعد أدمن</span>' : "")}</h2>
+    <h2>${p.display_name ? uesc(p.display_name) : "لسه مكتبتش اسمك"}${isAdmin() ? ' <span class="tag tag-gold">🛡️ أدمن</span>' : (isModerator() ? ' <span class="tag">🛡️ مساعد أدمن</span>' : "")}</h2>
     <div class="actions" style="justify-content:center">
       <button class="btn btn-small" data-go="services">🤝 مساعدة وخدمات</button>
       <button class="btn btn-small" data-go="match">💍 ارتباط وزواج</button>
@@ -1548,7 +1585,7 @@ function viewMatch() {
   <div class="chips">
     <button class="chip ${matchFilter.city === "all" ? "active" : ""}" data-match-city="all">كل المدن</button>
     ${[...new Set(data.matchAds.map((a) => a.city).filter(Boolean))].map((c) =>
-      `<button class="chip ${matchFilter.city === c ? "active" : ""}" data-match-city="${esc(c)}">${esc(c)}</button>`).join("")}
+      `<button class="chip ${matchFilter.city === c ? "active" : ""}" data-match-city="${esc(c)}">${uesc(c)}</button>`).join("")}
   </div>
   ${mine ? `<div class="card"><span class="tag">إعلانك</span>
     <p>${mine.anonymous ? "🕶️ إعلانك مجهول الهوية" : "👤 إعلانك ظاهر ببروفايلك"}${mine.paused ? " — ومخفي حالياً" : ""}</p>
@@ -1560,7 +1597,7 @@ function viewMatch() {
     const ad = data.matchAds.find((a) => a.id === c.match_id);
     const revealed = c.owner_revealed && c.interested_revealed;
     return `<div class="card group-card"><div class="person-info">
-      <div class="person-name"><strong>${ad ? (ad.anonymous ? "إعلان مجهول" : esc(ad.display_name || "إعلان")) : "إعلان"}</strong></div>
+      <div class="person-name"><strong>${ad ? (ad.anonymous ? "إعلان مجهول" : ad.display_name ? uesc(ad.display_name) : "إعلان") : "إعلان"}</strong></div>
       <div class="muted person-meta">${revealed ? "الهوية اتكشفت بموافقة الطرفين" : "محادثة سرية، الهوية لسه مخفية"}</div></div>
       <div class="actions"><button class="btn btn-small btn-primary" data-open-conv="${c.id}">افتح المحادثة</button></div></div>`;
   }).join("") : ""}
@@ -1576,8 +1613,8 @@ function viewMatch() {
         <div class="muted person-meta">${[a.age ? a.age + " سنة" : "", a.city, a.job].filter(Boolean).map(esc).join(" · ")}</div></div>
         <span class="tag tag-gold person-tag">${a.seeking === "wife" ? "بيدور على زوجة" : "بتدور على زوج"}</span>
       </div>
-      ${a.about ? `<p><strong>عن نفسه:</strong> ${esc(a.about)}</p>` : ""}
-      ${a.partner_criteria ? `<p><strong>مواصفات شريك الحياة:</strong> ${esc(a.partner_criteria)}</p>` : ""}
+      ${a.about ? `<p><strong>عن نفسه:</strong> ${uesc(a.about)}</p>` : ""}
+      ${a.partner_criteria ? `<p><strong>مواصفات شريك الحياة:</strong> ${uesc(a.partner_criteria)}</p>` : ""}
       ${(gallery.length || ownerGallery.length) ? `<div class="gallery">${[...gallery, ...ownerGallery].map((g) => `<img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>` : ""}
       ${a.phone ? `<p>📞 ${esc(a.phone)}</p>` : ""}
       <div class="actions">

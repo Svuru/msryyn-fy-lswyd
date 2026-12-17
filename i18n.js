@@ -78,6 +78,7 @@
       if (t !== n.nodeValue) n.nodeValue = t;
     });
     (root.querySelectorAll ? root.querySelectorAll("[placeholder],[aria-label],[title],[alt]") : []).forEach((el) => {
+      if (el.closest && el.closest("[data-no-i18n]")) return;
       ATTRS.forEach((a) => {
         const v = el.getAttribute(a);
         if (v) { const t = translateText(v); if (t !== v) el.setAttribute(a, t); }
@@ -109,9 +110,10 @@
       observer.disconnect();
       muts.forEach((m) => {
         if (m.type === "characterData") {
+          if (m.target.parentElement && m.target.parentElement.closest("[data-no-i18n]")) return;
           const t = translateText(m.target.nodeValue);
           if (t !== m.target.nodeValue) m.target.nodeValue = t;
-        } else m.addedNodes.forEach((n) => { if (n.nodeType === 1) translateNode(n); else if (n.nodeType === 3) { const t = translateText(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } });
+        } else m.addedNodes.forEach((n) => { if (n.nodeType === 1) translateNode(n); else if (n.nodeType === 3) { if (n.parentElement && n.parentElement.closest("[data-no-i18n]")) return; const t = translateText(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } });
       });
       observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     });

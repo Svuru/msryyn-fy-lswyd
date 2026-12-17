@@ -598,3 +598,42 @@ html[data-theme="gov"] .theme-confirm-bar{
 .group-hero-actions{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;margin-top:.7rem}
 @media (max-width:380px){.groups-circles{gap:.85rem .4rem}.group-circle{width:min(29vw,112px);padding:.55rem}.group-circle-icon{font-size:1.6rem}.group-circle-name{font-size:.78rem}}
 @media (prefers-reduced-motion:reduce){.group-circle.opening,.group-circle.opening::after,.group-hero-circle{animation:none}}
+
+/* ===== v35: تناسق كل اللغات والاتجاهات على الموبايل الضيق ===== */
+/* محتوى الأعضاء معزول الاتجاه ويظهر زي ما اتكتب */
+.ucontent{unicode-bidi:isolate}
+/* الشريط العلوي: العنوان ينكمش ويتقص بنقط بدل ما يتداخل مع الأزرار */
+.topbar{gap:.45rem;padding-inline:.7rem}
+.topbar-title{flex:1 1 auto;min-width:0;margin-inline-end:0}
+.topbar-title>div{min-width:0}
+.topbar-title img{flex:0 0 auto}
+.topbar-title strong{max-width:100%}
+.topbar .icon-btn{flex:0 0 auto}
+.back-btn{flex:0 1 auto;min-width:0}
+.back-btn span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* التنقل السفلي: كل كلمة محكومة بعرض خانتها */
+.bottom-nav{gap:2px;padding-inline:.15rem}
+.nav-item{min-width:0;padding-inline:.1rem}
+.nav-label{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+html[dir="ltr"] .nav-item{font-size:.66rem;letter-spacing:-.2px}
+html[dir="ltr"] .topbar-title strong{font-size:1rem}
+@media (max-width:430px){
+  .topbar{gap:.35rem;padding-inline:.55rem}
+  .topbar-title{gap:.45rem}
+  .topbar-title img{width:38px;height:38px}
+  .back-btn{padding:0 .55rem;font-size:.9rem;margin-inline-end:0}
+  html[dir="ltr"] .nav-item{font-size:.62rem}
+  .nav-item{font-size:.7rem}
+  .nav-item span:first-child{font-size:1.2rem}
+}
+@media (max-width:360px){
+  html[dir="ltr"] .nav-item{font-size:.58rem}
+  .topbar-title strong{font-size:.95rem}
+  html[dir="ltr"] .topbar-title strong{font-size:.92rem}
+}
+/* أزرار وشرائح وعناوين ما تخرجش بره حدودها في أي لغة */
+.section-head{flex-wrap:wrap;gap:.5rem}
+.section-head h2{min-width:0;overflow-wrap:anywhere}
+.actions,.group-hero-actions,.chips{flex-wrap:wrap}
+.btn{min-width:0}
+.group-circle-name,.group-hero-name{overflow-wrap:anywhere}
