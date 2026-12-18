@@ -61,15 +61,22 @@ const isModerator = () => mode === "supabase" && !!me && me.is_moderator === tru
 const canModerate = () => isAdmin() || isModerator();
 const roleBadge = (p) => !p ? "" : (p.is_admin ? ' <span class="tag tag-gold">🛡️ أدمن</span>'
   : (p.is_moderator ? ' <span class="tag">🛡️ مساعد أدمن</span>' : ""));
-/* حالة الحساب: active / frozen / banned / closed — الأدمن الرئيسي وحده يغيّرها */
+/* حالة الحساب: active / frozen / banned / closed / hidden — الأدمن الرئيسي وحده يغيّرها.
+   المخفي: محظور فعلياً ومخفي عن الجميع، والأدمن الرئيسي وحده يشوفه بعلامة «مخفي». */
 const accountStatus = (prof) => (prof && prof.account_status) || "active";
-const statusBadge = (prof) => ({ frozen: ' <span class="tag tag-red">🧊 مجمد</span>',
-  banned: ' <span class="tag tag-red">🚫 محظور</span>',
-  closed: ' <span class="tag tag-red">🔒 حساب مقفول</span>' }[accountStatus(prof)] || "");
+const statusBadge = (prof) => {
+  const st = accountStatus(prof);
+  if (st === "hidden") return isMainAdmin() ? ' <span class="tag tag-hidden">🙈 مخفي</span>' : "";
+  return ({ frozen: ' <span class="tag tag-red">🧊 مجمد</span>',
+    banned: ' <span class="tag tag-red">🚫 محظور</span>',
+    closed: ' <span class="tag tag-red">🔒 حساب مقفول</span>' }[st] || "");
+};
+const isHiddenProfile = (prof) => accountStatus(prof) === "hidden";
 const myStatus = () => (me && me.account_status) || "active";
 const statusMessage = () => ({ frozen: "حسابك مجمد مؤقتاً من إدارة البرنامج، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل دلوقتي. تقدر تتصفح بس، ولو شايف إن ده غلط تواصل مع الإدارة.",
   banned: "حسابك محظور من إدارة البرنامج عشان مخالفة التعليمات، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل. تقدر تتصفح بس، ولو شايف إن ده غلط تواصل مع الإدارة.",
-  closed: "حسابك مقفول من إدارة البرنامج، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل. لو شايف إن ده غلط تواصل مع الإدارة." }[myStatus()] || "");
+  closed: "حسابك مقفول من إدارة البرنامج، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل. لو شايف إن ده غلط تواصل مع الإدارة.",
+  hidden: "حسابك محظور من إدارة البرنامج، فمش هتقدر تنشر أو تعلّق أو تبعت رسايل. لو شايف إن ده غلط تواصل مع الإدارة." }[myStatus()] || "");
 let view = { name: "home", params: {} };
 let navStack = [];        // الشاشات السابقة، عشان زرار الرجوع يرجع خطوة لورا
 let redoStack = [];       // شاشات رجعنا منها، لزرار التقدم في المتصفح
@@ -316,13 +323,34 @@ async function loadSupabaseData() {
     sb.from("profile_private").select("*").eq("id", me.id).maybeSingle().then((r) => r.data).catch(() => null)
   ]);
   const arr = (x) => Array.isArray(x) ? x : [];
-  data = { profiles: arr(profiles).map((p) => ({ photo_url: p.photo_url || p.avatar_url || null, ...p })),
+  // الحساب المخفي ما يظهرش لحد غير الأدمن الرئيسي: لا بروفايله ولا
+  // منشوراته وتعليقاته ورسايله وخدماته وإعلاناته. الفلترة هنا في
+  // الواجهة، وقاعدة البيانات بتقفل نفس الباب بسياسات RLS.
+  const hideHidden = (rows) => {
+    if (isMainAdmin()) return rows;
+    const hiddenIds = new Set(arr(profiles).filter((pr) => pr.account_status === "hidden").map((pr) => pr.id));
+    if (!hiddenIds.size) return rows;
+    const ownerOf = (r) => r.author_id || r.owner_id || r.user_id || r.created_by
+      || r.sender_id || r.member_id || r._owner || r.id;
+    const out = {};
+    for (const [k, v] of Object.entries(rows)) {
+      out[k] = Array.isArray(v) ? v.filter((r) => {
+        if (k === "profiles") return !hiddenIds.has(r.id) || r.id === me.id;
+        if (k === "dms" || k === "matchMsgs") return !hiddenIds.has(r.sender_id);
+        if (k === "notifications") return !hiddenIds.has(r.actor_id || r.from_id || r.sender_id);
+        if (k === "matchConvs") return !hiddenIds.has(r.profile_a) && !hiddenIds.has(r.profile_b);
+        return !hiddenIds.has(ownerOf(r));
+      }) : v;
+    }
+    return out;
+  };
+  data = hideHidden({ profiles: arr(profiles).map((p) => ({ photo_url: p.photo_url || p.avatar_url || null, ...p })),
     photos: arr(photos), families: arr(families), familyMembers: arr(familyMembers),
     groups: arr(groups), groupMembers: arr(groupMembers), posts: arr(posts),
     comments: arr(comments), reactions: arr(reactions), rsvps: arr(rsvps),
     chat: arr(chat), dms: arr(dms), services: arr(services), notifications: arr(notifications),
     matchAds: arr(matchAds), matchPhotos: arr(matchPhotos),
-    matchConvs: arr(matchConvs), matchMsgs: arr(matchMsgs) };
+    matchConvs: arr(matchConvs), matchMsgs: arr(matchMsgs) });
   if (!profileById(me.id)) {
     data.profiles.push({ id: me.id, display_name: me.name || "", photo_url: me.photo || null,
       age: null, height_cm: null, city: "", origin_city: "", job: "", bio: "",
@@ -1126,7 +1154,7 @@ function adminStatusButtons(prof) {
   if (!isMainAdmin() || !prof || prof.id === me.id || prof.is_admin) return "";
   const st = accountStatus(prof);
   const btn = (action, label, danger) => `<button class="btn btn-small ${danger ? "btn-danger" : "btn-primary"}" data-account-status="${action}" data-target="${prof.id}">${label}</button>`;
-  return `<span class="admin-status-actions">${st === "frozen" ? btn("active", "فك التجميد") : btn("frozen", "🧊 تجميد الحساب", true)}${st === "banned" ? btn("active", "فك الحظر") : btn("banned", "🚫 حظر الحساب", true)}${st === "closed" ? btn("active", "إعادة فتح الحساب") : btn("closed", "🔒 إغلاق الحساب", true)}</span>`;
+  return `<span class="admin-status-actions">${st === "frozen" ? btn("active", "فك التجميد") : btn("frozen", "🧊 تجميد الحساب", true)}${st === "banned" ? btn("active", "فك الحظر") : btn("banned", "🚫 حظر الحساب", true)}${st === "closed" ? btn("active", "إعادة فتح الحساب") : btn("closed", "🔒 إغلاق الحساب", true)}${st === "hidden" ? btn("active", "إلغاء الإخفاء") : btn("hidden", "🙈 إخفاء الحساب", true)}</span>`;
 }
 function bindAccountStatus() {
   $$("[data-account-status]").forEach((b) => b.addEventListener("click", async () => {
@@ -1137,6 +1165,7 @@ function bindAccountStatus() {
     const asks = { frozen: "تجمّد حساب العضو ده؟ مش هيقدر ينشر أو يعلّق أو يبعت رسايل لحد ما تفك التجميد.",
       banned: "تحظر حساب العضو ده؟ مش هيقدر ينشر أو يعلّق أو يبعت رسايل لحد ما تفك الحظر.",
       closed: "تقفل حساب العضو ده نهائياً؟ مش هيقدر يستخدم البرنامج لحد ما تعيد فتحه.",
+      hidden: "تخفي حساب العضو ده عن الجميع؟ مش هيظهر لأي حد غيرك، ومش هيقدر ينشر أو يكتب أو يعمل أي حاجة لحد ما تلغي الإخفاء.",
       active: "ترجع حساب العضو ده نشط من جديد؟" };
     if (!confirm(asks[next] || asks.active)) return;
     try {
@@ -1145,7 +1174,7 @@ function bindAccountStatus() {
       if (error) { toast(friendlyError(error)); return; }
       if (!updated || !updated.length) { toast("إجراءات الحسابات للأدمن الرئيسي بس"); return; }
     } catch (e) { return; }
-    toast({ frozen: "اتجمد الحساب", banned: "اتحظر الحساب", closed: "اتقفل الحساب", active: "رجع الحساب نشط" }[next]);
+    toast({ frozen: "اتجمد الحساب", banned: "اتحظر الحساب", closed: "اتقفل الحساب", hidden: "اتخفى الحساب عن الجميع", active: "رجع الحساب نشط" }[next]);
     refresh();
   }));
 }
@@ -1885,13 +1914,12 @@ function govThemesHTML(lang) {
         <small class="gov-landmark">${esc(landmark(g))}</small>
       </button>`).join("")}</div>`;
   }).join("");
-  return `<div data-no-i18n>
-    <h4 class="gov-title">${{ar:"🏺 ثيمات محافظات مصر",en:"🏺 Egyptian governorate themes",sv:"🏺 Egyptiska guvernementsteman",da:"🏺 Egyptiske guvernementstemaer"}[lang] || "🏺 Egyptian governorate themes"}</h4>
-    <p class="muted">${{ar:"ثيم لكل محافظة بصورة معلمها المشهور. دوّر باسم المحافظة أو المعلم.",en:"A theme for every governorate with its famous landmark. Search by governorate or landmark.",sv:"Ett tema för varje guvernement med dess kända landmärke. Sök på guvernement eller landmärke.",da:"Et tema for hvert guvernement med dets kendte vartegn. Søg efter guvernement eller vartegn."}[lang] || ""}</p>
-    <input type="search" id="gov-search" placeholder="${{ar:"🔍 دوّر على محافظة…",en:"🔍 Search a governorate…",sv:"🔍 Sök ett guvernement…",da:"🔍 Søg et guvernement…"}[lang] || ""}" aria-label="search">
+  return `<div data-no-i18n class="theme-section" data-theme-section>
+    <h4 class="theme-section-title gov-title"><span>${{ar:"🏺 محافظات مصر",en:"🏺 Egyptian governorates",sv:"🏺 Egyptiska guvernement",da:"🏺 Egyptiske guvernementer"}[lang] || "🏺 Egyptian governorates"}</span><span class="theme-count" dir="ltr">${GOV_THEMES.length}</span></h4>
+    <p class="muted">${{ar:"ثيم لكل محافظة بصورة معلمها المشهور.",en:"A theme for every governorate with its famous landmark.",sv:"Ett tema för varje guvernement med dess kända landmärke.",da:"Et tema for hvert guvernement med dets kendte vartegn."}[lang] || ""}</p>
     <p class="muted gov-credits">${{ar:"صور المحافظات فوتوغرافية حقيقية من Wikimedia Commons بتراخيص حرة، ومصادرها موثقة في ملف GOV-PHOTOS-CREDITS.md في المستودع.",en:"Governorate photos are real photographs from Wikimedia Commons under free licences; sources are documented in GOV-PHOTOS-CREDITS.md in the repository.",sv:"Guvernementsbilderna är riktiga fotografier från Wikimedia Commons under fria licenser; källorna dokumenteras i GOV-PHOTOS-CREDITS.md i repot.",da:"Guvernementsbillederne er rigtige fotografier fra Wikimedia Commons under frie licenser; kilderne er dokumenteret i GOV-PHOTOS-CREDITS.md i repoet."}[lang] || ""}</p>
     <div id="gov-groups">${groups}</div>
-    <p class="muted" id="gov-empty" hidden>${{ar:"مفيش محافظة بالاسم ده.",en:"No governorate matches that name.",sv:"Inget guvernement matchar det namnet.",da:"Intet guvernement matcher det navn."}[lang] || ""}</p>
+    <p class="muted" id="gov-empty" hidden data-legacy-empty>${{ar:"مفيش محافظة بالاسم ده.",en:"No governorate matches that name.",sv:"Inget guvernement matchar det namnet.",da:"Intet guvernement matcher det navn."}[lang] || ""}</p>
   </div>`;
 }
 applyTheme();
@@ -1905,12 +1933,17 @@ function settingsHTML(inApp) {
         `<button type="button" class="lang-btn ${lang===c?"active":""}" data-lang="${c}"><span class="flag flag-${f} flag-inline" aria-hidden="true"></span> ${n}</button>`).join("")}
     </div>
   </div>
-  <div class="card"><h3>🎨 الثيمات والمظهر</h3>
+  <div class="card themes-card"><h3>🎨 الثيمات والمظهر</h3>
     <p class="muted">اختار الثيم اللي يعجبك، هيتغير ويتحفظ على طول.</p>
-    <div class="theme-grid">
-      ${THEMES.map(([c, n]) => `<button type="button" class="theme-btn theme-swatch-${c} ${savedTheme()===c?"active":""}" data-theme-choice="${c}"><span class="theme-preview" aria-hidden="true"></span>${c==="default"?'<span class="flag-pair" aria-hidden="true"><span class="flag flag-eg"></span><span class="flag flag-se"></span></span>':""}${n}</button>`).join("")}
+    <input type="search" id="theme-search" data-no-i18n placeholder="${{ar:"🔍 دوّر على ثيم أو محافظة…",en:"🔍 Search a theme or governorate…",sv:"🔍 Sök ett tema eller guvernement…",da:"🔍 Søg et tema eller guvernement…"}[lang] || ""}" aria-label="search">
+    <div class="theme-section" data-theme-section>
+      <h4 class="theme-section-title"><span data-no-i18n>${{ar:"✨ الأساسية والخرافية",en:"✨ Core & legendary",sv:"✨ Grundläggande & legendariska",da:"✨ Grundlæggende & legendariske"}[lang] || ""}</span><span class="theme-count" dir="ltr">${THEMES.length}</span></h4>
+      <div class="theme-grid">
+        ${THEMES.map(([c, n]) => `<button type="button" class="theme-btn theme-swatch-${c} ${savedTheme()===c?"active":""}" data-theme-choice="${c}" data-search="${esc(n.toLowerCase())}"><span class="theme-preview" aria-hidden="true"></span>${c==="default"?'<span class="flag-pair" aria-hidden="true"><span class="flag flag-eg"></span><span class="flag flag-se"></span></span>':""}<span class="theme-name">${n}</span></button>`).join("")}
+      </div>
     </div>
     ${govThemesHTML(lang)}
+    <p class="muted" id="theme-empty" data-no-i18n hidden>${{ar:"مفيش ثيم بالاسم ده.",en:"No theme matches that name.",sv:"Inget tema matchar det namnet.",da:"Intet tema matcher det navn."}[lang] || ""}</p>
   </div>
   ${inApp ? `
   <div class="card"><h3>🔒 الخصوصية</h3>
@@ -2005,19 +2038,22 @@ function bindSettings(root, inApp) {
     syncThemeChoiceUI();
   }));
   syncThemeChoiceUI();
-  const govSearch = $("#gov-search", root);
-  if (govSearch) govSearch.addEventListener("input", () => {
-    const q = govSearch.value.trim().toLowerCase();
+  const themeSearch = $("#theme-search", root);
+  if (themeSearch) themeSearch.addEventListener("input", () => {
+    const q = themeSearch.value.trim().toLowerCase();
     let visible = 0;
-    $$(".gov-btn", root).forEach((b) => {
-      const show = !q || b.dataset.search.includes(q);
+    $$("[data-theme-choice]", root).forEach((b) => {
+      const show = !q || (b.dataset.search || "").includes(q);
       b.hidden = !show; if (show) visible++;
     });
     $$(".gov-region", root).forEach((h) => {
       const grid = h.nextElementSibling;
       h.hidden = grid ? ![...grid.children].some((b) => !b.hidden) : true;
     });
-    const empty = $("#gov-empty", root);
+    $$("[data-theme-section]", root).forEach((sec) => {
+      sec.hidden = ![...sec.querySelectorAll("[data-theme-choice]")].some((b) => !b.hidden);
+    });
+    const empty = $("#theme-empty", root);
     if (empty) empty.hidden = visible > 0;
   });
   const updBtn = $("#set-check-update", root);
