@@ -686,6 +686,7 @@ function render() {
     messages: afterMessages, dm: afterDM, profile: afterProfile, services: afterServices,
     match: afterMatch, calendar: afterCalendar, notifications: afterNotifications, person: afterPerson, settings: afterSettings };
   if (after[view.name]) after[view.name]();
+  maybeOpenSharedPost();
 }
 // عدد الرسائل الخاصة غير المقروءة + تحديث العدّادات (التنبيهات ورسايلي)
 const unreadDMCount = () => (me ? data.dms.filter((m) => m.receiver_id === me.id && !m.read_at).length : 0);
@@ -754,11 +755,13 @@ function postCard(p) {
     </div>
     <h3>${uesc(p.title)}</h3>
     ${p.body ? `<p>${uesc(p.body)}</p>` : ""}
+    ${window.MSRYYN_SHARE ? MSRYYN_SHARE.linkPreviewHTML((p.title || "") + " " + (p.body || "")) : ""}
     ${p.event_at ? `<p>🗓️ ${fmtDate(p.event_at)}${p.place ? ` — 📍 ${uesc(p.place)}` : ""}</p>` : ""}
     <div class="actions">
       <button class="btn btn-small ${myReaction ? "btn-primary" : ""}" data-react="${p.id}">${reactionLabel}${congrats ? ` (${congrats})` : ""}</button>
       ${p.event_at ? `<button class="btn btn-small ${iAmComing ? "btn-primary" : ""}" data-rsvp="${p.id}">${iAmComing ? "✅ هحضر أكيد" : "هحضر"}</button>` : ""}
       <button class="btn btn-small" data-comments="${p.id}">💬 تعليقات (${comments.length})</button>
+      <button class="btn btn-small" data-share-post="${p.id}">🔗 مشاركة</button>
       ${(p.author_id === me.id || canDelete(p.author_id)) ? `<button class="btn btn-small" data-edit-post="${p.id}">✏️ تعديل</button>` : ""}
       ${canDelete(p.author_id) ? `<button class="btn btn-small btn-danger" data-del-post="${p.id}">🗑️ مسح</button>` : ""}
     </div>
@@ -770,6 +773,65 @@ function postCard(p) {
       <button class="btn btn-primary btn-small" data-send-comment="${p.id}">ابعت</button></div>
     </div>
   </article>`;
+}
+/* مشاركة بوست + فتح بوست من رابط مشترك (?post=...) */
+let pendingSharedPostId = (() => {
+  try { return new URLSearchParams(location.search).get("post"); } catch (e) { return null; }
+})();
+function sharePost(post) {
+  if (!post || !window.MSRYYN_SHARE) return;
+  const url = MSRYYN_SHARE.postUrl(post.id);
+  const title = post.title || "مصريين في السويد";
+  const text = (post.body || "").slice(0, 240);
+  const t = MSRYYN_SHARE.shareTargets(title, text, url);
+  const item = (href, label) =>
+    `<a class="btn share-item" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  openModal("مشاركة البوست", `
+    <p class="muted">${uesc(title)}</p>
+    <div class="share-grid">
+      ${navigator.share ? `<button type="button" class="btn btn-primary share-item" id="shareNative">📲 مشاركة من التليفون</button>` : ""}
+      ${item(t.whatsapp, "💬 واتساب")}
+      ${item(t.facebook, "📘 فيسبوك")}
+      ${item(t.x, "𝕏 إكس")}
+      ${item(t.telegram, "✈️ تيليجرام")}
+      ${item(t.email, "✉️ إيميل")}
+      <button type="button" class="btn share-item" id="shareCopy">📋 نسخ الرابط</button>
+    </div>
+    <input readonly dir="ltr" value="${esc(url)}" aria-label="رابط البوست">`);
+  const nativeBtn = $("#shareNative");
+  if (nativeBtn) nativeBtn.addEventListener("click", async () => {
+    try { await navigator.share({ title, text, url }); } catch (e) { /* اتلغت */ }
+  });
+  $("#shareCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(url); toast("اتنسخ الرابط"); }
+    catch (e) { toast("انسخ الرابط من الخانة اللي تحت"); }
+  });
+}
+let sharedPostOpening = false;
+function maybeOpenSharedPost() {
+  if (!pendingSharedPostId || sharedPostOpening || $("#app").hidden) return;
+  const post = data.posts.find((p) => String(p.id) === String(pendingSharedPostId));
+  if (!post) return; // البيانات لسه بتتحمل، أو البوست مش متاح للحساب ده
+  if (post.group_id && !(view.name === "group" && String(view.params.id) === String(post.group_id))) {
+    sharedPostOpening = true;
+    go("group", { id: post.group_id });
+    sharedPostOpening = false;
+    return;
+  }
+  if (!post.group_id && view.name !== "home" && view.name !== "calendar") {
+    sharedPostOpening = true;
+    go("home");
+    sharedPostOpening = false;
+    return;
+  }
+  const card = document.querySelector(`[data-post="${CSS.escape(String(post.id))}"]`);
+  if (!card) return;
+  pendingSharedPostId = null;
+  const box = card.querySelector("[data-comments-box]");
+  if (box) box.hidden = false;
+  card.classList.add("post-highlight");
+  setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  setTimeout(() => card.classList.remove("post-highlight"), 4000);
 }
 function bindPostCards() {
   $$("[data-react]").forEach((b) => b.addEventListener("click", async () => {
@@ -800,6 +862,9 @@ function bindPostCards() {
   }));
   $$("[data-comments]").forEach((b) => b.addEventListener("click", () => {
     const box = $(`[data-comments-box="${b.dataset.comments}"]`); box.hidden = !box.hidden;
+  }));
+  $$("[data-share-post]").forEach((b) => b.addEventListener("click", () => {
+    sharePost(data.posts.find((p) => String(p.id) === String(b.dataset.sharePost)));
   }));
   $$("[data-send-comment]").forEach((b) => b.addEventListener("click", async () => {
     if (!requireAccount("تعلق")) return;

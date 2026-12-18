@@ -751,3 +751,37 @@ html[data-theme] .theme-btn.active,html[data-theme] .gov-btn.active,
   font-size:.85rem;font-weight:900;color:var(--green-dark)}
 .gov-title{margin-top:0}
 @media (max-width:380px){.theme-btn{padding:.6rem}.theme-btn .theme-preview{width:32px;height:32px}}
+
+/* ===== v40: مشاركة البوستات ومعاينة روابط يوتيوب وفيسبوك ===== */
+.share-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.7rem 0}
+.share-item{display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:48px;text-decoration:none;font-weight:800}
+.post-highlight{outline:3px solid var(--gold);outline-offset:2px;
+  box-shadow:0 0 0 5px rgba(201,162,39,.35),0 14px 34px rgba(0,0,0,.3)!important}
+.link-preview{display:block;margin:.65rem 0;border-radius:16px;overflow:hidden;
+  border:1px solid var(--border);background:var(--card);
+  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.link-preview-yt{aspect-ratio:16/9;background:#000}
+.yt-thumb{position:relative;display:block;width:100%;height:100%;padding:0;border:0;
+  background:#000;cursor:pointer}
+.yt-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.yt-play{position:absolute;inset:0;margin:auto;width:64px;height:64px;display:grid;
+  place-items:center;border-radius:50%;background:rgba(220,0,0,.92);color:#fff;
+  font-size:1.5rem;padding-inline-start:.25rem;box-shadow:0 8px 24px rgba(0,0,0,.45);
+  transition:transform .15s ease}
+.yt-thumb:hover .yt-play,.yt-thumb:focus-visible .yt-play{transform:scale(1.08)}
+.yt-badge{position:absolute;top:.55rem;inset-inline-start:.55rem;background:rgba(0,0,0,.72);
+  color:#fff;border-radius:999px;padding:.18rem .6rem;font-size:.78rem;font-weight:900}
+.yt-frame{width:100%;height:100%;border:0;display:block;aspect-ratio:16/9}
+.link-preview-fb{display:flex;align-items:center;gap:.75rem;padding:.8rem .9rem;
+  text-decoration:none;color:inherit}
+.fb-logo{flex:0 0 auto;width:46px;height:46px;display:grid;place-items:center;
+  border-radius:50%;background:linear-gradient(150deg,#1877f2,#0d4fa3);color:#fff;
+  font-size:1.9rem;font-weight:900;line-height:1;padding-top:.35rem;
+  box-shadow:0 8px 20px rgba(24,119,242,.4)}
+.fb-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:.12rem}
+.fb-meta strong{font-size:1rem}
+.fb-meta small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fb-open{flex:0 0 auto;font-weight:900;color:#1877f2;font-size:.88rem}
+@media (max-width:380px){.share-grid{grid-template-columns:1fr}.fb-open{display:none}}
