@@ -1,0 +1,70 @@
+# بناء نسخة Google Play الرسمية (AAB موقعة بمفتاح release خاص)
+# الملف ده لازم يتنقل من المتصفح إلى .github/workflows/build-release-aab.yml
+# لأن تطبيق GitHub ما عندوش صلاحية رفع ملفات workflows.
+# قبل التشغيل: ضيف الأسرار دي في Settings > Secrets and variables > Actions:
+#   ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD
+name: Build Release AAB (Google Play)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: جلب الكود
+        uses: actions/checkout@v4
+
+      - name: تجهيز Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: تجهيز Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: تثبيت الحزم
+        run: npm install
+
+      - name: تجهيز ملفات الويب وإضافة أندرويد
+        run: |
+          npm run prepare-www
+          npx cap add android || true
+          npx cap sync android
+
+      - name: فك مفتاح الإصدار من الأسرار
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/msryyn-release.keystore"
+          chmod 600 "$RUNNER_TEMP/msryyn-release.keystore"
+
+      - name: تطبيق توقيع الإصدار
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/msryyn-release.keystore
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: node scripts/apply-android-release-signing.js
+
+      - name: بناء الـAAB
+        working-directory: android
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/msryyn-release.keystore
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease
+
+      - name: رفع الـAAB كناتج
+        uses: actions/upload-artifact@v4
+        with:
+          name: msryyn-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
