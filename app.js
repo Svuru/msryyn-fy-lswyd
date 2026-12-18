@@ -950,7 +950,7 @@ function messageBubble(m, senderProfile, senderLabel, anonymous, deletable) {
       <div class="sender">${mine ? nameLink(me.id, "إنت") : (anonymous ? uesc(senderLabel) : nameLink(m.sender_id, senderLabel))} · ${fmtTime(m.created_at)}${mine && "read_at" in m
         ? (m.read_at ? '<span class="read-tick seen">✓✓ اتقرت</span>' : '<span class="read-tick">✓ اتبعتت</span>') : ""}</div>
       <div>${content}</div>
-      ${deletable && canDelete(m.sender_id) ? `<button class="btn btn-small btn-danger" data-del-chat="${m.id}">🗑️ مسح</button>` : ""}
+      ${deletable && isMainAdmin() ? `<button class="btn-del-msg" data-del-chat="${m.id}">🗑️ مسح</button>` : ""}
     </div></div>`;
 }
 // مكوّن شات عام: onSend(kind, body, mediaUrl)
@@ -1156,9 +1156,16 @@ function afterGroup() {
   $$("[data-dm]").forEach((b) => b.addEventListener("click", () => go("dm", { id: b.dataset.dm })));
   if ((view.params.tab || "posts") === "chat" && isGroupMember(gid)) {
     $$("[data-del-chat]").forEach((b) => b.addEventListener("click", async () => {
-      const msg = data.chat.find((x) => x.id === b.dataset.delChat);
-      await deleteContent("chat_messages", b.dataset.delChat, msg && msg.sender_id,
-        "تمسح الرسالة دي نهائياً؟", () => { data.chat = data.chat.filter((x) => x.id !== b.dataset.delChat); });
+      if (!isMainAdmin()) { toast("حذف رسايل الشات للأدمن الرئيسي بس"); return; }
+      if (!confirm("تمسح الرسالة دي نهائياً؟")) return;
+      try {
+        if (mode === "supabase") {
+          const { data: gone, error } = await sb.from("chat_messages").delete().eq("id", b.dataset.delChat).select();
+          if (error) { toast(friendlyError(error)); return; }
+          if (!gone || !gone.length) { toast("حذف رسايل الشات للأدمن الرئيسي بس"); return; }
+        } else data.chat = data.chat.filter((x) => x.id !== b.dataset.delChat);
+      } catch (e) { return; }
+      toast("اتمسح"); refresh();
     }));
     bindChat(async (kind, body, mediaUrl) => {
       if (!requireAccount("تكتب في الشات")) return;
