@@ -786,3 +786,7 @@ html[data-theme] .theme-btn.active,html[data-theme] .gov-btn.active,
 .fb-meta small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fb-open{flex:0 0 auto;font-weight:900;color:#1877f2;font-size:.88rem}
 @media (max-width:380px){.share-grid{grid-template-columns:1fr}.fb-open{display:none}}
+
+/* أداء: الكروت اللي بره الشاشة ما تترسمش لحد ما تقرب منها */
+.card{content-visibility:auto;contain-intrinsic-size:auto 180px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

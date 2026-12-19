@@ -1,17 +1,17 @@
 // Service Worker أساسي: بيخلي البرنامج يتثبت على الشاشة الرئيسية
 // ويفتح بسرعة، وبيحدّث نفسه لما تنزل نسخة جديدة.
-const CACHE = "msryyn-v41";
+const CACHE = "msryyn-v42";
 const ASSETS = [
   ".",
   "index.html",
-  "styles.css?v=40",
-  "share-links.js?v=40",
-  "app.js?v=40",
-  "gov-themes.js?v=40",
-  "update.js?v=40",
-  "i18n.js?v=40",
-  "i18n-dict.js?v=40",
-  "hero-image.js?v=40",
+  "styles.css?v=42",
+  "share-links.js?v=42",
+  "app.js?v=42",
+  "gov-themes.js?v=42",
+  "update.js?v=42",
+  "i18n.js?v=42",
+  "i18n-dict.js?v=42",
+  "hero-image.js?v=42",
   "config.js",
   "manifest.webmanifest",
   "icons/icon.svg"
@@ -35,6 +35,17 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   // طلبات Supabase وأي طلب خارجي: من الشبكة على طول، من غير تخزين
   if (url.origin !== self.location.origin || event.request.method !== "GET") return;
+  // الملفات المرقّمة بنسخة (?v=42) من الكاش على طول، رقمها بيتغير كل إصدار
+  if (/[?&]v=\d+/.test(url.search)) {
+    event.respondWith(
+      caches.match(event.request).then((hit) => hit || fetch(event.request).then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        return response;
+      }))
+    );
+    return;
+  }
   event.respondWith(
     fetch(event.request, { cache: "no-store" })
       .then((response) => {

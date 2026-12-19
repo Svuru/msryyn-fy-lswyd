@@ -300,10 +300,12 @@ async function uploadPhoto(file) {
 // في وضع Supabase: القراءة من الجداول والـviews الآمنة، والكتابة للجداول
 // وسياسات RLS هي اللي بتحمي. في المعاينة: كل حاجة محلية على الجهاز.
 async function loadSupabaseData() {
-  const q = async (table, order) => {
+  const q = async (table, order, limit) => {
     try {
       let query = sb.from(table).select("*");
       if (order) query = query.order(order, { ascending: false });
+      // حد أقصى لكل جدول: الأحدث بس، عشان التحديث ما يجيبش كل التاريخ كل مرة
+      if (limit) query = query.limit(limit);
       const { data: rows, error } = await query;
       if (error) { console.warn(table, error.message); return null; }
       return rows || [];
@@ -313,13 +315,13 @@ async function loadSupabaseData() {
     comments, reactions, rsvps, chat, dms, services, notifications,
     matchAds, matchPhotos, matchConvs, matchMsgs, myPrivate] = await Promise.all([
     q("public_profiles").then(async (rows) => rows ?? (await q("profiles")) ?? []),
-    q("member_photos", "created_at"), q("families", "created_at"),
+    q("member_photos", "created_at", 500), q("families", "created_at", 200),
     q("family_members"), q("groups", "created_at"), q("group_members"),
-    q("posts", "created_at"), q("comments", "created_at"), q("reactions"), q("rsvps"),
-    q("chat_messages", "created_at"), q("direct_messages", "created_at"),
-    q("service_listings", "created_at"), q("notifications", "created_at"),
-    q("public_match_ads", "created_at"), q("match_photos", "created_at"),
-    q("match_conversations", "created_at"), q("match_messages", "created_at"),
+    q("posts", "created_at", 150), q("comments", "created_at", 500), q("reactions", null, 1000), q("rsvps", null, 1000),
+    q("chat_messages", "created_at", 400), q("direct_messages", "created_at", 400),
+    q("service_listings", "created_at", 200), q("notifications", "created_at", 100),
+    q("public_match_ads", "created_at", 200), q("match_photos", "created_at", 500),
+    q("match_conversations", "created_at", 200), q("match_messages", "created_at", 400),
     sb.from("profile_private").select("*").eq("id", me.id).maybeSingle().then((r) => r.data).catch(() => null)
   ]);
   const arr = (x) => Array.isArray(x) ? x : [];
@@ -434,6 +436,15 @@ const LIVE_TABLES = ["direct_messages", "match_messages", "match_conversations",
 let liveChannel = null, livePollTimer = null, liveDebounce = null;
 let liveRefreshing = false, liveSubscribed = false;
 
+let lastLiveRefreshAt = 0;
+function dataHash() {
+  try {
+    const d = data || {};
+    return ["profiles","posts","comments","reactions","rsvps","chat","dms","notifications","groups","groupMembers","services","matchAds","matchMsgs","matchConvs","families","photos"]
+      .map((k) => { const a = d[k] || []; const last = a[0] || a[a.length-1] || {};
+        return k + ":" + a.length + ":" + (last.id || "") + ":" + (last.created_at || last.updated_at || ""); }).join("|");
+  } catch (e) { return String(Date.now()); }
+}
 function scheduleLiveRefresh(delay = 450) {
   if (mode !== "supabase") return;
   clearTimeout(liveDebounce);
@@ -441,6 +452,10 @@ function scheduleLiveRefresh(delay = 450) {
 }
 async function liveRefresh() {
   if (mode !== "supabase" || !me) return;
+  // منع التحديثات المتكررة ورا بعض (focus + visibility + polling)
+  const now = Date.now();
+  if (now - lastLiveRefreshAt < 4000) { livePending = false; setTimeout(() => scheduleLiveRefresh(0), 4100 - (now - lastLiveRefreshAt)); return; }
+  lastLiveRefreshAt = now;
   if (liveRefreshing) { livePending = true; return; }
   // نافذة نموذج مفتوحة (نشر/تعديل): ما نعطّلش اللي بيكتب، نأجل لحد ما تقفل
   const modalOpen = !$("#modal").hidden;
@@ -452,9 +467,12 @@ async function liveRefresh() {
   const activeId = active && active.id ? active.id : null;
   const activeVal = activeId && "value" in active ? active.value : null;
   const secretInput = openSecretConvId ? (($("#chatInput") || {}).value || "") : null;
+  const beforeHash = dataHash();
   try {
     await loadSupabaseData();
     if (mode !== "supabase" || !me) return;
+    // البيانات ما اتغيرتش: ما نعيدش رسم الشاشة على الفاضي
+    if (dataHash() === beforeHash && !openSecretConvId) return;
     // لو فاتح محادثة خاصة، الرسايل اللي وصلت وانت فيها تتعلّم مقروءة
     if (view.name === "dm") {
       const other = view.params.id;
@@ -529,7 +547,7 @@ async function startRealtime() {
     if (mode !== "supabase" || document.hidden) return;
     ticks++;
     if (!liveSubscribed) scheduleLiveRefresh(0);          // كل 8 ثواني
-    else if (ticks % 4 === 0) scheduleLiveRefresh(0);     // كل 32 ثانية تأكيد
+    else if (ticks % 8 === 0) scheduleLiveRefresh(0);     // كل 64 ثانية تأكيد
   }, 8000);
 }
 function stopRealtime() {
@@ -682,6 +700,8 @@ function render() {
   const banner = (mode === "supabase" && myStatus() !== "active" && !isMainAdmin())
     ? `<div class="status-banner" role="alert">${esc(statusMessage())}</div>` : "";
   $("#main").innerHTML = banner + (views[view.name] || viewHome)();
+  // الصور اللي تحت الشاشة تتحمل على مهلها، ما تعطّلش فتح الصفحة
+  $$("#main img:not(.home-hero img)").forEach((img) => { img.loading = "lazy"; img.decoding = "async"; });
   const after = { home: afterHome, groups: afterGroups, group: afterGroup, people: afterPeople,
     messages: afterMessages, dm: afterDM, profile: afterProfile, services: afterServices,
     match: afterMatch, calendar: afterCalendar, notifications: afterNotifications, person: afterPerson, settings: afterSettings };
