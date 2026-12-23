@@ -210,7 +210,7 @@ function avatarHTML(profile, small, linkId) {
   const cls = "avatar" + (small ? " avatar-sm" : "");
   const id = linkId || (profile && profile.id);
   const link = id ? ` data-profile="${esc(id)}" title="افتح البروفايل" role="button"` : "";
-  if (profile && profile.photo_url) return `<span class="${cls}${id ? " profile-link" : ""}"${link}><img src="${esc(profile.photo_url)}" alt=""></span>`;
+  if (profile && profile.photo_url) return `<span class="${cls}${id ? " profile-link" : ""}"${link}><img loading="lazy" decoding="async" src="${esc(profile.photo_url)}" alt=""></span>`;
   const initial = profile && profile.display_name ? esc(profile.display_name.trim().charAt(0)) : "👤";
   return `<span class="${cls}${id ? " profile-link" : ""}"${link}>${initial}</span>`;
 }
@@ -734,7 +734,7 @@ function viewHome() {
   let news = data.posts.filter((p) => !p.group_id);
   if (homeFilter !== "all") news = news.filter((p) => p.kind === homeFilter);
   return `
-  ${window.LOGIN_HERO_IMAGE ? `<figure class="home-hero"><img src="${window.LOGIN_HERO_IMAGE}" alt="رسم كرتوني مبهج لتجمع مصريين وعائلاتهم في السويد وسط أجواء فرح"><figcaption><span class="flag flag-eg flag-inline" aria-hidden="true"></span> من قلب مصر… لبيوتنا في السويد <span class="flag flag-se flag-inline" aria-hidden="true"></span></figcaption></figure>` : ""}
+  ${window.LOGIN_HERO_IMAGE ? `<figure class="home-hero"><img loading="lazy" decoding="async" src="${window.LOGIN_HERO_IMAGE}" alt="رسم كرتوني مبهج لتجمع مصريين وعائلاتهم في السويد وسط أجواء فرح"><figcaption><span class="flag flag-eg flag-inline" aria-hidden="true"></span> من قلب مصر… لبيوتنا في السويد <span class="flag flag-se flag-inline" aria-hidden="true"></span></figcaption></figure>` : ""}
   <div class="quick-grid">
     <button class="quick" data-go="groups"><span>👥</span>المجموعات<small>${data.groups.length} مجموعة</small></button>
     <button class="quick" data-go="people"><span>🧑‍🤝‍🧑</span>الناس والعائلات<small>${data.profiles.length} عضو</small></button>
@@ -959,7 +959,7 @@ function notifyGroupMembers(groupId, title, body) {
 function messageBubble(m, senderProfile, senderLabel, anonymous, deletable) {
   const mine = m.sender_id === me.id;
   let content = "";
-  if (m.kind === "image" && m.media_url) content = `<img class="chat-img" src="${esc(m.media_url)}" alt="صورة">`;
+  if (m.kind === "image" && m.media_url) content = `<img loading="lazy" decoding="async" class="chat-img" src="${esc(m.media_url)}" alt="صورة">`;
   else if (m.kind === "gif") content = `<span class="big-emoji">${esc(m.body)}</span>`;
   else if (m.kind === "sticker") content = `<span class="sticker">${esc(m.body)}</span>`;
   else if (m.kind === "emoji") content = `<span class="big-emoji">${esc(m.body)}</span>`;
@@ -1363,7 +1363,7 @@ function viewPerson() {
       ${isMainAdmin() && !p.is_admin ? `<div class="admin-manage admin-manage-center"><span class="admin-manage-label">⋯ إدارة</span><div class="admin-manage-btns"><button class="btn btn-small ${p.is_moderator ? "btn-danger" : "btn-primary"}" data-toggle-mod="${p.id}">${p.is_moderator ? "شيل ترقية مساعد الأدمن" : "رقّيه مساعد أدمن"}</button>${adminStatusButtons(p)}</div></div>` : ""}` : ""}
   </div>
   ${sectionHead("🖼️ معرض الصور")}
-  ${gallery.length ? `<div class="gallery">${gallery.map((g) => `<img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>`
+  ${gallery.length ? `<div class="gallery">${gallery.map((g) => `<img loading="lazy" decoding="async" src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>`
     : emptyBox("لسه مفيش صور في المعرض.")}`;
 }
 function afterPerson() {
@@ -1400,7 +1400,7 @@ function afterPerson() {
     toast("وصلنا بلاغك، شكراً إنك بتحافظ على المجتمع");
   });
   $$("[data-zoom]").forEach((img) => img.addEventListener("click", () =>
-    openModal("صورة", `<img src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
+    openModal("صورة", `<img loading="lazy" decoding="async" src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
 }
 
 /* ---------- الرسايل الخاصة ---------- */
@@ -1620,7 +1620,7 @@ function viewProfile() {
   </div>
   <div class="card">
     <h3>🖼️ معرض صوري (${gallery.length}/12)</h3>
-    ${gallery.length ? `<div class="gallery">${gallery.map((g) => `<span><img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">
+    ${gallery.length ? `<div class="gallery">${gallery.map((g) => `<span><img loading="lazy" decoding="async" src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">
       <button class="btn btn-small btn-danger" data-del-photo="${g.id}">مسح</button></span>`).join("")}</div>`
       : `<p class="muted">لسه مفيش صور. ضيف صورك عشان الناس تعرفك.</p>`}
     ${gallery.length < 12 ? `<label class="btn btn-small" style="margin-top:.6rem">+ ضيف صورة<input type="file" accept="image/*" id="gallery-add" hidden></label>` : ""}
@@ -1678,7 +1678,7 @@ function afterProfile() {
     refresh();
   }));
   $$("[data-zoom]").forEach((img) => img.addEventListener("click", () =>
-    openModal("صورة", `<img src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
+    openModal("صورة", `<img loading="lazy" decoding="async" src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
   $("#logoutBtn").addEventListener("click", async () => {
     if (mode === "supabase" && sb) { try { await sb.auth.signOut(); } catch (e) { /* تجاهل */ } }
     exitToLogin();
@@ -1738,7 +1738,7 @@ function viewMatch() {
       </div>
       ${a.about ? `<p><strong>عن نفسه:</strong> ${uesc(a.about)}</p>` : ""}
       ${a.partner_criteria ? `<p><strong>مواصفات شريك الحياة:</strong> ${uesc(a.partner_criteria)}</p>` : ""}
-      ${(gallery.length || ownerGallery.length) ? `<div class="gallery">${[...gallery, ...ownerGallery].map((g) => `<img src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>` : ""}
+      ${(gallery.length || ownerGallery.length) ? `<div class="gallery">${[...gallery, ...ownerGallery].map((g) => `<img loading="lazy" decoding="async" src="${esc(g.photo_url)}" alt="" data-zoom="${esc(g.photo_url)}">`).join("")}</div>` : ""}
       ${a.phone ? `<p>📞 ${esc(a.phone)}</p>` : ""}
       <div class="actions">
         ${isMine ? `<span class="muted">ده إعلانك</span>` : `
@@ -1763,7 +1763,7 @@ function afterMatch() {
   $$("[data-match-city]").forEach((b) => b.addEventListener("click", () => { matchFilter.city = b.dataset.matchCity; render(); }));
   $$("[data-match-dm]").forEach((b) => b.addEventListener("click", () => go("dm", { id: b.dataset.matchDm })));
   $$("[data-zoom]").forEach((img) => img.addEventListener("click", () =>
-    openModal("صورة", `<img src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
+    openModal("صورة", `<img loading="lazy" decoding="async" src="${esc(img.dataset.zoom)}" style="width:100%;border-radius:14px" alt="">`)));
   $("#newMatchBtn").addEventListener("click", matchForm);
   const pauseBtn = $("#togglePauseBtn");
   if (pauseBtn) pauseBtn.addEventListener("click", async () => {
