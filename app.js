@@ -1394,7 +1394,9 @@ function afterPerson() {
     if (!requireAccount("تبلغ")) return;
     const reason = prompt("سبب الإبلاغ؟");
     if (reason === null) return;
-    if (mode === "supabase") await sbInsert("reports", { reporter_id: me.id, target_type: "member", target_id: view.params.id, reason });
+    try {
+      if (mode === "supabase") await sbInsert("reports", { reporter_id: me.id, target_type: "member", target_id: view.params.id, reason });
+    } catch (e) { toast("معرفناش نبعت البلاغ دلوقتي، جرّب تاني"); return; }
     toast("وصلنا بلاغك، شكراً إنك بتحافظ على المجتمع");
   });
   $$("[data-zoom]").forEach((img) => img.addEventListener("click", () =>
@@ -2054,6 +2056,9 @@ function settingsHTML(inApp) {
   <div class="card"><h3>👤 الحساب</h3>
     ${me && me.email ? `<p class="muted" dir="ltr">${esc(me.email)}</p>` : `<p class="muted">وضع المعاينة</p>`}
     <button class="btn btn-danger" id="set-logout">تسجيل الخروج</button>
+    <p class="muted">حذف الحساب نهائي ومش بيتراجع عنه، وبيشيل حسابك وبروفايلك ومحتواك المرتبط بيه.</p>
+    <button class="btn btn-danger" id="set-delete-account" type="button">🗑️ حذف حسابي نهائياً</button>
+    <p class="muted" id="set-delete-result" role="status"></p>
   </div>` : ""}
   <div class="card"><h3>🔄 تحديث البرنامج</h3>
     <p class="muted">نسختك الحالية: <span dir="ltr">v${window.MSRYYN_UPDATE ? MSRYYN_UPDATE.version : ""}</span></p>
@@ -2063,6 +2068,10 @@ function settingsHTML(inApp) {
   ${inApp && isMainAdmin() ? `
   <div class="card"><h3>💾 مساحة التخزين</h3>
     <div id="set-storage"><p class="muted">بنحسب مساحة التخزين…</p></div>
+  </div>` : ""}
+  ${inApp && isMainAdmin() ? `
+  <div class="card"><h3>🚩 بلاغات الأعضاء</h3>
+    <div id="set-reports"><p class="muted">بنحمّل البلاغات…</p></div>
   </div>` : ""}
   <div class="card about-pharaoh">
     <div class="about-glyphs" aria-hidden="true">𓂀 𓆣 𓋹 𓅓 𓆑 𓇋 𓏏 𓊵</div>
@@ -2106,6 +2115,35 @@ async function loadStorageStats(root) {
       : `<p class="muted">دي حدود الخطة المجانية، وهننبهك هنا لما الاستخدام يقرب من الحد.</p>`}`;
   } catch (e) {
     box.innerHTML = `<p class="muted">عدّاد المساحة لسه بيجهز، هيظهر هنا أول ما يتفعّل في قاعدة البيانات.</p>`;
+  }
+}
+async function loadAdminReports(root) {
+  const box = $("#set-reports", root);
+  if (!box || !isMainAdmin() || !sb) return;
+  try {
+    const { data: rows, error } = await sb.from("reports")
+      .select("id,reporter_id,target_type,target_id,reason,created_at")
+      .order("created_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    if (!rows || !rows.length) { box.innerHTML = `<p class="muted">مفيش بلاغات. المجتمع هادي ✅</p>`; return; }
+    box.innerHTML = rows.map((r) => `
+      <div class="row" style="align-items:flex-start;gap:.5rem;margin:.5rem 0">
+        <div style="flex:1">
+          <strong>${esc(displayName(r.target_id))}</strong>
+          <span class="muted">(${esc(r.target_type)})</span>
+          <p class="muted" style="margin:.2rem 0">${esc(r.reason || "من غير سبب مكتوب")}</p>
+          <small class="muted">من ${esc(displayName(r.reporter_id))} · ${esc(new Date(r.created_at).toLocaleString("ar-EG"))}</small>
+        </div>
+        <button class="btn btn-small" type="button" data-del-report="${esc(r.id)}">اتعاملت معاه ✓</button>
+      </div>`).join("");
+    $$("[data-del-report]", box).forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true;
+      const { error } = await sb.from("reports").delete().eq("id", b.dataset.delReport);
+      if (error) { b.disabled = false; toast("معرفناش نمسح البلاغ، جرّب تاني"); return; }
+      toast("اتشال البلاغ"); loadAdminReports(root);
+    }));
+  } catch (e) {
+    box.innerHTML = `<p class="muted">صفحة البلاغات لسه بتجهز، هتظهر هنا أول ما تتفعّل في قاعدة البيانات.</p>`;
   }
 }
 function bindSettings(root, inApp) {
@@ -2171,7 +2209,25 @@ function bindSettings(root, inApp) {
     updBtn.disabled = false;
   });
   loadStorageStats(root);
+  loadAdminReports(root);
   if (!inApp) return;
+  const delAcc = $("#set-delete-account", root);
+  if (delAcc) delAcc.addEventListener("click", async () => {
+    if (!requireAccount("تحذف حسابك")) return;
+    if (!confirm("متأكد؟ حذف الحساب نهائي ومش بيتراجع عنه.")) return;
+    if (!confirm("آخر تأكيد: هيتمسح حسابك وبروفايلك ومحتواك. تكمل؟")) return;
+    delAcc.disabled = true;
+    const out = $("#set-delete-result", root);
+    try {
+      const { error } = await sb.rpc("delete_my_account");
+      if (error) throw error;
+      try { await sb.auth.signOut(); } catch (e) {}
+      exitToLogin(); toast("اتحذف حسابك. نشوفك على خير");
+    } catch (e) {
+      delAcc.disabled = false;
+      if (out) out.innerHTML = 'الحذف من جوه البرنامج لسه بيجهز. ابعت طلب حذف من بريد حسابك إلى <a href="mailto:egycloud.tech@gmail.com?subject=%D8%AD%D8%B0%D9%81%20%D8%AD%D8%B3%D8%A7%D8%A8%D9%8A">egycloud.tech@gmail.com</a> وهنحذفه خلال 30 يوم كحد أقصى.';
+    }
+  });
   const savePrivacy = async () => {
     const patch = { show_address: $("#set-show-address", root).checked,
       show_phone: $("#set-show-phone", root).checked,
