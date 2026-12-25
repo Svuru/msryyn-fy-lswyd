@@ -41,3 +41,11 @@ jobs:
         with:
           name: msryyn-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Create GitHub Release v44
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v44 android/app/build/outputs/apk/debug/app-debug.apk --title "v44" --notes "APK release v44" || gh release upload v44 android/app/build/outputs/apk/debug/app-debug.apk --clobber
+
+permissions:
+  contents: write
